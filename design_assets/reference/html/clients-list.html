@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clients list, desktop</title>
+<!-- Static design reference exported from the design canvas. Not production code: see ../../SPEC.md -->
+<style>
+@font-face{font-family:"JetBrains Mono NL";src:url(../../fonts/JetBrainsMonoNL-Regular.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"JetBrains Mono NL";src:url(../../fonts/JetBrainsMonoNL-Bold.woff2) format("woff2");font-weight:700;font-style:normal}
+body{margin:0}
+input::placeholder{color:#9aa1a8;opacity:1}
+button:focus-visible,input:focus-visible{outline:2px solid #f05a30;outline-offset:2px}
+.narrow{display:none}
+@media (max-width:860px){
+.wide{display:none}
+.narrow{display:block}
+.pad{padding-left:16px !important;padding-right:16px !important}
+.tap{min-height:44px !important}
+.win{width:calc(100% - 16px) !important;top:60px !important}
+}
+</style>
+</head>
+<body style="background: #16181b">
+<div style="position: relative; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: #16181b; color: #e6e8ea; font-family: 'JetBrains Mono NL', ui-monospace, Menlo, Consolas, monospace; font-size: 15px; line-height: 24px">
+<nav class="pad" aria-label="Open tabs" style="display: flex; align-items: stretch; gap: 4px; min-height: 44px; padding: 0 24px; border-bottom: 1px solid #4a5158">
+<div style="display: flex; align-items: stretch; background: #f05a30">
+<button type="button" aria-current="page" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; padding: 0 12px; color: #16181b; font-weight: 700; white-space: nowrap">1 home</button>
+</div>
+</nav>
+<main class="pad" style="flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 32px 48px">
+<div style="font-weight: 700"><span style="color: #f05a30">&gt;</span> clients</div>
+<p style="margin: 0; max-width: 72ch; color: #9aa1a8">[N] clients. Tap one, or type clients [client-name].</p>
+<div style="display: flex; flex-direction: column">
+<button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 100%; min-height: 36px; display: grid; grid-template-columns: 2ch minmax(0, 28ch) minmax(0, 20ch) minmax(0, 14ch) minmax(0, 12ch); column-gap: 2ch; align-items: center; color: #e6e8ea"><span style="color: #f05a30; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">1</span><span style="font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[CLIENT NAME]</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[SECTOR]</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[N] projects</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[YEARS]</span></button>
+<button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 100%; min-height: 36px; display: grid; grid-template-columns: 2ch minmax(0, 28ch) minmax(0, 20ch) minmax(0, 14ch) minmax(0, 12ch); column-gap: 2ch; align-items: center; color: #e6e8ea"><span style="color: #f05a30; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">2</span><span style="font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[CLIENT NAME]</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[SECTOR]</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[N] projects</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[YEARS]</span></button>
+<button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 100%; min-height: 36px; display: grid; grid-template-columns: 2ch minmax(0, 28ch) minmax(0, 20ch) minmax(0, 14ch) minmax(0, 12ch); column-gap: 2ch; align-items: center; color: #e6e8ea"><span style="color: #f05a30; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">3</span><span style="font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[CLIENT NAME]</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[SECTOR]</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[N] projects</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[YEARS]</span></button>
+<button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 100%; min-height: 36px; display: grid; grid-template-columns: 2ch minmax(0, 28ch) minmax(0, 20ch) minmax(0, 14ch) minmax(0, 12ch); column-gap: 2ch; align-items: center; color: #e6e8ea"><span style="color: #f05a30; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">4</span><span style="font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[CLIENT NAME]</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[SECTOR]</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[N] projects</span><span style="color: #9aa1a8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[YEARS]</span></button>
+</div>
+<p style="margin: 0; font-size: 13px; color: #9aa1a8">Each client opens in its own tab. back returns home.</p>
+</main>
+<footer class="pad" style="display: flex; align-items: center; gap: 1ch; min-height: 56px; padding: 0 48px; border-top: 1px solid #4a5158"><label for="cmd-clients" style="color: #f05a30; font-weight: 700">&gt;<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Command</span></label><input id="cmd-clients" type="text" autocomplete="off" spellcheck="false" placeholder="type a command" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; background: transparent; border: 0; padding: 0; color: #e6e8ea; font: inherit; caret-color: #f05a30"></footer>
+</div>
+</body>
+</html>

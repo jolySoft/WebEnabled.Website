@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home, phone</title>
+<!-- Static design reference exported from the design canvas. Not production code: see ../../SPEC.md -->
+<style>
+@font-face{font-family:"JetBrains Mono NL";src:url(../../fonts/JetBrainsMonoNL-Regular.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"JetBrains Mono NL";src:url(../../fonts/JetBrainsMonoNL-Bold.woff2) format("woff2");font-weight:700;font-style:normal}
+body{margin:0}
+input::placeholder{color:#9aa1a8;opacity:1}
+button:focus-visible,input:focus-visible{outline:2px solid #f05a30;outline-offset:2px}
+</style>
+</head>
+<body style="background: #16181b">
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: #16181b; color: #e6e8ea; font-family: 'JetBrains Mono NL', ui-monospace, Menlo, Consolas, monospace; font-size: 15px; line-height: 24px">
+<nav aria-label="Open tabs" style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 0 0 16px; border-bottom: 1px solid #4a5158">
+<div style="font-size: 15px; line-height: 22px; font-weight: 700; white-space: nowrap"><span style="background: #f05a30; color: #16181b"> Web3nabled </span><span style="color: #f05a30; margin-left: 0.4ch">&gt;_</span></div>
+<button type="button" aria-label="Tabs, 1 open" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 56px; min-height: 48px; text-align: center; color: #9aa1a8; font-weight: 700">[1]</button>
+</nav>
+<main style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 16px">
+<div style="font-weight: 700"><span style="color: #f05a30">&gt;</span> home</div>
+<p style="margin: 0">Independent software engineer. I help companies get the best from their engineering capabilities.</p>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; color: #9aa1a8">Type a command, or tap one.</p>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: center"><button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 10ch; min-height: 44px; color: #f05a30; font-weight: 700">about</button><span style="color: #e6e8ea; font-size: 13px">Who I am and how I work</span></div>
+<div style="display: flex; align-items: center"><button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 10ch; min-height: 44px; color: #f05a30; font-weight: 700">services</button><span style="color: #e6e8ea; font-size: 13px">The four ways I help teams</span></div>
+<div style="display: flex; align-items: center"><button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 10ch; min-height: 44px; color: #f05a30; font-weight: 700">clients</button><span style="color: #e6e8ea; font-size: 13px">Client list, by name</span></div>
+<div style="display: flex; align-items: center"><button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 10ch; min-height: 44px; color: #f05a30; font-weight: 700">writing</button><span style="color: #e6e8ea; font-size: 13px">Notes and articles</span></div>
+<div style="display: flex; align-items: center"><button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 10ch; min-height: 44px; color: #f05a30; font-weight: 700">contact</button><span style="color: #e6e8ea; font-size: 13px">Email and links</span></div>
+<div style="display: flex; align-items: center"><button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 10ch; min-height: 44px; color: #f05a30; font-weight: 700">cv</button><span style="color: #e6e8ea; font-size: 13px">CV summary</span></div>
+<div style="display: flex; align-items: center"><button type="button" class="tap" style="background: none; border: 0; margin: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 10ch; min-height: 44px; color: #f05a30; font-weight: 700">help</button><span style="color: #e6e8ea; font-size: 13px">Every command</span></div>
+</div>
+</div>
+</main>
+<footer class="pad" style="display: flex; align-items: center; gap: 1ch; min-height: 56px; padding: 0 16px; border-top: 1px solid #4a5158"><label for="cmd-home-phone" style="color: #f05a30; font-weight: 700">&gt;<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Command</span></label><input id="cmd-home-phone" type="text" autocomplete="off" spellcheck="false" placeholder="type a command" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; background: transparent; border: 0; padding: 0; color: #e6e8ea; font: inherit; caret-color: #f05a30"></footer>
+</div>
+</body>
+</html>
