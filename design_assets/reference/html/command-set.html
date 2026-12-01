@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command set</title>
+<!-- Static design reference exported from the design canvas. Not production code: see ../../SPEC.md -->
+<style>
+@font-face{font-family:"JetBrains Mono NL";src:url(../../fonts/JetBrainsMonoNL-Regular.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"JetBrains Mono NL";src:url(../../fonts/JetBrainsMonoNL-Bold.woff2) format("woff2");font-weight:700;font-style:normal}
+body{margin:0}
+</style>
+</head>
+<body style="background: #16181b">
+<div style="width: 1200px; height: 1024px; box-sizing: border-box; padding: 64px; display: flex; flex-direction: column; gap: 32px; background: #16181b; color: #e6e8ea; font-family: 'JetBrains Mono NL', ui-monospace, Menlo, Consolas, monospace; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">Command set</h1>
+<p style="margin: 0; line-height: 24px; color: #9aa1a8">What help prints on the home screen. Each command maps to one URL, so any screen can be linked. Every command shown is tappable: a tap types it and runs it.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="line-height: 24px; font-weight: 700"><span style="color: #f05a30">&gt;</span> help</div>
+<div style="display: grid; grid-template-columns: 320px minmax(0, 1fr) 280px 88px; column-gap: 24px; row-gap: 8px">
+<div style="font-size: 13px; line-height: 24px; white-space: nowrap; color: #9aa1a8">command</div>
+<div style="font-size: 13px; line-height: 24px; white-space: nowrap; color: #9aa1a8">shows</div>
+<div style="font-size: 13px; line-height: 24px; white-space: nowrap; color: #9aa1a8">url</div>
+<div style="font-size: 13px; line-height: 24px; white-space: nowrap; color: #9aa1a8">where</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">home</div>
+<div style="line-height: 24px; white-space: nowrap">Banner, intro and this list</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/</div>
+<div style="line-height: 24px; white-space: nowrap; color: #e6e8ea">inline</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">about</div>
+<div style="line-height: 24px; white-space: nowrap">Who I am and how I work</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/about</div>
+<div style="line-height: 24px; white-space: nowrap; color: #e6e8ea">inline</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">services</div>
+<div style="line-height: 24px; white-space: nowrap">The four ways I help teams</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/services</div>
+<div style="line-height: 24px; white-space: nowrap; color: #e6e8ea">inline</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">services &lt;name&gt;</div>
+<div style="line-height: 24px; white-space: nowrap">One service and its projects</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/services/:name</div>
+<div style="line-height: 24px; white-space: nowrap; color: #f05a30">tab</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">clients</div>
+<div style="line-height: 24px; white-space: nowrap">Client list, by name</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/clients</div>
+<div style="line-height: 24px; white-space: nowrap; color: #e6e8ea">inline</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">clients &lt;client&gt;</div>
+<div style="line-height: 24px; white-space: nowrap">One client and their projects</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/clients/:client</div>
+<div style="line-height: 24px; white-space: nowrap; color: #f05a30">tab</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">clients &lt;client&gt;/&lt;project&gt;</div>
+<div style="line-height: 24px; white-space: nowrap">Project case study</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/clients/:client/:project</div>
+<div style="line-height: 24px; white-space: nowrap; color: #f05a30">tab</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">writing</div>
+<div style="line-height: 24px; white-space: nowrap">Notes and articles</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/writing</div>
+<div style="line-height: 24px; white-space: nowrap; color: #e6e8ea">inline</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">writing &lt;slug&gt;</div>
+<div style="line-height: 24px; white-space: nowrap">One article</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/writing/:slug</div>
+<div style="line-height: 24px; white-space: nowrap; color: #f05a30">tab</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">contact</div>
+<div style="line-height: 24px; white-space: nowrap">Email and links</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/contact</div>
+<div style="line-height: 24px; white-space: nowrap; color: #e6e8ea">inline</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">cv</div>
+<div style="line-height: 24px; white-space: nowrap">CV summary</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/cv</div>
+<div style="line-height: 24px; white-space: nowrap; color: #e6e8ea">inline</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">cv --download</div>
+<div style="line-height: 24px; white-space: nowrap">CV as a PDF</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">/cv.pdf</div>
+<div style="line-height: 24px; white-space: nowrap; color: #9aa1a8">file</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; line-height: 24px; white-space: nowrap; color: #9aa1a8">built-ins, available on every screen</div>
+<div style="display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 24px; row-gap: 8px">
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">help</div>
+<div style="line-height: 24px; white-space: nowrap">List every command</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">back</div>
+<div style="line-height: 24px; white-space: nowrap">Go to the previous screen</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">close</div>
+<div style="line-height: 24px; white-space: nowrap">Close the current tab</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">clear</div>
+<div style="line-height: 24px; white-space: nowrap">Clear the screen</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">tab &lt;n&gt;</div>
+<div style="line-height: 24px; white-space: nowrap">Switch between open tabs</div>
+<div style="line-height: 24px; white-space: nowrap; font-weight: 700">Tab  ↑  ↓</div>
+<div style="line-height: 24px; white-space: nowrap">Complete a command, recall history</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 24px; color: #9aa1a8">inline: prints in the main terminal. tab: opens its own terminal tab. file: a download.</p>
+</div>
+</body>
+</html>
