@@ -1,0 +1,56 @@
+---
+name: slice
+description: Build the next slice of the Web3nabled site from docs/BUILD_PLAN.md using the repo's branch, red-green-refactor, docs and PR workflow, then stop for review. Use when the user asks for "the next slice", "the next feature", "carry on with the build", or names a slice number or name from the build plan.
+---
+
+# Build one slice
+
+You are running the loop defined in `docs/WORKFLOW.md`. Read `CLAUDE.md`, `docs/WORKFLOW.md` and `docs/BUILD_PLAN.md` before doing anything else. Those files are the source of truth; this skill is the checklist. If they disagree, follow the docs and point out the disagreement.
+
+Work through the steps in order. Do not skip a step silently: if one cannot be done, say why.
+
+## 1. Preflight (stop on any failure)
+
+1. `gh auth status` works. If `gh` is missing or unauthenticated, stop and ask the user to install it or run `! gh auth login`.
+2. `gh pr list --state open` shows no open PR from a `slice/` branch. If there is one, report it and stop: the previous slice is still under review.
+3. `git status` is clean. `git switch main && git pull --ff-only`.
+4. From slice 01 onward: `npm ci && npm run verify` passes on `main`. If not, report the failure and stop.
+5. Choose the slice: the one the user named, otherwise the first row in the build plan status table that is `todo`. Any slice marked `in review` whose PR is now merged gets marked `done` in this slice's first commit.
+6. Confirm the slice and its scope in one or two lines to the user, then continue without waiting unless the scope is genuinely ambiguous.
+7. `git switch -c slice/NN-short-name`.
+
+## 2. Feature doc
+
+Copy `docs/features/_TEMPLATE.md` to `docs/features/NN-short-name.md`. Fill in the goal, the spec sections, numbered acceptance criteria (each naming the test file that will prove it), and what is out of scope. Pull criteria from the build plan entry and the relevant `design_assets/SPEC.md` sections; check the reference HTML and PNGs in `design_assets/reference/` for anything visual.
+
+Set the slice to `in progress` in `docs/BUILD_PLAN.md`. Commit: `docs(slice-NN): feature doc`.
+
+## 3. Red, green, refactor (repeat per criterion)
+
+- RED: write one failing test. Run it and confirm it fails for the expected reason. Commit `test(scope): ...`.
+- GREEN: the minimum code to pass. Run the full unit suite. Commit `feat(scope): ...`.
+- REFACTOR: tidy with tests green. Commit `refactor(scope): ...` if anything changed.
+
+Tooling and configuration (slice 01's scaffold, CI files) are exempt from test-first, but the scaffold's first application code still starts with a failing test. Keep the slice under about 400 changed lines of hand-written code; if it is heading past that, stop and propose a split.
+
+## 4. Verify and self-review
+
+1. `npm run verify` passes. Fix anything that does not, test-first if behaviour changes.
+2. Run the `code-review` skill on the branch diff and the `simplify` skill; address what is real and note anything you chose not to change.
+
+## 5. Docs
+
+Tick the acceptance criteria in the feature doc and add design notes and follow-ups. Set the slice to `in review` in `docs/BUILD_PLAN.md`. Update `README.md` if setup, scripts or layout changed. Add an ADR in `docs/adr/` for any lasting technical decision. Commit `docs(slice-NN): ...`.
+
+## 6. Push and open the PR
+
+1. `git push -u origin slice/NN-short-name`
+2. Write the PR body from `.github/pull_request_template.md` into a file in the scratchpad, filling every section honestly (unchecked boxes stay unchecked).
+3. `gh pr create --base main --head slice/NN-short-name --title "Slice NN: <name>" --body-file <file>`
+4. Put the PR number into the build plan status table and the feature doc, commit `docs(slice-NN): link PR`, and push.
+
+## 7. Stop
+
+Tell the user: the PR URL, a three-line summary, how to verify locally, and anything deferred. Tell them they can type `/steward` to have Claude watch CI and review comments on the PR.
+
+Then stop. Never merge the PR. Never start the next slice in the same turn.
