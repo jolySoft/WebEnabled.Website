@@ -6,7 +6,7 @@ Implemented in slice 01 (`.github/workflows/ci.yml`, including deployment) and e
 
 - `pull_request` targeting `main`
 - `push` to `main` (keeps `main`'s status honest after merges)
-- Concurrency: one run per ref, cancelling superseded runs on the same PR.
+- Concurrency: one run per ref, cancelling superseded runs on the same PR. On `main` a running deploy is never cancelled. If several merges land while one is running, GitHub keeps only the newest waiting run, and that run deploys and smoke-checks the newest `main`, which contains every earlier merge. This is deliberate. Deploying each merge in parallel could let an older build finish last and overwrite newer code in production. A slice counts as deployed when a successful `main` run includes its merge commit.
 
 ## Gates
 
