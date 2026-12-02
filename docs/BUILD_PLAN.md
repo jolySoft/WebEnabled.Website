@@ -33,7 +33,7 @@ Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a
 - **GitHub CLI** (`gh`), authenticated with `gh auth login`. Claude uses it to open and inspect PRs and to update the project board, so the token needs the `project` scope (`gh auth refresh -s project`).
 - **Playwright browser**: `npx playwright install chromium` after slice 02 (Linux may also need `--with-deps`).
 - **Cloudflare**: an account, an API token and two GitHub Actions secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, before slice 01's PR is opened (see "Deployment" in `docs/CI.md`).
-- Ruleset changes on `main` for hands-off merging, made once slice 01 has merged and the check names exist (see `docs/CI.md`).
+- Ruleset changes on `main` for hands-off merging, made when the owner chooses to step out of the loop, after slice 01 has merged (see `docs/CI.md`).
 
 ## Slices
 
@@ -61,7 +61,7 @@ The foundation every later slice relies on: code, checks and a live site.
 - `README.md`: prerequisites, setup, every script, project layout, link to the workflow.
 - Confirm the merge style (squash recommended) and record it in `docs/CI.md`.
 
-Done when: a fresh clone runs `npm ci && npm run verify && npm run dev` and shows the page; the PR's CI run is green and its preview URL shows the page; after merge, the production URL shows "Hello, world". The ruleset is then updated so later slices merge without a human (see "Hands-off merging" in `docs/CI.md`).
+Done when: a fresh clone runs `npm ci && npm run verify && npm run dev` and shows the page; the PR's CI run is green and its preview URL shows the page; after merge, the production URL shows "Hello, world". The owner keeps merging by hand until they choose to switch on hands-off merging (see `docs/CI.md`).
 
 ### 02. End-to-end and accessibility gates
 
@@ -147,4 +147,4 @@ Custom domain, analytics, real copy, client ASCII logos, the CV PDF, favicon and
 
 **Hosting (decided):** Cloudflare Pages, deployed from slice 01 onward. It serves a static build, uses `404.html` for unmatched paths and gives every PR a preview URL. A custom domain and security headers will be added as slices after 15, each with its own issue.
 
-**Hands-off runner (open):** what starts Claude on the next Ready ticket after a merge, with no human involved. To be decided and added as a slice.
+**Hands-off runner (chosen, not yet scheduled):** a GitHub Action running Claude Code. It starts on PR merge, on Copilot review and on a timer, and takes the next Ready ticket. The owner first watches several slices run with themselves in the loop (owner starts each slice and merges by hand). The runner and the hands-off ruleset changes are then added as their own slice.

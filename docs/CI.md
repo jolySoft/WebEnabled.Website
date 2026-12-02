@@ -60,7 +60,7 @@ Already active: no deletion, no force push, signed commits, PR required, squash 
 
 The goal: once a ticket is in Ready, no human is needed. Claude builds the slice and opens the PR with GitHub auto-merge on. GitHub merges it only when every gate below passes. Claude never merges by hand and never bypasses a rule.
 
-Changes needed, made once slice 01 has merged and the check names exist:
+Changes needed. They are made when the owner decides to step out of the loop, which can only happen after slice 01 has merged, because the check names must exist. Until then the owner reviews and merges every PR, to watch the process work first.
 
 - Repo *Settings → General → Pull Requests*: tick **Allow auto-merge** and **Automatically delete head branches**.
 - In `main-ruleset`:
@@ -70,7 +70,7 @@ Changes needed, made once slice 01 has merged and the check names exist:
 - In Copilot code review settings: **Allow Copilot approvals to count toward merge requirements**, so Copilot's approval is the one approval.
 - The owner keeps the bypass, for emergencies only.
 
-Until then, the owner merges by hand. That covers slice 00 and slice 01, which also needs the Cloudflare secrets in place.
+Cloudflare secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are repository secrets. There is a single deployment target, so no GitHub environments are used.
 
 **Limits to be aware of.** Copilot's approval and resolved threads are the only review. Claude resolves the threads it answers, so a reason Claude gives for not changing something is not checked by a person before merge. The hard gates are CI, the deploy and the smoke check. The owner can pull a ticket out of Ready, or review the merged PRs afterwards.
 
