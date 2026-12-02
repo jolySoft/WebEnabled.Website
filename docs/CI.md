@@ -50,7 +50,7 @@ One-off setup by the owner, before slice 01's PR:
 3. **GitHub secrets.** *Repo Settings → Secrets and variables → Actions → New repository secret*: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Do not paste the token into a chat or commit it.
 4. Do **not** create the Pages project or connect a Git repository in Cloudflare. The workflow creates the project on its first run.
 
-Dependabot and fork PRs do not get repository secrets, so their Deploy job (deploy and smoke check) is skipped. A skipped job counts as passing for required checks.
+Dependabot and fork PRs do not get repository secrets, so their Deploy job (deploy and smoke check) is skipped. A skipped job counts as passing for required checks. A push to `main` always runs Deploy, so missing secrets there fail the run rather than skipping production.
 
 ## Branch protection on `main` (the `main-ruleset` ruleset)
 

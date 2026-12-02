@@ -74,8 +74,10 @@ jobs:
   deploy:
     name: Deploy
     needs: verify
-    # A skipped job counts as passing for required checks.
-    if: needs.verify.outputs.can-deploy == 'true'
+    # PRs without the Cloudflare secrets (Dependabot, forks) skip, and a skipped job
+    # counts as passing. Pushes to main always deploy, so missing secrets fail loudly
+    # instead of leaving production silently undeployed.
+    if: github.event_name == 'push' || needs.verify.outputs.can-deploy == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
