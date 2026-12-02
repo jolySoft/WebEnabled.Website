@@ -8,8 +8,8 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 
 | # | Slice | Status | Issue | PR |
 |---|---|---|---|---|
-| 00 | Build plan and process | in review | #19 | #3 |
-| 01 | Hello world scaffold, CI and deployment | todo | #4 | |
+| 00 | Build plan and process | done | #19 | #3 |
+| 01 | Hello world scaffold, CI and deployment | in progress | #4 | |
 | 02 | End-to-end and accessibility gates | todo | #5 | |
 | 03 | Design tokens, fonts and base styles | todo | #6 | |
 | 04 | Content loading | todo | #7 | |
@@ -37,7 +37,7 @@ Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a
 
 ## Slices
 
-### 00. Build plan and process (this PR)
+### 00. Build plan and process
 
 `CLAUDE.md`, `docs/WORKFLOW.md`, `docs/CI.md`, this plan, ADR 0001, the feature doc template, the PR template, the slice issue template, Copilot review instructions and the `slice` project skill. No code. Slice issues #4 to #18 created on the project board.
 
