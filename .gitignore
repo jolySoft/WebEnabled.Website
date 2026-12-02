@@ -247,3 +247,6 @@ packages/react-devtools-timeline/dist
 playwright-report/
 test-results/
 playwright/.cache/
+
+# Claude Code personal settings (local signing key, permissions)
+.claude/settings.local.json
