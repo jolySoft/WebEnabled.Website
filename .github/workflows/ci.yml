@@ -29,8 +29,13 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       # Dependabot and fork PRs get no repository secrets, so they cannot deploy.
-      can-deploy: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      can-deploy: ${{ steps.secrets.outputs.can-deploy }}
     steps:
+      - name: Check for Cloudflare secrets
+        id: secrets
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: echo "can-deploy=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
@@ -79,8 +84,6 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       BRANCH: ${{ github.head_ref || github.ref_name }}
-      # Wrangler writes structured results here; the URL is read from it, not from log text.
-      WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.jsonl
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -107,6 +110,10 @@ jobs:
 
       - name: 'Gate 9: deploy'
         id: deploy
+        env:
+          # Wrangler writes structured results here; the URL is read from it, not from log text.
+          # (The runner context is only allowed at step level.)
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.jsonl
         run: |
           npx --yes "$WRANGLER" pages deploy dist \
             --project-name "$PAGES_PROJECT" \
