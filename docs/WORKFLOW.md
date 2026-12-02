@@ -39,7 +39,7 @@ A slice is done when all of these hold:
 
   If this prints anything, stop and say so.
 - `git switch main && git pull --ff-only`, working tree clean.
-- `npm ci` and `npm run verify` pass on `main` (from slice 01 onward). If `main` is red, fixing it is the next piece of work, not the slice.
+- Once slice 01 has merged and deployed: `npm ci` and `npm run verify` pass on `main`, and the last CI run on `main`, including the production deploy and smoke check, succeeded. If `main` is red, fixing it is the next piece of work, not the slice. **Bootstrap exception:** slice 01 skips this check, because it creates the lockfile, `verify` and the deployment. It still has to meet the full definition of done.
 - Take the top ticket in the board's **Ready** column, unless the user named a slice. If Ready is empty, stop and say so. Backlog tickets are not started until the owner moves them to Ready.
 - Create the branch: `git switch -c slice/NN-short-name`.
 - Find the slice's issue (`gh issue list --label slice`) and move its card to In progress (see "Project board" below).
