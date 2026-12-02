@@ -3,7 +3,7 @@
 This is the repeatable loop for every piece of functionality. It applies equally to Claude and to a human. The project skill `.claude/skills/slice/SKILL.md` encodes it for Claude.
 
 ```
-  main ──┬──────────────────────────────────────────────── merge (human) ──▶ main
+  main ──┬─────────────────────────────────── auto-merge when gates pass ──▶ main ──▶ production
          │                                                     ▲
          └─ slice/NN-name                                      │
               1 preflight                                      │
@@ -15,9 +15,19 @@ This is the repeatable loop for every piece of functionality. It applies equally
               6 npm run verify   (same gates as CI)            │
               7 self-review: /code-review, /simplify           │
               8 docs: feature doc, BUILD_PLAN status, README   │
-              9 push + open PR ───────▶ CI gates ──▶ review ───┘
-             10 STOP. Wait for review and merge.
+              9 push + open PR ──▶ CI, preview deploy, smoke,  │
+                                   Copilot review and approval ┘
+             10 see it through: answer review, confirm production
 ```
+
+## Definition of done
+
+A slice is done when all of these hold:
+
+- Every acceptance criterion in its feature doc is ticked and proved by a test (or a marked manual check).
+- Its PR is merged to `main` with every gate in `docs/CI.md` green and every review thread resolved.
+- The production deploy from that merge succeeded and its smoke check passed. A slice that is merged but not deployed is not done.
+- Its issue is closed and its board card is in Done. `docs/BUILD_PLAN.md` marks it `done`.
 
 ## 1. Preflight
 
@@ -30,7 +40,7 @@ This is the repeatable loop for every piece of functionality. It applies equally
   If this prints anything, stop and say so.
 - `git switch main && git pull --ff-only`, working tree clean.
 - `npm ci` and `npm run verify` pass on `main` (from slice 01 onward). If `main` is red, fixing it is the next piece of work, not the slice.
-- Pick the first slice in `docs/BUILD_PLAN.md` whose status is `todo`, unless the user named another.
+- Take the top ticket in the board's **Ready** column, unless the user named a slice. If Ready is empty, stop and say so. Backlog tickets are not started until the owner moves them to Ready.
 - Create the branch: `git switch -c slice/NN-short-name`.
 - Find the slice's issue (`gh issue list --label slice`) and move its card to In progress (see "Project board" below).
 
@@ -84,15 +94,18 @@ git push -u origin slice/NN-short-name
 gh pr create --base main --title "Slice NN: <name>" --body-file <filled template>
 ```
 
-Then move the slice's card to In review. The PR body follows `.github/pull_request_template.md`: `Closes #<issue>`, summary, link to the feature doc, acceptance criteria checklist, how to verify locally, screenshots for visual changes, and anything deferred.
+Then move the slice's card to In review and turn on auto-merge: `gh pr merge <n> --auto --squash` (once hands-off merging is set up; see `docs/CI.md`). GitHub merges only when every required gate passes. The PR body follows `.github/pull_request_template.md`: `Closes #<issue>`, summary, link to the feature doc, acceptance criteria checklist, how to verify locally, screenshots for visual changes, and anything deferred.
 
-## 10. Stop
+## 10. See it through
 
-Report the PR URL and a short summary to the user, then stop. Do not start the next slice.
+Report the PR URL and a short summary to the user. Then, until the PR is merged:
 
-While the PR is under review the user can type `/steward` to have Claude watch the PR and fix CI failures and review comments as they arrive. Claude never merges. Review fixes are new commits on the same branch (no force-push), still test-first where behaviour changes.
+- Fix CI failures, and fix or answer every Copilot comment (see "Review" below). Fixes are new commits on the same branch (no force-push), test-first where behaviour changes.
+- Claude never merges by hand and never bypasses a rule. GitHub's auto-merge merges when the gates pass. Before hands-off merging is set up, the owner merges.
 
-After the user merges, the next request for "the next slice" starts again at step 1, and preflight marks the merged slice `done` in `docs/BUILD_PLAN.md` as part of the next slice's first commit (or the user can do it in the merge).
+After the merge, check that the production deploy and smoke check on `main` passed. If they failed, fixing `main` is the next piece of work. Do not take another ticket until it is fixed. If they passed, the slice is done (see "Definition of done"). The next slice's first commit marks it `done` in `docs/BUILD_PLAN.md`.
+
+Do not start the next slice in the same run unless running hands-off (see "Hands-off merging" in `docs/CI.md`). Even then, take only a Ready ticket, and only once the previous one is done.
 
 ## Project board
 
@@ -101,11 +114,12 @@ Every slice has an issue (label `slice`, made from `.github/ISSUE_TEMPLATE/slice
 | When | Board status | How |
 |---|---|---|
 | Issue created | Backlog | When it is added to the board |
+| Ready to build | Ready | The owner moves it. Claude takes the top Ready ticket; no human step after this |
 | Branch created (step 1) | In progress | The command below |
 | PR opened (step 9) | In review | The command below. The PR body says `Closes #<issue>` |
-| PR merged | Done | GitHub closes the issue; the board's built-in "Item closed" workflow sets Done |
+| PR merged and deployed | Done | GitHub closes the issue and the board's "Item closed" workflow sets Done. If the production deploy fails, Claude moves the card back to In progress |
 
-Moving a card (Status field option IDs: Backlog `f75ad846`, In progress `47fc9ee4`, In review `df73e18b`, Done `98236657`):
+Moving a card (Status field option IDs: Backlog `f75ad846`, Ready `775d198d`, In progress `47fc9ee4`, In review `df73e18b`, Done `98236657`):
 
 ```
 ITEM=$(gh project item-list 3 --owner jolySoft --format json --limit 200 \
@@ -118,10 +132,11 @@ New slices (for example the deployment slices) get a section in `docs/BUILD_PLAN
 
 ## Review
 
-GitHub Copilot reviews every PR automatically, following `.github/copilot-instructions.md`. For each Copilot comment, Claude either fixes it in a new commit (test-first if behaviour changes) or replies with the reason for not changing it. In both cases Claude replies on the thread and resolves it. Copilot re-reviews new pushes and approves when nothing high or medium is left open (see `docs/CI.md`). The owner still reviews and merges.
+GitHub Copilot reviews every PR automatically, following `.github/copilot-instructions.md`. For each Copilot comment, Claude either fixes it in a new commit (test-first if behaviour changes) or replies with the reason for not changing it. In both cases Claude replies on the thread and resolves it. Copilot re-reviews new pushes and approves when nothing high or medium is left open. Once hands-off merging is set up, that approval plus green gates merges the PR (see `docs/CI.md`). Until then the owner merges.
 
 ## When things go wrong
 
 - **The slice is bigger than planned.** Stop, propose a split in `docs/BUILD_PLAN.md`, and ship the first part.
-- **The plan or spec is wrong or ambiguous.** Ask the user. Do not guess at product behaviour; record the answer in the feature doc.
+- **The plan or spec is wrong or ambiguous.** Ask the user. Do not guess at product behaviour; record the answer in the feature doc. When running hands-off, comment the question on the issue, move the card back to Backlog, and stop.
+- **Copilot and Claude disagree after two rounds on the same thread.** Stop and comment on the PR for the owner. Do not resolve that thread.
 - **CI fails but `verify` passed locally.** Treat it as a bug in `verify` or in CI parity and fix that too.

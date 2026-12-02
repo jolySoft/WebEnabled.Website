@@ -27,4 +27,4 @@ What this slice leaves to later slices.
 
 ---
 
-Closed by the slice PR (`Closes #<this issue>`). Board status: Backlog → In progress (branch created) → In review (PR open) → Done (PR merged).
+Closed by the slice PR (`Closes #<this issue>`). Board status: Backlog → Ready (owner; no human step after this) → In progress (branch created) → In review (PR open) → Done (merged and deployed).

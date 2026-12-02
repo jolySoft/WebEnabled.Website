@@ -15,7 +15,7 @@ Work through the steps in order. Do not skip a step silently: if one cannot be d
 2. `gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("slice/"))'` prints nothing. It lists only open PRs from `slice/` branches. If it prints one, report it and stop: the previous slice is still under review.
 3. `git status` is clean. `git switch main && git pull --ff-only`.
 4. From slice 01 onward: `npm ci && npm run verify` passes on `main`. If not, report the failure and stop.
-5. Choose the slice: the one the user named, otherwise the first row in the build plan status table that is `todo`. Any slice marked `in review` whose PR is now merged gets marked `done` in this slice's first commit.
+5. Choose the slice: the one the user named, otherwise the top ticket in the board's Ready column (`gh project item-list 3 --owner jolySoft --format json --limit 200 --jq '.items[] | select(.status == "Ready") | .title'`, top first). If Ready is empty, stop and say so. Also check that the last production deploy on `main` passed; if not, stop and report it. Any slice marked `in review` whose PR is now merged gets marked `done` in this slice's first commit.
 6. Confirm the slice and its scope in one or two lines to the user, then continue without waiting unless the scope is genuinely ambiguous.
 7. `git switch -c slice/NN-short-name`.
 8. Find the slice's issue (`gh issue list --label slice --state open`) and move its project card to In progress, using the command in "Project board" in `docs/WORKFLOW.md`. If the issue is missing, create it from `.github/ISSUE_TEMPLATE/slice.md` and add it to the board.
@@ -50,9 +50,14 @@ Tick the acceptance criteria in the feature doc and add design notes and follow-
 3. `gh pr create --base main --head slice/NN-short-name --title "Slice NN: <name>" --body-file <file>`
 4. Put the PR number into the build plan status table and the feature doc, commit `docs(slice-NN): link PR`, and push.
 5. Move the slice's project card to In review.
+6. If hands-off merging is set up (`docs/CI.md`), turn on auto-merge: `gh pr merge <n> --auto --squash`. Never merge directly and never use `--admin`.
 
-## 7. Stop
+## 7. See it through
 
-Tell the user: the PR URL, a three-line summary, how to verify locally, and anything deferred. Tell them they can type `/steward` to have Claude watch CI and review comments on the PR. Copilot reviews automatically; when handling its comments, fix or answer each one, reply on the thread and resolve it (see "Review" in `docs/WORKFLOW.md`).
+Tell the user: the PR URL, a three-line summary, the preview URL, how to verify locally, and anything deferred.
 
-Then stop. Never merge the PR. Never start the next slice in the same turn.
+Then, until the PR is merged: fix CI failures, and fix or answer every Copilot comment. Reply on each thread and resolve it, except where Copilot and you still disagree after two rounds; leave that thread open and comment for the owner. Never merge by hand. Before hands-off merging is set up, the owner merges; tell the user they can type `/steward` to have Claude watch the PR meanwhile.
+
+After the merge, check the production deploy and smoke check on `main` (`gh run list --branch main --limit 1`). If they passed, the slice is done. If they failed, move the card back to In progress and report it; fixing `main` comes before any new ticket.
+
+Do not start the next slice in the same turn unless the user has asked for hands-off running. Even then, take only a Ready ticket.

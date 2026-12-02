@@ -22,6 +22,7 @@ What changed and why, in two or three sentences.
 - [ ] Self-review done (`/code-review`, `/simplify`)
 - [ ] Feature doc, build plan status and README updated
 - [ ] No other slice PR is open
+- [ ] Preview deploy and smoke check passed: <preview URL>
 
 ### How to verify
 

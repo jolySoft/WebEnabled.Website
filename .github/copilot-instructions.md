@@ -2,7 +2,7 @@
 
 ## The project
 
-Web3nabled is a terminal-style personal company site built with React, Vite and strict TypeScript. The product spec is `design_assets/SPEC.md` ("§n" below refers to its sections). Work arrives as small **slices** listed in `docs/BUILD_PLAN.md`. Each slice is one branch (`slice/NN-short-name`), one feature doc (`docs/features/NN-short-name.md`) and one PR. The process is in `docs/WORKFLOW.md` and `CLAUDE.md`. Most PRs are written by Claude Code and merged by the repository owner.
+Web3nabled is a terminal-style personal company site built with React, Vite and strict TypeScript. The product spec is `design_assets/SPEC.md` ("§n" below refers to its sections). Work arrives as small **slices** listed in `docs/BUILD_PLAN.md`. Each slice is one branch (`slice/NN-short-name`), one feature doc (`docs/features/NN-short-name.md`) and one PR. The process is in `docs/WORKFLOW.md` and `CLAUDE.md`. Most PRs are written by Claude Code and merge automatically when CI, the Cloudflare preview deploy and smoke check pass and you approve.
 
 ## Reviewing a pull request
 
@@ -36,4 +36,4 @@ When you are allowed to approve pull requests in this repository:
 - **Do not approve** when a high or medium issue is open, when CI is failing, or when the PR changes behaviour without a test.
 - When re-reviewing after new pushes, check whether the new commits fix your earlier comments. Do not repeat comments that were resolved or answered with a reason, unless the new code reintroduces the problem.
 
-An approval is a signal to the owner, who still merges by hand.
+Your approval is the only review before merge. With green CI, deploy and smoke checks, it lets GitHub auto-merge the PR, so approve only when you would be happy for the change to go live. Threads Claude answered with a reason, rather than a fix, deserve a real check: if the reason is wrong, reopen the issue in a new comment rather than approving.
