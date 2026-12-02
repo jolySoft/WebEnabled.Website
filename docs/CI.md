@@ -40,7 +40,18 @@ Configured once in GitHub, after slice 01 has merged so the check names exist. I
 - Require a pull request before merging, with at least one approval if collaborators are added (solo: require PR, no approval count).
 - Require status checks to pass: the CI job(s) named in `ci.yml`, and require branches to be up to date before merging.
 - Require linear history; allow squash merge only (or rebase merge if you want the red/green/refactor commits kept on `main`: see below).
+- Require conversation resolution before merging, so every Copilot (and human) review thread is fixed or answered first.
 - Block force pushes and deletions.
+
+## Copilot code review (set up by the repo owner)
+
+Copilot reviews using `.github/copilot-instructions.md`. It also reads `CLAUDE.md`. Can be set up now, before slice 01:
+
+1. **Settings → Rules → Rulesets → New branch ruleset**, target `main`, enforcement Active. Tick **Automatically request Copilot code review** and **Review new pushes**, so Copilot re-reviews after each fix.
+2. **Optional: let Copilot approve.** In the repository's Copilot code review settings, turn on **Allow Copilot to approve pull requests**. Turn on **Allow Copilot approvals to count toward merge requirements** only if branch protection requires an approval. The instructions file tells Copilot to approve only when nothing high or medium is open and its earlier threads are resolved. A push after an approval dismisses it, and Copilot reviews again.
+3. To ask for a review by hand: `gh pr edit <n> --add-reviewer @copilot`, or the re-request icon next to Copilot in the PR's Reviewers list.
+
+Copilot's approval is a signal, not the merge decision. The owner still merges.
 
 **Merge style decision.** Squash merging keeps `main` tidy but hides the red, green, refactor sequence inside one commit; the sequence stays visible in the PR. Rebase merging keeps every commit on `main`, which means red commits land on `main` (each one is followed by its green commit). Recommended: **squash**, since the PR is the record of the process. Confirm in slice 01.
 

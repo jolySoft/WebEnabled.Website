@@ -6,31 +6,32 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 
 ## Status
 
-| # | Slice | Status | PR |
-|---|---|---|---|
-| 00 | Build plan and process | in review | #3 |
-| 01 | Hello world scaffold and CI | todo | |
-| 02 | End-to-end and accessibility gates | todo | |
-| 03 | Design tokens, fonts and base styles | todo | |
-| 04 | Content loading | todo | |
-| 05 | Command parser | todo | |
-| 06 | Terminal shell: scrollback, prompt, `home`, `help`, `clear` | todo | |
-| 07 | URLs and history | todo | |
-| 08 | Tabs | todo | |
-| 09 | Main-terminal screens | todo | |
-| 10 | Tab screens | todo | |
-| 11 | Tappable commands | todo | |
-| 12 | Prompt keyboard: history, completion, focus | todo | |
-| 13 | Phone layout | todo | |
-| 14 | Prerendering and 404 | todo | |
-| 15 | Done-means audit | todo | |
+| # | Slice | Status | Issue | PR |
+|---|---|---|---|---|
+| 00 | Build plan and process | in review | | #3 |
+| 01 | Hello world scaffold and CI | todo | #4 | |
+| 02 | End-to-end and accessibility gates | todo | #5 | |
+| 03 | Design tokens, fonts and base styles | todo | #6 | |
+| 04 | Content loading | todo | #7 | |
+| 05 | Command parser | todo | #8 | |
+| 06 | Terminal shell: scrollback, prompt, `home`, `help`, `clear` | todo | #9 | |
+| 07 | URLs and history | todo | #10 | |
+| 08 | Tabs | todo | #11 | |
+| 09 | Main-terminal screens | todo | #12 | |
+| 10 | Tab screens | todo | #13 | |
+| 11 | Tappable commands | todo | #14 | |
+| 12 | Prompt keyboard: history, completion, focus | todo | #15 | |
+| 13 | Phone layout | todo | #16 | |
+| 14 | Prerendering and 404 | todo | #17 | |
+| 15 | Done-means audit | todo | #18 | |
 
-Statuses: `todo`, `in progress`, `in review`, `done`, `blocked` (with a reason).
+Statuses: `todo`, `in progress`, `in review`, `done`, `blocked` (with a reason). Each slice also has an issue on the [project board](https://github.com/users/jolySoft/projects/3); see "Project board" in `docs/WORKFLOW.md`.
 
 ## Prerequisites (one-off, on the developer machine)
 
-- **Node.js** (current Active LTS) via a version manager such as `nvm` or `fnm`, so `.nvmrc` selects it. Not currently installed on this machine.
-- **GitHub CLI** (`gh`), authenticated with `gh auth login`. Claude uses it to open and inspect PRs. Not currently installed.
+- **Node.js** (current Active LTS) via a version manager such as `nvm` or `fnm`, so `.nvmrc` selects it.
+- **GitHub CLI** (`gh`), authenticated with `gh auth login`. Claude uses it to open and inspect PRs and to update the project board, so the token needs the `project` scope (`gh auth refresh -s project`).
+- **Project board access**: covered by the `gh` scope above.
 - **Playwright browser**: `npx playwright install chromium` after slice 02 (Linux may also need `--with-deps`).
 - Branch protection on `main`, configured after slice 01 merges (see `docs/CI.md`).
 
@@ -38,7 +39,7 @@ Statuses: `todo`, `in progress`, `in review`, `done`, `blocked` (with a reason).
 
 ### 00. Build plan and process (this PR)
 
-`CLAUDE.md`, `docs/WORKFLOW.md`, `docs/CI.md`, this plan, ADR 0001, the feature doc template, the PR template and the `slice` project skill. No code.
+`CLAUDE.md`, `docs/WORKFLOW.md`, `docs/CI.md`, this plan, ADR 0001, the feature doc template, the PR template, the slice issue template, Copilot review instructions and the `slice` project skill. No code. Slice issues #4 to #18 created on the project board.
 
 ### 01. Hello world scaffold and CI
 
@@ -126,7 +127,7 @@ Breakpoint at 860 px: 48 px top bar with wordmark and `[n]` counter, full-screen
 
 ### 14. Prerendering and 404 (§2, §4)
 
-ADR 0002 choosing the prerender approach. Every route prerendered to static HTML containing its content; unknown paths produce a 404 page; deep links work on a plain static host. E2e check that each route's HTML contains its content with JavaScript disabled.
+ADR 0002 choosing the prerender approach. Every route prerendered to static HTML containing its content; unknown paths produce a `404.html` page (the file Cloudflare Pages serves automatically for unmatched paths); deep links work on a plain static host. E2e check that each route's HTML contains its content with JavaScript disabled.
 
 ### 15. Done-means audit (§14)
 
@@ -134,4 +135,6 @@ Walk the §14 list: every route by typing, tapping and URL; back, `back` and tab
 
 ## Open questions (from SPEC §13)
 
-Domain and hosting, analytics, real copy, client ASCII logos, the CV PDF, favicon and share image, and whether scrollback survives a reload. None block slices 01 to 13.
+Domain, analytics, real copy, client ASCII logos, the CV PDF, favicon and share image, and whether scrollback survives a reload. None block slices 01 to 13.
+
+**Hosting (leaning):** Cloudflare Pages. It serves a static build, uses `404.html` for unmatched paths and gives every PR a preview URL. This fits the prerendered output of slice 14. Deployment slices (Pages project and PR previews, production deploys from `main`, custom domain and headers) will be added after slice 15, each with its own issue.

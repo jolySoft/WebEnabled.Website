@@ -10,13 +10,13 @@ The Web3nabled website: a terminal-style personal company site built with React.
 
 Work proceeds in small **slices**, listed in order in `docs/BUILD_PLAN.md`. Each slice follows the loop in `docs/WORKFLOW.md`, which is summarised here:
 
-1. **One slice at a time.** Never start a slice while another slice's PR is open. Check with `gh pr list --state open` before starting.
+1. **One slice at a time.** Never start a slice while another slice's PR is open. Check with `gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("slice/"))'` before starting; it lists only open PRs from `slice/` branches, so unrelated PRs (Dependabot, docs) do not block.
 2. **Branch from an up-to-date `main`.** Name it `slice/NN-short-name` (for example `slice/01-scaffold`).
 3. **Write the feature doc first** (`docs/features/NN-short-name.md`, from `docs/features/_TEMPLATE.md`) with acceptance criteria taken from the build plan and the spec.
 4. **Red, green, refactor, as separate commits.** A failing test is committed before the code that makes it pass. Refactor only with the tests green.
 5. **Run the local gates** with `npm run verify` before pushing. It runs the same checks as CI.
 6. **Update the docs**: the feature doc, the slice's status in `docs/BUILD_PLAN.md`, and `README.md` if anything about running the project changed.
-7. **Push and open a PR** using `.github/pull_request_template.md`.
+7. **Push and open a PR** using `.github/pull_request_template.md`, with `Closes #<slice issue>` so the project board tracks it (see "Project board" in `docs/WORKFLOW.md`).
 8. **Stop.** Report the PR link to the user and wait. Do not merge, do not start the next slice. The user reviews and merges; they may type `/steward` to have Claude fix CI failures and answer review comments in the meantime.
 
 The project skill `.claude/skills/slice/SKILL.md` runs this loop. Invoke it when the user asks for "the next slice", "the next feature", or names a slice.

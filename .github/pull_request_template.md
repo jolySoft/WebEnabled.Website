@@ -1,5 +1,7 @@
 ## Slice NN: <name>
 
+Closes #<slice issue>
+
 Feature doc: `docs/features/NN-short-name.md`
 Build plan: `docs/BUILD_PLAN.md`
 
