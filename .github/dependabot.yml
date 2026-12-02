@@ -7,6 +7,12 @@ updates:
     groups:
       npm:
         patterns: ['*']
+    ignore:
+      # eslint-plugin-jsx-a11y does not support ESLint 10 yet (ADR 0001). Lift when it does.
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
