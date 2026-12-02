@@ -14,7 +14,7 @@ SPEC §13 left hosting open. The site is a static build (prerendered from slice 
 - PRs deploy a preview for their branch, and the preview URL is posted on the PR. Pushes to `main` deploy production.
 - A smoke check, the last step of `Deploy`, checks each deployed URL. Slice 02 adds a browser check.
 - Credentials are two repository secrets, `CLOUDFLARE_API_TOKEN` (scoped to *Cloudflare Pages: Edit* on one account) and `CLOUDFLARE_ACCOUNT_ID`. There is one deployment target, so no GitHub environments are used.
-- Wrangler is a dev dependency, so the lockfile pins its version and Dependabot updates it. The `Deploy` job runs that exact version with `npx`, without a full install.
+- Wrangler is a dev dependency, so the lockfile pins its version and Dependabot updates it. The `Deploy` job installs from the lockfile with `npm ci` before any Cloudflare secret is in the environment, and only the Wrangler steps receive the secrets.
 
 ## Consequences
 

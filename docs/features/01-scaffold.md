@@ -40,7 +40,8 @@ A developer can clone the repo, run one install and one command to pass every lo
 - The heading and text are temporary scaffold copy, replaced by the terminal in slice 06. They are the only text in a component, and they are not site content (§11), so they are not loaded from `design_assets/content/`.
 - `Deploy` needs `Verify`, so a failing gate never deploys. The smoke check is a step of `Deploy`, so the branch-protection checks are just `Verify` and `Deploy`.
 - `Deploy` runs when the Cloudflare secrets exist (an output of `Verify`), rather than special-casing Dependabot and forks.
-- It runs the lockfile's Wrangler with `npx` instead of `npm ci`, and reads the deployment URL from Wrangler's structured output file, not from log text.
+- `Deploy` installs from the lockfile with `npm ci` first and gives the Cloudflare secrets only to the Wrangler steps, so no install script can read them. (An earlier `npx wrangler@<version>` shortcut skipped the lockfile and the `ws` override and exposed the token to install scripts; Copilot caught it.)
+- The deployment URL is read from Wrangler's structured output file, not from log text. The project check fails on any lookup error and tolerates another run creating the project first. The smoke check requires exactly HTTP 200.
 - ESLint is pinned to 9 because `eslint-plugin-jsx-a11y` does not support 10. Dependabot ignores ESLint majors until it does (ADR 0001).
 - `ws` is overridden under Wrangler to a release without GHSA-37g9-w4hg-h9qr. Wrangler only uses it in its local dev server. Remove the override when Wrangler ships a fixed `ws` itself.
 - Prettier skips Markdown (it would reflow the docs' tables) and `design_assets/`.
