@@ -10,12 +10,12 @@ Implemented in slice 01 (`.github/workflows/ci.yml`, including deployment) and e
 
 ## Gates
 
-Each gate is a separate step (or job) so a failure names its cause. All must pass for a PR to merge.
+Each gate is a separate step (or job) so a failure names its cause. All must pass for a PR to merge. The workflow has two jobs, which are also the check names for branch protection: **Verify** (gates 1 to 6) and **Deploy** (gates 9 and 10). Deploy runs only when the Cloudflare secrets are available. Slice 02 adds the end-to-end job.
 
 | # | Gate | Command | Fails when | From slice |
 |---|---|---|---|---|
 | 1 | Install | `npm ci` | Lockfile out of date with `package.json` | 01 |
-| 2 | Format | `npm run format:check` | Any file differs from Prettier output | 01 |
+| 2 | Format | `npm run format:check` | Any file differs from Prettier output (Markdown and `design_assets/` excluded, see `.prettierignore`) | 01 |
 | 3 | Lint | `npm run lint` | Any ESLint error (warnings are errors in CI: `--max-warnings 0`) | 01 |
 | 4 | Types | `npm run typecheck` | Any TypeScript error (strict mode) | 01 |
 | 5 | Unit and component tests | `npm run test:ci` | Any failing test, or coverage below threshold | 01 |
@@ -50,7 +50,7 @@ One-off setup by the owner, before slice 01's PR:
 3. **GitHub secrets.** *Repo Settings → Secrets and variables → Actions → New repository secret*: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Do not paste the token into a chat or commit it.
 4. Do **not** create the Pages project or connect a Git repository in Cloudflare. The workflow creates the project on its first run.
 
-Dependabot PRs do not get repository secrets, so their deploy and smoke jobs are skipped. A skipped job counts as passing for required checks.
+Dependabot and fork PRs do not get repository secrets, so their Deploy job (deploy and smoke check) is skipped. A skipped job counts as passing for required checks.
 
 ## Branch protection on `main` (the `main-ruleset` ruleset)
 
@@ -66,7 +66,7 @@ Changes needed. They are made when the owner decides to step out of the loop, wh
 - In `main-ruleset`:
   - Required approvals: 1. Dismiss stale approvals on push. Require approval of the most recent push.
   - Require conversation resolution before merging.
-  - Required status checks: the CI job and the deploy and smoke jobs, with branches up to date before merging.
+  - Required status checks: `Verify` and `Deploy`, with branches up to date before merging.
 - In Copilot code review settings: **Allow Copilot approvals to count toward merge requirements**, so Copilot's approval is the one approval.
 - The owner keeps the bypass, for emergencies only.
 

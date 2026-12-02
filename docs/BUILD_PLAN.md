@@ -9,7 +9,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | # | Slice | Status | Issue | PR |
 |---|---|---|---|---|
 | 00 | Build plan and process | done | #19 | #3 |
-| 01 | Hello world scaffold, CI and deployment | in progress | #4 | |
+| 01 | Hello world scaffold, CI and deployment | in review | #4 | |
 | 02 | End-to-end and accessibility gates | todo | #5 | |
 | 03 | Design tokens, fonts and base styles | todo | #6 | |
 | 04 | Content loading | todo | #7 | |
@@ -56,7 +56,7 @@ The foundation every later slice relies on: code, checks and a live site.
   - Every PR deploys the built `dist/` as a preview, and the preview URL is posted on the PR.
   - Every push to `main` deploys to production.
   - Smoke check after each deploy: the deployed URL returns 200 and serves the app's HTML shell (title `Web3nabled`). A browser check of the rendered heading comes in slice 02.
-  - Deploy jobs need the CI job, and skip cleanly for Dependabot PRs, which have no Cloudflare secrets.
+  - The Deploy job needs the Verify job, and skips cleanly when Cloudflare secrets are unavailable (Dependabot and fork PRs).
 - ADR 0002: hosting on Cloudflare Pages with direct upload from GitHub Actions, not Cloudflare's Git integration, so CI stays the only gate.
 - `README.md`: prerequisites, setup, every script, project layout, link to the workflow.
 - Confirm the merge style (squash recommended) and record it in `docs/CI.md`.
