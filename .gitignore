@@ -243,3 +243,10 @@ packages/react-devtools-extensions/.tempUserDataDir
 packages/react-devtools-inline/dist
 packages/react-devtools-shell/dist
 packages/react-devtools-timeline/dist
+# Playwright (slice 02)
+playwright-report/
+test-results/
+playwright/.cache/
+
+# Claude Code personal settings (local signing key, permissions)
+.claude/settings.local.json

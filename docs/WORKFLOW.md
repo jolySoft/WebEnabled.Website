@@ -26,7 +26,7 @@ A slice is done when all of these hold:
 
 - Every acceptance criterion in its feature doc is ticked and proved by a test (or a marked manual check).
 - Its PR is merged to `main` with every gate in `docs/CI.md` green and every review thread resolved.
-- The production deploy from that merge succeeded and its smoke check passed. A slice that is merged but not deployed is not done.
+- A production deploy that includes that merge succeeded and its smoke check passed (see "Concurrency" in `docs/CI.md`). A slice that is merged but not deployed is not done.
 - Its issue is closed and its board card is in Done. `docs/BUILD_PLAN.md` marks it `done`.
 
 ## 1. Preflight
