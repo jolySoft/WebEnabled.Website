@@ -15,6 +15,11 @@ concurrency:
 permissions:
   contents: read
 
+defaults:
+  run:
+    # Explicit bash adds -o pipefail, so a failing command in a pipe fails the step.
+    shell: bash
+
 env:
   PAGES_PROJECT: web3nabled
 
@@ -60,8 +65,11 @@ jobs:
   deploy:
     name: Deploy
     needs: verify
-    # Dependabot PRs get no repository secrets; a skipped job counts as passing.
-    if: github.actor != 'dependabot[bot]'
+    # Dependabot and fork PRs get no repository secrets; a skipped job counts as passing.
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name == 'push' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -86,7 +94,11 @@ jobs:
 
       - name: Ensure the Pages project exists
         run: |
-          if npx wrangler pages project list | grep -qw "$PAGES_PROJECT"; then
+          npx wrangler pages project list --json > projects.json
+          if node -e '
+            const names = require("./projects.json").map((p) => p["Project Name"]);
+            process.exit(names.includes(process.env.PAGES_PROJECT) ? 0 : 1);
+          '; then
             echo "Pages project $PAGES_PROJECT exists"
           else
             npx wrangler pages project create "$PAGES_PROJECT" --production-branch main
@@ -94,14 +106,22 @@ jobs:
 
       - name: 'Gate 9: deploy'
         id: deploy
+        env:
+          # Wrangler writes structured results here; the URL is read from it, not from log text.
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.jsonl
         run: |
           npx wrangler pages deploy dist \
             --project-name "$PAGES_PROJECT" \
             --branch "$BRANCH" \
             --commit-hash "$GITHUB_SHA" \
-            --commit-dirty=false | tee deploy.log
-          url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | head -n 1)
-          if [ -z "$url" ]; then echo "::error::No deployment URL in Wrangler output"; exit 1; fi
+            --commit-dirty=false
+          url=$(node -e '
+            const lines = require("fs").readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8")
+              .split("\n").filter(Boolean).map((l) => JSON.parse(l));
+            const deploy = lines.findLast((l) => l.type === "pages-deploy-detailed");
+            if (deploy?.url) console.log(deploy.url);
+          ')
+          if [ -z "$url" ]; then echo "::error::Wrangler reported no deployment URL"; exit 1; fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed \`$BRANCH\` to $url" >> "$GITHUB_STEP_SUMMARY"
 
