@@ -1,0 +1,9 @@
+# Source material and generated output
+design_assets/
+dist/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+# Prose is reviewed by people; Prettier would reflow tables and lists
+*.md
