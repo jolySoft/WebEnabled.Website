@@ -90,9 +90,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # Install from the lockfile (pinned Wrangler, ws override) before any
-      # Cloudflare secret is in the environment, so install scripts never see it.
-      - run: npm ci
+      # Install from the lockfile (pinned Wrangler, ws override) with install
+      # scripts disabled, so no dependency code runs before the Cloudflare token
+      # is used. A static Pages upload does not need any of them.
+      - run: npm ci --ignore-scripts
       - uses: actions/download-artifact@v4
         with:
           name: dist
