@@ -1,0 +1,89 @@
+# CI pipeline and gates
+
+Implemented in slice 01 (`.github/workflows/ci.yml`, including deployment) and extended in slice 02 (end-to-end). This document is the contract; the workflow file must match it.
+
+## Triggers
+
+- `pull_request` targeting `main`
+- `push` to `main` (keeps `main`'s status honest after merges)
+- Concurrency: one run per ref, cancelling superseded runs on the same PR.
+
+## Gates
+
+Each gate is a separate step (or job) so a failure names its cause. All must pass for a PR to merge.
+
+| # | Gate | Command | Fails when | From slice |
+|---|---|---|---|---|
+| 1 | Install | `npm ci` | Lockfile out of date with `package.json` | 01 |
+| 2 | Format | `npm run format:check` | Any file differs from Prettier output | 01 |
+| 3 | Lint | `npm run lint` | Any ESLint error (warnings are errors in CI: `--max-warnings 0`) | 01 |
+| 4 | Types | `npm run typecheck` | Any TypeScript error (strict mode) | 01 |
+| 5 | Unit and component tests | `npm run test:ci` | Any failing test, or coverage below threshold | 01 |
+| 6 | Build | `npm run build` | Build error | 01 |
+| 7 | End to end | `npm run test:e2e` | Any failing Playwright test against the built site | 02 |
+| 8 | Accessibility | part of e2e (axe) | Any serious or critical axe violation on a tested route | 02 |
+| 9 | Deploy | `wrangler pages deploy dist` | Upload fails. PRs deploy a preview, `main` deploys production | 01 |
+| 10 | Smoke | `curl` the deployed URL | Not 200, or the HTML shell is missing (slice 02 adds a browser check) | 01 |
+
+Coverage thresholds start at 80% lines and branches for `src/` (excluding entry points and generated files) and may be raised, never lowered without an ADR.
+
+Artifacts uploaded on failure: Playwright HTML report and traces. Coverage summary is written to the job summary.
+
+## Environment
+
+- `ubuntu-latest`, Node version read from `.nvmrc`, npm cache enabled via `actions/setup-node`.
+- Playwright browsers installed with `npx playwright install --with-deps chromium` (Chromium only to start; add WebKit when the phone layout lands in slice 13).
+- Actions pinned to a major version; Dependabot keeps them and npm dependencies current (weekly, grouped).
+
+## Deployment (Cloudflare Pages)
+
+The workflow uploads the built `dist/` with Wrangler (direct upload). Cloudflare's Git integration is **not** used, so nothing reaches Cloudflare without passing CI first. Production is the `main` branch of the Pages project `web3nabled`, at `https://web3nabled.pages.dev` unless Cloudflare assigns a different subdomain. Each PR gets a preview URL for its branch.
+
+One-off setup by the owner, before slice 01's PR:
+
+1. **API token.** In the Cloudflare dashboard: *My Profile → API Tokens → Create Token → Create Custom Token*.
+   - Name: `GitHub Actions: web3nabled Pages`.
+   - Permissions: *Account → Cloudflare Pages → Edit*.
+   - Account resources: *Include → your account*.
+   - No IP filtering, because GitHub runners have changing addresses. Copy the token: it is shown once.
+2. **Account ID.** Shown on the *Workers & Pages* overview page, and in the menu next to the account name on the account home page.
+3. **GitHub secrets.** *Repo Settings → Secrets and variables → Actions → New repository secret*: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Do not paste the token into a chat or commit it.
+4. Do **not** create the Pages project or connect a Git repository in Cloudflare. The workflow creates the project on its first run.
+
+Dependabot PRs do not get repository secrets, so their deploy and smoke jobs are skipped. A skipped job counts as passing for required checks.
+
+## Branch protection on `main` (the `main-ruleset` ruleset)
+
+Already active: no deletion, no force push, signed commits, PR required, squash merge only, Copilot review on every push including drafts. Squash merge is the decided merge style: the PR is the record of the red, green, refactor sequence, and GitHub signs the squash commit.
+
+## Hands-off merging
+
+The goal: once a ticket is in Ready, no human is needed. Claude builds the slice and opens the PR with GitHub auto-merge on. GitHub merges it only when every gate below passes. Claude never merges by hand and never bypasses a rule.
+
+Changes needed. They are made when the owner decides to step out of the loop, which can only happen after slice 01 has merged, because the check names must exist. Until then the owner reviews and merges every PR, to watch the process work first.
+
+- Repo *Settings → General → Pull Requests*: tick **Allow auto-merge** and **Automatically delete head branches**.
+- In `main-ruleset`:
+  - Required approvals: 1. Dismiss stale approvals on push. Require approval of the most recent push.
+  - Require conversation resolution before merging.
+  - Required status checks: the CI job and the deploy and smoke jobs, with branches up to date before merging.
+- In Copilot code review settings: **Allow Copilot approvals to count toward merge requirements**, so Copilot's approval is the one approval.
+- The owner keeps the bypass, for emergencies only.
+
+Cloudflare secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are repository secrets. There is a single deployment target, so no GitHub environments are used.
+
+**Limits to be aware of.** Copilot's approval and resolved threads are the only review. Claude resolves the threads it answers, so a reason Claude gives for not changing something is not checked by a person before merge. The hard gates are CI, the deploy and the smoke check. The owner can pull a ticket out of Ready, or review the merged PRs afterwards.
+
+## Copilot code review
+
+Copilot reviews using `.github/copilot-instructions.md`. It also reads `CLAUDE.md`. Current settings:
+
+- `main-ruleset`: Copilot reviews automatically, including draft PRs, and again on every new push.
+- Copilot may approve PRs. The instructions file tells it to approve only when nothing high or medium is open and its earlier threads are resolved. A push after an approval dismisses it, and Copilot reviews again.
+- Its approval counting toward merge requirements is part of "Hands-off merging" above.
+
+To ask for a review by hand: `gh pr edit <n> --add-reviewer @copilot`, or the re-request icon next to Copilot in the PR's Reviewers list.
+
+## Local parity
+
+`npm run verify` runs gates 2 to 8 in the same order. Gates 9 and 10 run only in CI. If CI and `verify` ever disagree, fixing that disagreement is a bug fix with its own test or check.
