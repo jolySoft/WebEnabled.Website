@@ -9,7 +9,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | # | Slice | Status | Issue | PR |
 |---|---|---|---|---|
 | 00 | Build plan and process | done | #19 | #3 |
-| 01 | Hello world scaffold, CI and deployment | in review | #4 | |
+| 01 | Hello world scaffold, CI and deployment | in review | #4 | #20 |
 | 02 | End-to-end and accessibility gates | todo | #5 | |
 | 03 | Design tokens, fonts and base styles | todo | #6 | |
 | 04 | Content loading | todo | #7 | |

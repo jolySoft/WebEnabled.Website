@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/01-scaffold`
 Issue: #4
-PR: #
+PR: #20
 Spec sections: §2 (stack), §13 (hosting, now decided)
 
 ## Goal
