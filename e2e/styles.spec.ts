@@ -74,7 +74,11 @@ test.describe('base styles', () => {
 test('fonts load unmodified from the site itself, and nothing else is requested', async ({
   page,
 }) => {
+  // Requests include attempts that never get a response (DNS or TLS failures);
+  // responses carry the bytes for the hash check.
+  const requested: string[] = [];
   const responses: Response[] = [];
+  page.on('request', (r) => requested.push(r.url()));
   page.on('response', (r) => responses.push(r));
   await open(page);
   // Force both weights. A face that fails to load is left out rather than
@@ -106,6 +110,6 @@ test('fonts load unmodified from the site itself, and nothing else is requested'
 
   // No CDN for fonts (SPEC §2) and no third-party requests at all.
   const origin = new URL(page.url()).origin;
-  const elsewhere = responses.map((r) => r.url()).filter((url) => new URL(url).origin !== origin);
+  const elsewhere = requested.filter((url) => new URL(url).origin !== origin);
   expect.soft(elsewhere).toEqual([]);
 });
