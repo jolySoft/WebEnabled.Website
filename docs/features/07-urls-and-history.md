@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/07-urls-and-history`
 Issue: #10
-PR: #
+PR: #37
 Spec sections: §4 (URL behaviour); ADR 0004
 
 ## Goal
