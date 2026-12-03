@@ -208,7 +208,10 @@ export function loadContent(files: ContentFiles): Content {
   const about = page('about.md');
   const cv = page('cv.md');
   const homeEntry = read('home.md');
-  const home: Home | undefined = homeEntry && { tagline: homeEntry.fields.text('tagline') };
+  const home: Home | undefined = homeEntry && {
+    tagline: homeEntry.fields.text('tagline'),
+    commands: [],
+  };
 
   const contactEntry = read('contact.md');
   const contact: Contact | undefined = contactEntry && {

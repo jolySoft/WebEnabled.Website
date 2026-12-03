@@ -33,7 +33,7 @@ describe('loadContent', () => {
         '---\nlinks:\n  - label: email\n    text: me@example.com\n    href: mailto:me@example.com\n---\n',
     });
 
-    expect(content.home).toEqual({ tagline: 'I help teams.' });
+    expect(content.home).toEqual({ tagline: 'I help teams.', commands: [] });
     expect(content.about).toEqual({ title: 'about', body: 'Bio.\n\n## how I work\n\nLike this.' });
     expect(content.cv).toEqual({ title: 'cv', body: 'Summary.' });
     expect(content.contact).toEqual({
@@ -326,5 +326,32 @@ describe('loadContent and Windows line endings', () => {
       problem: 'Slow.',
       outcome: 'Fast.',
     });
+  });
+});
+
+describe('loadContent home commands', () => {
+  it("loads the home screen's command list, in order", () => {
+    const content = loadContent({
+      'home.md':
+        '---\ntagline: Hi.\ncommands:\n  - command: about\n    description: Who I am\n  - command: cv\n    description: CV summary\n---\n',
+    });
+
+    expect(content.home).toEqual({
+      tagline: 'Hi.',
+      commands: [
+        { command: 'about', description: 'Who I am' },
+        { command: 'cv', description: 'CV summary' },
+      ],
+    });
+  });
+
+  it('treats a missing command list as empty', () => {
+    expect(loadContent({ 'home.md': '---\ntagline: Hi.\n---\n' }).home?.commands).toEqual([]);
+  });
+
+  it('reports a command entry with a missing field', () => {
+    expect(() =>
+      loadContent({ 'home.md': '---\ntagline: Hi.\ncommands:\n  - command: about\n---\n' }),
+    ).toThrow('home.md commands[0]: missing "description"');
   });
 });

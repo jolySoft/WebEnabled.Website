@@ -1,7 +1,14 @@
 /** Typed content models, built from design_assets/content/ (see its README.md). */
 
+export interface HomeCommand {
+  command: string;
+  description: string;
+}
+
 export interface Home {
   tagline: string;
+  /** The command list on the home screen, in order. */
+  commands: HomeCommand[];
 }
 
 /** A screen that is a title and Markdown text: about, cv. */
