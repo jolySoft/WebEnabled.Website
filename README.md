@@ -1,4 +1,4 @@
-<p align="center"><img src="design_assets/logo/banner.svg" alt="Web3nabled" width="720"></p>
+<p align="center"><img src="design_assets/logo/banner.svg" alt="" width="720"></p>
 
 # Web3nabled website
 
@@ -6,10 +6,10 @@
 [![Live site status](https://img.shields.io/website?url=https%3A%2F%2Fweb3nabled.pages.dev&label=live&up_message=online&down_message=offline&up_color=bb3924&down_color=bb3924&logo=cloudflarepages&logoColor=white&style=flat-square&labelColor=16181b)](https://web3nabled.pages.dev)
 [![Date of the last commit on main](https://img.shields.io/github/last-commit/jolySoft/WebEnabled.Website/main?color=bb3924&style=flat-square&labelColor=16181b)](https://github.com/jolySoft/WebEnabled.Website/commits/main)
 
-[![React version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/react?label=React&logo=react&logoColor=61dafb&color=4a5158&style=flat-square&labelColor=16181b)](package.json)
-[![TypeScript version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/dev/typescript?label=TypeScript&logo=typescript&logoColor=white&color=4a5158&style=flat-square&labelColor=16181b)](package.json)
-[![Vite version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/dev/vite?label=Vite&logo=vite&logoColor=white&color=4a5158&style=flat-square&labelColor=16181b)](package.json)
-[![Vitest version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/dev/vitest?label=Vitest&logo=vitest&logoColor=white&color=4a5158&style=flat-square&labelColor=16181b)](package.json)
+[![React version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/react/main?label=React&logo=react&logoColor=61dafb&color=4a5158&style=flat-square&labelColor=16181b)](https://github.com/jolySoft/WebEnabled.Website/blob/main/package.json)
+[![TypeScript version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/dev/typescript/main?label=TypeScript&logo=typescript&logoColor=white&color=4a5158&style=flat-square&labelColor=16181b)](https://github.com/jolySoft/WebEnabled.Website/blob/main/package.json)
+[![Vite version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/dev/vite/main?label=Vite&logo=vite&logoColor=white&color=4a5158&style=flat-square&labelColor=16181b)](https://github.com/jolySoft/WebEnabled.Website/blob/main/package.json)
+[![Vitest version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/dev/vitest/main?label=Vitest&logo=vitest&logoColor=white&color=4a5158&style=flat-square&labelColor=16181b)](https://github.com/jolySoft/WebEnabled.Website/blob/main/package.json)
 [![Node.js 26](https://img.shields.io/badge/Node.js-26-4a5158?logo=nodedotjs&logoColor=white&style=flat-square&labelColor=16181b)](.nvmrc)
 
 [![Built with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-bb3924?logo=claude&logoColor=white&style=flat-square&labelColor=16181b)](CLAUDE.md)
@@ -17,7 +17,7 @@
 [![Code style: Prettier](https://img.shields.io/badge/code%20style-Prettier-4a5158?logo=prettier&logoColor=white&style=flat-square&labelColor=16181b)](.prettierrc.json)
 [![Dependabot enabled](https://img.shields.io/badge/Dependabot-enabled-4a5158?logo=dependabot&logoColor=white&style=flat-square&labelColor=16181b)](.github/dependabot.yml)
 
-In text: [CI runs on `main`](https://github.com/jolySoft/WebEnabled.Website/actions/workflows/ci.yml?query=branch%3Amain) · [the live site](https://web3nabled.pages.dev) · dependency versions in [`package.json`](package.json).
+In text: [CI runs on `main`](https://github.com/jolySoft/WebEnabled.Website/actions/workflows/ci.yml?query=branch%3Amain) · [the live site](https://web3nabled.pages.dev) · dependency versions in [`package.json`](https://github.com/jolySoft/WebEnabled.Website/blob/main/package.json).
 
 A terminal-style personal company site, built with React. The product spec is [`design_assets/SPEC.md`](design_assets/SPEC.md).
 
