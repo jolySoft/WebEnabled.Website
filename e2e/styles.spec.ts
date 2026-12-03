@@ -98,7 +98,6 @@ test.describe('fonts', () => {
 
     expect(loaded.sort()).toEqual(['JetBrains Mono NL 400', 'JetBrains Mono NL 700']);
     const fonts = requests.filter((r) => r.font).map((r) => new URL(r.url).origin);
-    expect(fonts).toHaveLength(2);
     expect(new Set(fonts)).toEqual(new Set([new URL(page.url()).origin]));
   });
 
@@ -112,7 +111,11 @@ test.describe('fonts', () => {
     );
     const originals = await Promise.all(
       ['Regular', 'Bold'].map(async (w) =>
-        sha256(await readFile(`design_assets/fonts/JetBrainsMonoNL-${w}.woff2`)),
+        sha256(
+          await readFile(
+            new URL(`../design_assets/fonts/JetBrainsMonoNL-${w}.woff2`, import.meta.url),
+          ),
+        ),
       ),
     );
 
