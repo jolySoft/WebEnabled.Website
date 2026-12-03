@@ -61,6 +61,8 @@ npm run dev
 src/                 application code and its tests (*.test.ts, *.test.tsx)
 src/test/setup.ts    test setup (jest-dom matchers, cleanup)
 src/styles/          global styles; imports the tokens and fonts from design_assets/
+src/content/         content models and the loader for design_assets/content/
+vite-plugins/        build-time plugins (content: reads design_assets/content/ as virtual:content)
 e2e/                 Playwright end-to-end and accessibility tests
 index.html           the HTML shell Vite builds from
 design_assets/       spec, tokens, fonts, logo, content and reference screens (source material, not edited by code)
