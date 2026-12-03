@@ -2,6 +2,7 @@ import banner from '../../design_assets/logo/banner.txt?raw';
 import type { Content } from '../content/types.ts';
 import { commandText } from '../commands/parseCommand.ts';
 import { ContactLinks, Empty, PageBody, TitledPage } from './screens.tsx';
+import { ArticleScreen, ClientScreen, ProjectScreen, ServiceScreen } from './tabScreens.tsx';
 import type { Printed } from './session.ts';
 
 /** What one command prints. Each screen that is built adds a case here. */
@@ -20,6 +21,39 @@ export function Output({ command, content }: { command: Printed; content: Conten
         );
       case 'cv':
         return content.cv ? <PageBody page={content.cv} /> : <Empty command="cv" />;
+      case 'service': {
+        const { name } = command.route;
+        const service = content.services.find((s) => s.slug === name);
+        return service ? (
+          <ServiceScreen service={service} content={content} />
+        ) : (
+          <Empty command={`services ${name}`} />
+        );
+      }
+      case 'client': {
+        const { client: slug } = command.route;
+        const client = content.clients.find((c) => c.slug === slug);
+        return client ? <ClientScreen client={client} /> : <Empty command={`clients ${slug}`} />;
+      }
+      case 'project': {
+        const { client: clientSlug, project: projectSlug } = command.route;
+        const client = content.clients.find((c) => c.slug === clientSlug);
+        const project = client?.projects.find((p) => p.slug === projectSlug);
+        return client && project ? (
+          <ProjectScreen project={project} client={client} />
+        ) : (
+          <Empty command={`clients ${clientSlug}/${projectSlug}`} />
+        );
+      }
+      case 'article': {
+        const { slug } = command.route;
+        const article = content.articles.find((a) => a.slug === slug);
+        return article ? (
+          <ArticleScreen article={article} />
+        ) : (
+          <Empty command={`writing ${slug}`} />
+        );
+      }
     }
   }
   if (command.kind === 'unknown') {

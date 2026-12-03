@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import type { Contact, Page } from '../content/types.ts';
 
 /** Markdown rendered at build time (ADR 0005). */
-function Prose({ html }: { html: string }) {
+export function Prose({ html }: { html: string }) {
   return <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
