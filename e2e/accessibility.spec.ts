@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { open } from './helpers.ts';
 
 // §12: no serious or critical violations. Later slices add their routes here.
-const routes = ['/', '/about', '/nope'];
+const routes = ['/', '/about', '/nope', '/services/agile'];
 
 for (const route of routes) {
   test(`${route} has no serious or critical accessibility violations`, async ({ page }) => {
