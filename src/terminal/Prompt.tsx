@@ -42,13 +42,17 @@ export function Prompt({
     run(input);
   }
 
-  /** ↑ and ↓ walk the history; Tab completes and keeps focus here (SPEC §5). */
+  /** ↑ and ↓ walk the history; Tab completes (SPEC §5). */
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     let next: { recall: typeof recall; text: string } | undefined;
     if (event.key === 'ArrowUp') next = older(recall, input);
     else if (event.key === 'ArrowDown') next = newer(recall, input);
-    else if (event.key === 'Tab' && !event.shiftKey) next = { recall, text: onComplete(input) };
+    // Tab completes what has been typed. On an empty prompt it moves focus as
+    // usual, so the prompt is never a keyboard trap (WCAG 2.1.2).
+    else if (event.key === 'Tab' && !event.shiftKey && input.trim() !== '') {
+      next = { recall, text: onComplete(input) };
+    }
     if (!next) return;
     event.preventDefault();
     typewriter.cancel();
