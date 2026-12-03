@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { knownSlugs } from '../commands/routes.ts';
 import type { Content } from '../content/types.ts';
+import { accessibleText } from './accessibleText.ts';
 import { Echo } from './Echo.tsx';
 import { Output } from './Output.tsx';
 import { Prompt } from './Prompt.tsx';
@@ -55,7 +56,7 @@ export function Terminal({ content }: { content: Content }) {
       // The log was hidden until this render, so its own live region may not be
       // heard: say the new entry in the status region instead.
       if (status.current && shown.current.active !== 1 && last !== shown.current.last) {
-        status.current.textContent = entry?.textContent ?? '';
+        status.current.textContent = accessibleText(entry);
       }
     }
     shown.current = { last, active: view.active };

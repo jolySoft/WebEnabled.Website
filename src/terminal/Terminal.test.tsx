@@ -427,7 +427,7 @@ describe('Terminal tabs, history and focus', () => {
 
     await user.type(prompt, 'clients acme{Enter}about{Enter}');
 
-    expect(status).toHaveTextContent('> aboutabout: not available yet.');
+    expect(status).toHaveTextContent('about about: not available yet.');
   });
 
   it('announces a labelled image by its name, not its characters', async () => {
