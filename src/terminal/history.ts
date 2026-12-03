@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { pathToRoute, routeToPath, titleFor } from '../commands/routes.ts';
+import { canonicalPath, pathToRoute, titleFor } from '../commands/routes.ts';
 import type { Known } from '../commands/types.ts';
 
 /**
@@ -19,22 +19,12 @@ function historyDepth(): number {
   return recordedDepth() ?? lastDepth;
 }
 
-/** A screen's own spelling of its path (`/About/` is `/about`); other paths lose a trailing slash. */
-export function canonicalPath(_path: string, _known: Known): string {
-  return '';
-}
-
-function canonical(path: string, known: Known): string {
-  const route = pathToRoute(path, known);
-  return route ? routeToPath(route) : path.replace(/\/+$/, '') || '/';
-}
-
 /**
  * Keeps the URL and the title in step with the terminal. `onLand` runs when
  * browser back or forward lands on a different path; pass a stable callback.
  */
 export function useUrl(known: Known, onLand: (path: string) => void) {
-  const current = useRef(canonical(window.location.pathname, known));
+  const current = useRef(canonicalPath(window.location.pathname, known));
 
   useEffect(() => {
     // Start of a visit (no depth yet) or a reload: fix the spelling, record the depth.
@@ -45,7 +35,7 @@ export function useUrl(known: Known, onLand: (path: string) => void) {
 
     function onPopState() {
       lastDepth = historyDepth();
-      const landed = canonical(window.location.pathname, known);
+      const landed = canonicalPath(window.location.pathname, known);
       if (landed === current.current) return; // only the #hash changed
       current.current = landed;
       document.title = titleFor(pathToRoute(landed, known));

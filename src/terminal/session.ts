@@ -1,5 +1,5 @@
 import { parseCommand } from '../commands/parseCommand.ts';
-import { pathToCommand, routeToCommand } from '../commands/routes.ts';
+import { canonicalPath, pathToCommand, pathToRoute, routeToCommand } from '../commands/routes.ts';
 import type { Command, Known } from '../commands/types.ts';
 
 /** A command that prints something; Output decides what. */
@@ -19,11 +19,18 @@ export interface Session {
 
 /** The command a URL stands for, as if it had been typed (SPEC §4). */
 export function forPath(path: string, known: Known): { input: string; command: Printed } {
-  const input = pathToCommand(path.replace(/\/+$/, '') || '/').trim();
+  const route = pathToRoute(canonicalPath(path, known), known);
+  if (route) return { input: routeToCommand(route), command: { kind: 'show', route } };
+  // Not a screen's URL. Built-ins have no URL, and `/home` isn't home's (`/` is),
+  // so these are unknown; a screen reached by another spelling is suggested.
+  const input = pathToCommand(canonicalPath(path, known)).trim();
   const parsed = parseCommand(input, known);
-  if (parsed.kind === 'show') return { input: routeToCommand(parsed.route), command: parsed };
-  // Not a screen. Built-ins such as /clear have no URL, so they are unknown too.
-  const suggestion = parsed.kind === 'unknown' ? parsed.suggestion : undefined;
+  const suggestion =
+    parsed.kind === 'unknown'
+      ? parsed.suggestion
+      : parsed.kind === 'show'
+        ? routeToCommand(parsed.route)
+        : undefined;
   return { input, command: { kind: 'unknown', input, suggestion } };
 }
 

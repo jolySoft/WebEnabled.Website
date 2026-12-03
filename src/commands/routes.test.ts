@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Content } from '../content/types.ts';
 import {
   allRoutes,
+  canonicalPath,
   knownSlugs,
   pathToRoute,
   placement,
@@ -106,5 +107,19 @@ describe('titleFor', () => {
     ['/nope', 'Web3nabled'],
   ])('titles %s "%s"', (path, title) => {
     expect(titleFor(pathToRoute(path, known))).toBe(title);
+  });
+});
+
+describe('canonicalPath', () => {
+  it.each([
+    ['/', '/'],
+    ['/About/', '/about'],
+    ['/clients/ACME', '/clients/acme'],
+    ['/nope/', '/nope'],
+    // A leading // would make history treat the rest as another host.
+    ['//nope', '/nope'],
+    ['///', '/'],
+  ])('spells %s as %s', (path, canonical) => {
+    expect(canonicalPath(path, known)).toBe(canonical);
   });
 });
