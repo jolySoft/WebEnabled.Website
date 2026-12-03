@@ -56,3 +56,19 @@ for (const path of screens) {
     expect(blocking.map((v) => `${v.id} (${v.impact})`)).toEqual([]);
   });
 }
+
+test('blocks of a body inside a tab screen keep the prose spacing', async ({ page }) => {
+  await open(page, '/services/agile');
+  // Real bodies are one paragraph today, so add a second, as Markdown would.
+  const second = await page
+    .locator('.case .prose')
+    .first()
+    .evaluate((prose) => {
+      const p = document.createElement('p');
+      p.textContent = 'Second paragraph.';
+      prose.append(p);
+      return getComputedStyle(p).marginTop;
+    });
+
+  expect(second).toBe('8px');
+});

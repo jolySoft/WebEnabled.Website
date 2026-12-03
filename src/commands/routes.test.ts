@@ -6,6 +6,7 @@ import {
   knownSlugs,
   pathToRoute,
   placement,
+  resolve,
   routeToCommand,
   routeToPath,
   titleFor,
@@ -121,5 +122,37 @@ describe('canonicalPath', () => {
     ['///', '/'],
   ])('spells %s as %s', (path, canonical) => {
     expect(canonicalPath(path, known)).toBe(canonical);
+  });
+});
+
+describe('resolve', () => {
+  const site = {
+    services: [{ slug: 'agile' }],
+    clients: [{ slug: 'acme', projects: [{ slug: 'billing-rebuild' }] }],
+    articles: [{ slug: 'on-teams' }],
+  } as unknown as Content;
+
+  it('finds the content a tab route shows', () => {
+    expect(resolve({ screen: 'service', name: 'agile' }, site)).toEqual({
+      kind: 'service',
+      service: { slug: 'agile' },
+    });
+    expect(
+      resolve({ screen: 'project', client: 'acme', project: 'billing-rebuild' }, site),
+    ).toEqual({
+      kind: 'project',
+      project: { slug: 'billing-rebuild' },
+      client: site.clients[0],
+    });
+    expect(resolve({ screen: 'article', slug: 'on-teams' }, site)).toEqual({
+      kind: 'article',
+      article: { slug: 'on-teams' },
+    });
+  });
+
+  it('finds nothing for missing content or other routes', () => {
+    expect(resolve({ screen: 'client', client: 'initech' }, site)).toBeUndefined();
+    expect(resolve({ screen: 'project', client: 'acme', project: 'nope' }, site)).toBeUndefined();
+    expect(resolve({ screen: 'about' }, site)).toBeUndefined();
   });
 });

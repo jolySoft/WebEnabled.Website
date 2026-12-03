@@ -415,3 +415,35 @@ describe('loadContent next commands', () => {
     expect(loadContent({ 'cv.md': '---\ntitle: cv\nnext: [about]\n---\n' }).cv?.next).toEqual([]);
   });
 });
+
+describe('loadContent project sections, strictly', () => {
+  const load = (body: string) =>
+    loadContent({
+      ...services,
+      'clients/acme/index.md': client('Acme', 1),
+      'clients/acme/projects/x.md': project('X', 1, { body }),
+    });
+
+  it('reports text that would not be shown: before the first heading or under another heading', () => {
+    expect(() => load('Intro.\n\n## the problem\n\nSlow.\n\n## Approach\n\nThings.\n')).toThrow(
+      /clients\/acme\/projects\/x\.md: text before the first section is not shown[\s\S]*clients\/acme\/projects\/x\.md: "Approach" is not a section/,
+    );
+  });
+
+  it('puts headings inside a section below the section heading', () => {
+    expect(load('## what I did\n\n# Phase 1\n\nWork.\n').clients[0]?.projects[0]?.sections).toEqual(
+      {
+        whatIDid: '<h4>Phase 1</h4>\n<p>Work.</p>\n',
+      },
+    );
+  });
+
+  it('only closes a code fence with a matching fence, allowing indented fences', () => {
+    const body =
+      '## the problem\n\n````md\n~~~\n## the outcome\n```\n````\n\n  ```\n## the outcome\n  ```\n';
+
+    const sections = load(body).clients[0]?.projects[0]?.sections;
+
+    expect(Object.keys(sections ?? {})).toEqual(['problem']);
+  });
+});

@@ -113,3 +113,7 @@ export function canonicalPath(path: string, known: Known): string {
   const route = pathToRoute(clean, known);
   return route ? routeToPath(route) : clean;
 }
+
+export function resolve(_route: Route, _content: Content): unknown {
+  return undefined;
+}

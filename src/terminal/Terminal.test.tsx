@@ -641,6 +641,15 @@ describe('Terminal tab screens', () => {
     ]);
   });
 
+  it('leaves empty details out of the details line', async () => {
+    const { user, prompt } = setup(
+      contentWith({ clients: [{ ...acme, role: '', projects: [{ ...site, role: '' }] }] }),
+    );
+    await user.type(prompt, 'clients acme/website{Enter}');
+
+    expect(screen.getByText('Acme · agile · 2025')).toBeInTheDocument();
+  });
+
   it('says when a client has no projects listed', async () => {
     const tab = await open('clients initech');
 
