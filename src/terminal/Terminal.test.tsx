@@ -52,7 +52,7 @@ function setup(withContent = content) {
   // The main scrollback is hidden while another tab is active.
   const log = screen.getByRole('log', { hidden: true });
   const echoes = () => [...log.querySelectorAll('.echo')].map((e) => e.textContent);
-  const lastOutput = () => log.lastElementChild?.textContent ?? '';
+  const lastOutput = () => (log.lastElementChild?.textContent ?? '').trim();
   return { user, view, prompt, log, echoes, lastOutput };
 }
 
