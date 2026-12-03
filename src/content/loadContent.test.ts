@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadContent, type ContentFiles } from './loadContent.ts';
+import { ContentError, loadContent, type ContentFiles } from './loadContent.ts';
 
 // Fixtures are built here, never read from design_assets/content/.
 const service = (name: string, order: number, extra = '') =>
@@ -176,5 +176,93 @@ describe('loadContent', () => {
     });
 
     expect(content.clients[0]?.logo).toBe(' /\\\n/__\\');
+  });
+});
+
+describe('loadContent validation', () => {
+  const problemsIn = (files: ContentFiles) => {
+    try {
+      loadContent(files);
+    } catch (error) {
+      if (error instanceof ContentError) return error.problems;
+      throw error;
+    }
+    return [];
+  };
+
+  it('reports every problem at once, each naming its file', () => {
+    const problems = problemsIn({
+      'home.md': 'no front matter',
+      'services/agile.md': '---\nname: agile\norder: first\n---\n',
+      'writing/post.md': '---\ntitle: Post\nsummary: S\n---\n',
+    });
+
+    expect(problems).toEqual([
+      'home.md: no front matter (the file must start with ---)',
+      'services/agile.md: "order" must be a number',
+      'services/agile.md: missing "summary"',
+      'writing/post.md: missing "date"',
+    ]);
+  });
+
+  it('puts every problem in the error message', () => {
+    expect(() => loadContent({ 'cv.md': '---\n---\n' })).toThrow(
+      'design_assets/content/ has 1 problem(s):\n  - cv.md: missing "title"',
+    );
+  });
+
+  it('rejects a project service that is not a loaded service', () => {
+    expect(
+      problemsIn({
+        ...services,
+        'services/culture.md': service('culture', 3, 'draft: true\n'),
+        'clients/acme/index.md': client('Acme', 1),
+        'clients/acme/projects/x.md': project('X', 1, { services: 'agile, culture, dancing' }),
+      }),
+    ).toEqual([
+      'clients/acme/projects/x.md: unknown service "culture" (known: agile, engineering)',
+      'clients/acme/projects/x.md: unknown service "dancing" (known: agile, engineering)',
+    ]);
+  });
+
+  it('rejects a service whose name differs from its file name', () => {
+    expect(problemsIn({ 'services/agile.md': service('Agile', 1) })).toEqual([
+      'services/agile.md: "name" is "Agile" but must match the file name, "agile"',
+    ]);
+  });
+
+  it('rejects an article date that is not YYYY-MM-DD', () => {
+    expect(problemsIn({ 'writing/post.md': article('Post', '3 March 2026') })).toEqual([
+      'writing/post.md: "date" must be YYYY-MM-DD, not "3 March 2026"',
+    ]);
+  });
+
+  it('rejects slugs that are not lowercase words joined by hyphens', () => {
+    expect(
+      problemsIn({
+        'clients/Acme Media/index.md': client('Acme', 1),
+        'writing/on_teams.md': article('On teams', '2026-01-01'),
+      }),
+    ).toEqual([
+      'clients/Acme Media/index.md: "Acme Media" must be lowercase words joined by hyphens, like acme-media',
+      'writing/on_teams.md: "on_teams" must be lowercase words joined by hyphens, like acme-media',
+    ]);
+  });
+
+  it('rejects a logo file that does not exist', () => {
+    expect(problemsIn({ 'clients/acme/index.md': client('Acme', 1, 'logo: logo.txt\n') })).toEqual([
+      'clients/acme/index.md: logo file "logo.txt" not found in clients/acme/',
+    ]);
+  });
+
+  it('rejects projects whose client has no index.md, but not those of a draft client', () => {
+    expect(
+      problemsIn({
+        ...services,
+        'clients/ghost/projects/x.md': project('X', 1),
+        'clients/hidden/index.md': client('Hidden', 1, 'draft: true\n'),
+        'clients/hidden/projects/y.md': project('Y', 1),
+      }),
+    ).toEqual(['clients/ghost/projects/x.md: client "ghost" has no clients/ghost/index.md']);
   });
 });
