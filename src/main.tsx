@@ -1,5 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+// Base styles first, so component styles imported by App come later in the cascade.
+import './styles/global.css';
 import { App } from './App.tsx';
 
 const root = document.getElementById('root');
