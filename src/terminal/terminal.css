@@ -199,6 +199,9 @@
 }
 
 .next {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2ch;
   margin: 0;
 }
 
