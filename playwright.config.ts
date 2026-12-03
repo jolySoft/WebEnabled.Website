@@ -5,14 +5,13 @@ import { defineConfig, devices } from '@playwright/test';
 // An empty value counts as unset.
 const deployedUrl = process.env.E2E_BASE_URL || undefined;
 const port = 4173;
+const ci = !!process.env.CI;
 
 export default defineConfig({
   testDir: 'e2e',
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI
-    ? [['list'], ['html', { open: 'never' }]]
-    : [['list'], ['html', { open: 'on-failure' }]],
+  forbidOnly: ci,
+  retries: ci ? 1 : 0,
+  reporter: [['list'], ['html', { open: ci ? 'never' : 'on-failure' }]],
   use: {
     baseURL: deployedUrl ?? `http://localhost:${port}`,
     trace: 'retain-on-failure',
@@ -27,8 +26,7 @@ export default defineConfig({
           // Serves the production build in dist/, so `npm run build` must run first.
           command: `npm run preview -- --port ${port} --strictPort`,
           url: `http://localhost:${port}`,
-          // Always serve the current dist/: a leftover server could hold an old build.
-          reuseExistingServer: false,
+          // reuseExistingServer stays false (the default): a leftover server could hold an old build.
         },
       }),
 });
