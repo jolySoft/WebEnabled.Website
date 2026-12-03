@@ -1,0 +1,137 @@
+/* Sizes and colours from reference/html/home.html, via the design tokens. */
+
+.terminal {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tabbar {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+  min-height: var(--tabbar-height);
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab {
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Inverse video marks the active tab (SPEC §9). */
+.tab[aria-current='page'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-6) var(--page-padding);
+}
+
+.scrollback,
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.echo,
+.message,
+.tagline,
+.muted {
+  margin: 0;
+}
+
+.echo,
+.strong,
+.command {
+  font-weight: var(--font-weight-bold);
+}
+
+.accent,
+.command {
+  color: var(--color-accent);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.message,
+.tagline {
+  max-width: var(--prose-max-width);
+}
+
+/* Whole-pixel cells keep the block characters seamless (logo/README.md). */
+.banner {
+  display: inline-block;
+  align-self: flex-start;
+  color: var(--color-accent);
+  font-size: var(--banner-font-size);
+  line-height: var(--banner-line-height);
+  white-space: pre;
+}
+
+.command-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.command-list li {
+  display: flex;
+  align-items: center;
+  min-height: var(--row-height-command);
+}
+
+.command-list .command {
+  flex-shrink: 0;
+  width: 14ch;
+}
+
+.prompt {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1ch;
+  min-height: var(--prompt-height);
+  padding: 0 var(--page-padding);
+  border-top: 1px solid var(--color-border);
+}
+
+.prompt label {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.prompt input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--row-height-tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  caret-color: var(--color-accent);
+}
