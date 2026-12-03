@@ -420,6 +420,16 @@ describe('Terminal tabs, history and focus', () => {
     expect(live).toContainElement(screen.getByRole('region', { name: 'tab 2, acme' }));
   });
 
+  it('announces output printed from another tab, where the log was hidden until now', async () => {
+    const { user, prompt } = setup();
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('');
+
+    await user.type(prompt, 'clients acme{Enter}about{Enter}');
+
+    expect(status).toHaveTextContent('> aboutabout: not available yet.');
+  });
+
   it('shows the latest output again when tab 1 is focused', async () => {
     const scrolls: Element[] = [];
     const original = Element.prototype.scrollIntoView;
