@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/04-content-loading`
 Issue: #7
-PR: #
+PR: #32
 Spec sections: §11 (content), `design_assets/content/README.md`
 
 ## Goal
