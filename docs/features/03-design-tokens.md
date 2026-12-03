@@ -1,6 +1,6 @@
 # Slice 03: Design tokens, fonts and base styles
 
-Status: in review
+Status: done
 Branch: `slice/03-design-tokens`
 Issue: #6
 PR: #31

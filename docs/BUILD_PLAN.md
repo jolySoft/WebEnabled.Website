@@ -11,8 +11,8 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 00 | Build plan and process | done | #19 | #3 |
 | 01 | Hello world scaffold, CI and deployment | done | #4 | #20 |
 | 02 | End-to-end and accessibility gates | done | #5 | #30 |
-| 03 | Design tokens, fonts and base styles | in review | #6 | #31 |
-| 04 | Content loading | todo | #7 | |
+| 03 | Design tokens, fonts and base styles | done | #6 | #31 |
+| 04 | Content loading | in progress | #7 | |
 | 05 | Command parser | todo | #8 | |
 | 06 | Terminal shell: scrollback, prompt, `home`, `help`, `clear` | todo | #9 | |
 | 07 | URLs and history | todo | #10 | |
