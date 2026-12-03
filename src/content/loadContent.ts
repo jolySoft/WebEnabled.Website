@@ -110,6 +110,9 @@ function projectSections(body: string): ProjectSections {
   return sections;
 }
 
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
 const byOrder = (a: { order: number; slug: string }, b: { order: number; slug: string }) =>
   a.order - b.order || a.slug.localeCompare(b.slug);
 
@@ -140,7 +143,16 @@ export function loadContent(files: ContentFiles): Content {
   const matching = (pattern: RegExp) =>
     paths.flatMap((path) => {
       const match = pattern.exec(path);
-      return match ? [{ path, slugs: match.slice(1) as string[] }] : [];
+      if (!match) return [];
+      const slugs = match.slice(1) as string[];
+      // The item's own name; a project's client folder is checked with the client.
+      const own = slugs.at(-1) ?? '';
+      if (!slugPattern.test(own)) {
+        problems.push(
+          `${path}: "${own}" must be lowercase words joined by hyphens, like acme-media`,
+        );
+      }
+      return [{ path, slugs }];
     });
 
   const page = (path: string): Page | undefined => {
@@ -167,10 +179,14 @@ export function loadContent(files: ContentFiles): Content {
     if (!entry) return [];
     const { fields, body } = entry;
     const [slug = ''] = slugs;
+    const name = fields.text('name');
+    if (name && name !== slug) {
+      fields.problem(`"name" is "${name}" but must match the file name, "${slug}"`);
+    }
     return [
       {
         slug,
-        name: fields.text('name'),
+        name,
         order: fields.number('order'),
         summary: fields.text('summary'),
         body,
@@ -184,6 +200,14 @@ export function loadContent(files: ContentFiles): Content {
       if (!entry) return [];
       const { fields, body } = entry;
       const [client = '', slug = ''] = slugs;
+      const index = `clients/${client}/index.md`;
+      // A draft client's index.md is still in files; its projects are dropped with it.
+      if (!(index in files)) fields.problem(`client "${client}" has no ${index}`);
+      const projectServices = fields.textList('services');
+      const known = services.map((s) => s.slug);
+      for (const name of projectServices.filter((n) => !known.includes(n))) {
+        fields.problem(`unknown service "${name}" (known: ${known.join(', ')})`);
+      }
       return [
         {
           slug,
@@ -192,7 +216,7 @@ export function loadContent(files: ContentFiles): Content {
           year: fields.text('year'),
           role: fields.text('role'),
           order: fields.number('order'),
-          services: fields.textList('services'),
+          services: projectServices,
           body,
           sections: projectSections(body),
         },
@@ -206,6 +230,10 @@ export function loadContent(files: ContentFiles): Content {
     const { fields, body } = entry;
     const [slug = ''] = slugs;
     const logoFile = fields.optionalText('logo');
+    const logo = logoFile && files[`clients/${slug}/${logoFile}`];
+    if (logoFile && logo === undefined) {
+      fields.problem(`logo file "${logoFile}" not found in clients/${slug}/`);
+    }
     return [
       {
         slug,
@@ -214,7 +242,7 @@ export function loadContent(files: ContentFiles): Content {
         years: fields.text('years'),
         role: fields.text('role'),
         order: fields.number('order'),
-        logo: logoFile && files[`clients/${slug}/${logoFile}`]?.replace(/\s+$/, ''),
+        logo: logo?.replace(/\s+$/, ''),
         body,
         projects: projects.filter((p) => p.client === slug).sort(byOrder),
       },
@@ -226,11 +254,13 @@ export function loadContent(files: ContentFiles): Content {
     if (!entry) return [];
     const { fields, body } = entry;
     const [slug = ''] = slugs;
+    const date = fields.text('date');
+    if (date && !datePattern.test(date)) fields.problem(`"date" must be YYYY-MM-DD, not "${date}"`);
     return [
       {
         slug,
         title: fields.text('title'),
-        date: fields.text('date'),
+        date,
         summary: fields.text('summary'),
         body,
       },
