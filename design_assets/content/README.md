@@ -21,7 +21,7 @@ Two rules apply everywhere. A file or folder whose name starts with an underscor
 
 ## Front matter fields
 
-`about.md` and `cv.md` take a `title` and a Markdown body; `about.md` can also take `next`, a list of commands shown after it (`next: [services, clients, contact, cv]`). Headings in a body get their `#` prefix from the site, so write them as ordinary Markdown headings.
+`about.md` and `cv.md` take a `title` and a Markdown body. The about screen shows its title; the cv screen shows only the body. `about.md` can also take `next`, a list of commands shown after it (`next: [services, clients, contact, cv]`); each must be a command the site knows, or the build fails. Headings in a body get their `#` prefix from the site, so write them as ordinary Markdown headings.
 
 `home.md` takes `tagline` (the intro line under the banner) and `commands`, the list shown on the home screen, each with the `command` to show and a one-line `description`.
 
