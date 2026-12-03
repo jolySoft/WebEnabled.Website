@@ -44,7 +44,7 @@ describe('contentPlugin', () => {
 
     const code = (await call(plugin, 'load', id)) as string;
     const content = JSON.parse(code.replace(/^export default /, '').replace(/;\s*$/, ''));
-    expect(content.home).toEqual({ tagline: 'Fixture tagline.' });
+    expect(content.home).toEqual({ tagline: 'Fixture tagline.', commands: [] });
     expect(content.services.map((s: { slug: string }) => s.slug)).toEqual(['agile']);
     expect(content.clients[0].logo).toBe('ACME');
     expect(await call(plugin, 'load', 'other-id')).toBeUndefined();

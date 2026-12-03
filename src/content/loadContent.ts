@@ -90,6 +90,10 @@ class Fields {
     this.missing(key, 'a list');
     return [];
   }
+
+  optionalList(key: string): Fields[] {
+    return this.data[key] === undefined ? [] : this.list(key);
+  }
 }
 
 interface Entry {
@@ -210,7 +214,10 @@ export function loadContent(files: ContentFiles): Content {
   const homeEntry = read('home.md');
   const home: Home | undefined = homeEntry && {
     tagline: homeEntry.fields.text('tagline'),
-    commands: [],
+    commands: homeEntry.fields.optionalList('commands').map((entry) => ({
+      command: entry.text('command'),
+      description: entry.text('description'),
+    })),
   };
 
   const contactEntry = read('contact.md');
