@@ -99,3 +99,7 @@ export function pathToRoute(path: string, known: Known): Route | undefined {
 export function placement(route: Route): 'main' | 'tab' {
   return routeToPath(route).split('/').length > 2 ? 'tab' : 'main';
 }
+
+export function titleFor(_route: Route | undefined): string {
+  return '';
+}

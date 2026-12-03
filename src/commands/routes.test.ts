@@ -7,6 +7,7 @@ import {
   placement,
   routeToCommand,
   routeToPath,
+  titleFor,
 } from './routes.ts';
 import type { Known, Route } from './types.ts';
 
@@ -92,5 +93,18 @@ describe('allRoutes', () => {
     // The table names one service and one client; `engineering` and `globex` are the other two.
     expect(routes).toHaveLength(table.length + 2);
     for (const route of routes) expect(pathToRoute(routeToPath(route), known)).toEqual(route);
+  });
+});
+
+describe('titleFor', () => {
+  it.each([
+    ['/', 'Web3nabled'],
+    ['/about', 'about · Web3nabled'],
+    ['/clients/acme', 'acme · clients · Web3nabled'],
+    ['/clients/acme/billing-rebuild', 'billing-rebuild · acme · clients · Web3nabled'],
+    ['/services/agile', 'agile · services · Web3nabled'],
+    ['/nope', 'Web3nabled'],
+  ])('titles %s "%s"', (path, title) => {
+    expect(titleFor(pathToRoute(path, known))).toBe(title);
   });
 });
