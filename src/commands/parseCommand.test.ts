@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCommand } from './parseCommand.ts';
+import { commandText, parseCommand } from './parseCommand.ts';
 import type { Command, Known } from './types.ts';
 
 const known: Known = {
@@ -104,5 +104,19 @@ describe('parseCommand suggestions', () => {
     expect(parse('clients acme bilin-rebuild')).toEqual(
       unknown('clients acme bilin-rebuild', 'clients acme/billing-rebuild'),
     );
+  });
+});
+
+describe('commandText', () => {
+  it.each([
+    ['clients acme billing-rebuild', 'clients acme/billing-rebuild'],
+    ['  ABOUT ', 'about'],
+    ['home', 'home'],
+    ['cv --download', 'cv --download'],
+    ['tab 2', 'tab 2'],
+    ['Help', 'help'],
+    ['Abuot', 'Abuot'],
+  ])('gives the canonical text for "%s"', (input, text) => {
+    expect(commandText(parse(input))).toBe(text);
   });
 });

@@ -50,3 +50,7 @@ function closest(inputs: string[], commands: string[]): string | undefined {
   }
   return best?.command;
 }
+
+export function commandText(_command: Command): string {
+  return '';
+}
