@@ -24,9 +24,13 @@ function Rows({ label, rows }: { label: string; rows: Row[] }) {
         {rows.map((row, i) => (
           <li key={row.key}>
             <CommandButton command={row.command} className="row">
+              {/* Hidden separators give the row a readable name: "1, Title, Acme, 2024". */}
               <span className="accent strong">{i + 1}</span>
+              <span className="visually-hidden">, </span>
               <span className="strong">{row.title}</span>
+              <span className="visually-hidden">, </span>
               <span className="muted">{row.detail}</span>
+              <span className="visually-hidden">, </span>
               <span className="muted">{row.year}</span>
             </CommandButton>
           </li>
@@ -45,19 +49,21 @@ const row = (project: Project, detail = project.services.join(', ')): Row => ({
   year: project.year,
 });
 
-/** A details line, leaving out empty fields. */
+/** `nodes` with `separator` between them, leaving out empty ones. */
+function joined(nodes: ReactNode[], separator: string) {
+  return nodes
+    .filter((node) => node !== '' && node != null && node !== false)
+    .map((node, i) => (
+      <Fragment key={i}>
+        {i > 0 && separator}
+        {node}
+      </Fragment>
+    ));
+}
+
+/** A details line: fields joined by ` · `, leaving out empty ones. */
 function Details({ fields }: { fields: ReactNode[] }) {
-  const shown = fields.filter((field) => field !== '');
-  return (
-    <p className="muted details">
-      {shown.map((field, i) => (
-        <Fragment key={i}>
-          {i > 0 && ' · '}
-          {field}
-        </Fragment>
-      ))}
-    </p>
-  );
+  return <p className="muted details">{joined(fields, ' · ')}</p>;
 }
 
 /** One service and the projects tagged with it, across every client (reference/html/service.html). */
@@ -123,14 +129,16 @@ export function ProjectScreen({ project, client }: { project: Project; client: C
         <Details
           fields={[
             <CommandButton command={`clients ${client.slug}`}>{client.name}</CommandButton>,
-            <span>
-              {project.services.map((service, i) => (
-                <Fragment key={service}>
-                  {i > 0 && ', '}
-                  <CommandButton command={`services ${service}`}>{service}</CommandButton>
-                </Fragment>
-              ))}
-            </span>,
+            project.services.length > 0 && (
+              <span>
+                {joined(
+                  project.services.map((service) => (
+                    <CommandButton command={`services ${service}`}>{service}</CommandButton>
+                  )),
+                  ', ',
+                )}
+              </span>
+            ),
             project.year,
             project.role,
           ]}

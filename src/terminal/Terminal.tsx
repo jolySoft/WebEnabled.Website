@@ -26,7 +26,19 @@ export function Terminal({ content }: { content: Content }) {
   const log = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
   const promptHandle = useRef<PromptHandle>(null);
-  const tap = useCallback((command: string) => promptHandle.current?.type(command), []);
+  // A tap from the keyboard focuses a button; if that button is replaced by what
+  // it opens, carry on at the prompt. A touch tap leaves focus alone, so the
+  // phone's keyboard doesn't open.
+  const refocus = useRef(false);
+  const tap = useCallback((command: string) => {
+    refocus.current = document.activeElement instanceof HTMLButtonElement;
+    promptHandle.current?.type(command);
+  }, []);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    if (document.activeElement === document.body) prompt.current?.focus();
+  }, [shell]);
   const status = useRef<HTMLDivElement>(null);
 
   // Browser back and forward land on a URL: a tab URL opens or focuses its tab,

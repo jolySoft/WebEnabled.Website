@@ -609,7 +609,9 @@ describe('Terminal tab screens', () => {
     within(list)
       .getAllByRole('listitem')
       .map((row) =>
-        [...(row.querySelector('button')?.children ?? [])].map((cell) => cell.textContent),
+        [...(row.querySelector('button')?.children ?? [])]
+          .filter((cell) => !cell.classList.contains('visually-hidden'))
+          .map((cell) => cell.textContent),
       );
 
   it('shows a service and the projects tagged with it across clients', async () => {
@@ -695,13 +697,15 @@ describe('Terminal tab screens', () => {
     const { user, prompt } = setup(caseStudies);
     await user.type(prompt, 'services agile{Enter}');
 
-    expect(screen.getByRole('button', { name: 'Billing rebuild, Acme, 2024' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /^1, ?Billing rebuild, ?Acme, ?2024$/ }),
+    ).toBeInTheDocument();
   });
 
   it('puts focus in the prompt when a row tapped from the keyboard is replaced', async () => {
     const { user, prompt } = setup(caseStudies);
     await user.type(prompt, 'services agile{Enter}');
-    screen.getByRole('button', { name: 'Billing rebuild, Acme, 2024' }).focus();
+    screen.getByRole('button', { name: /^1, ?Billing rebuild, ?Acme, ?2024$/ }).focus();
 
     await user.keyboard('{Enter}');
 

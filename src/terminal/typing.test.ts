@@ -1,41 +1,49 @@
-import { describe, expect, it } from 'vitest';
-import { shouldAnimate, typingDelays } from './typing.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { shouldAnimate, typingStep } from './typing.ts';
 
-const sum = (delays: number[]) => delays.reduce((a, b) => a + b, 0);
-
-describe('typingDelays', () => {
+describe('typingStep', () => {
   it.each(['cv', 'about', 'clients euromoney-institutional-investor/platform-sync'])(
-    'gives "%s" one delay per character, under 300 ms in all',
+    'types "%s" with a final beat in under 300 ms',
     (text) => {
-      const delays = typingDelays(text, true);
+      const step = typingStep(text, true);
 
-      expect(delays).toHaveLength(text.length);
-      expect(sum(delays)).toBeLessThan(300);
-      expect(delays.every((d) => d >= 0)).toBe(true);
+      expect(step).toBeGreaterThanOrEqual(0);
+      expect(step * (text.length + 1)).toBeLessThan(300);
     },
   );
 
   it('types short commands at a readable pace', () => {
-    expect(sum(typingDelays('cv', true))).toBeGreaterThan(0);
+    expect(typingStep('cv', true)).toBeGreaterThan(0);
   });
 
-  it('gives no delays when not animating', () => {
-    expect(typingDelays('about', false)).toEqual([]);
+  it('shows the command at once when not animating', () => {
+    expect(typingStep('about', false)).toBe(0);
   });
 });
 
 describe('shouldAnimate', () => {
-  const media = (matching: string[]) => (query: string) => ({ matches: matching.includes(query) });
   const desktop = '(hover: hover) and (pointer: fine)';
   const reduced = '(prefers-reduced-motion: reduce)';
-
-  it('animates on a desktop with motion allowed', () => {
-    expect(shouldAnimate(media([desktop]))).toBe(true);
+  const media = (matching: string[]) =>
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: matching.includes(query) }));
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
-  it('does not animate when motion is reduced, on touch, or when it cannot tell', () => {
-    expect(shouldAnimate(media([desktop, reduced]))).toBe(false);
-    expect(shouldAnimate(media([]))).toBe(false);
-    expect(shouldAnimate(undefined)).toBe(false);
+  it('animates on a desktop with motion allowed', () => {
+    media([desktop]);
+    expect(shouldAnimate()).toBe(true);
+  });
+
+  it('does not animate when motion is reduced or on touch', () => {
+    media([desktop, reduced]);
+    expect(shouldAnimate()).toBe(false);
+    media([]);
+    expect(shouldAnimate()).toBe(false);
+  });
+
+  it('does not animate when it cannot tell', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    expect(shouldAnimate()).toBe(false);
   });
 });

@@ -297,7 +297,7 @@
   min-height: var(--row-height-list);
 }
 
-.rows .row > span {
+.rows .row > span:not(.visually-hidden) {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
