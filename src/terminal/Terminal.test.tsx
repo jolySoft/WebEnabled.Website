@@ -691,6 +691,24 @@ describe('Terminal tab screens', () => {
     );
   });
 
+  it('names a project row clearly for screen readers', async () => {
+    const { user, prompt } = setup(caseStudies);
+    await user.type(prompt, 'services agile{Enter}');
+
+    expect(screen.getByRole('button', { name: 'Billing rebuild, Acme, 2024' })).toBeInTheDocument();
+  });
+
+  it('puts focus in the prompt when a row tapped from the keyboard is replaced', async () => {
+    const { user, prompt } = setup(caseStudies);
+    await user.type(prompt, 'services agile{Enter}');
+    screen.getByRole('button', { name: 'Billing rebuild, Acme, 2024' }).focus();
+
+    await user.keyboard('{Enter}');
+
+    expect(window.location.pathname).toBe('/clients/acme/billing-rebuild');
+    expect(prompt).toHaveFocus();
+  });
+
   it("taps a project's client and services", async () => {
     const { user, prompt } = setup(caseStudies);
     await user.type(prompt, 'clients acme/billing-rebuild{Enter}');
@@ -774,6 +792,36 @@ describe('Terminal tappable commands', () => {
       await vi.advanceTimersByTimeAsync(240);
       expect(log.querySelectorAll('.echo')).toHaveLength(2);
       expect(prompt).toHaveValue('');
+    });
+
+    it('runs the whole command once when Enter is pressed while it types', async () => {
+      render(<Terminal content={content} />);
+      const prompt = screen.getByRole('textbox', { name: 'Command' });
+      const log = screen.getByRole('log');
+
+      fireEvent.click(within(log).getByRole('button', { name: 'about' }));
+      await vi.advanceTimersByTimeAsync(60);
+      fireEvent.submit(prompt.closest('form') as HTMLFormElement);
+      await vi.advanceTimersByTimeAsync(400);
+
+      expect([...log.querySelectorAll('.echo')].map((e) => e.textContent)).toEqual([
+        '> home',
+        '> about',
+      ]);
+    });
+
+    it('stops typing when the visitor types, keeping what they typed', async () => {
+      render(<Terminal content={content} />);
+      const prompt = screen.getByRole('textbox', { name: 'Command' });
+      const log = screen.getByRole('log');
+
+      fireEvent.click(within(log).getByRole('button', { name: 'about' }));
+      await vi.advanceTimersByTimeAsync(60);
+      fireEvent.change(prompt, { target: { value: 'cv' } });
+      await vi.advanceTimersByTimeAsync(400);
+
+      expect(prompt).toHaveValue('cv');
+      expect(log.querySelectorAll('.echo')).toHaveLength(1);
     });
   });
 });
