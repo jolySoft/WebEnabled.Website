@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { join, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import { loadContent, type ContentFiles } from '../src/content/loadContent.ts';
 
@@ -10,12 +10,7 @@ export async function readContentFiles(dir: string): Promise<ContentFiles> {
   for (const entry of entries) {
     if (!entry.isFile() || !/\.(md|txt)$/.test(entry.name)) continue;
     const path = join(entry.parentPath, entry.name);
-    files[
-      path
-        .slice(dir.length + 1)
-        .split(sep)
-        .join('/')
-    ] = await readFile(path, 'utf8');
+    files[relative(dir, path).split(sep).join('/')] = await readFile(path, 'utf8');
   }
   return files;
 }

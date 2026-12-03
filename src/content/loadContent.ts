@@ -60,7 +60,7 @@ class Fields {
 
   number(key: string): number {
     const value = this.data[key];
-    if (typeof value === 'number') return value;
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
     this.missing(key, 'a number');
     return 0;
   }
@@ -100,18 +100,39 @@ const sectionKeys: Record<string, keyof ProjectSections> = {
 };
 
 function projectSections(body: string): ProjectSections {
-  // ['text before', 'heading', 'text', 'heading', 'text', ...]
-  const parts = body.split(/^## +(.+?)[ \t]*$/m);
   const sections: ProjectSections = {};
-  for (let i = 1; i < parts.length; i += 2) {
-    const key = sectionKeys[(parts[i] ?? '').toLowerCase()];
-    if (key) sections[key] = (parts[i + 1] ?? '').trim();
+  let key: keyof ProjectSections | undefined;
+  let lines: string[] = [];
+  let fenced = false;
+  const flush = () => {
+    if (key) sections[key] = lines.join('\n').trim();
+  };
+  for (const line of body.split('\n')) {
+    if (/^(```|~~~)/.test(line)) fenced = !fenced;
+    // A level-2 heading outside code, with optional closing hashes.
+    const heading = fenced ? null : /^## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
+    if (heading) {
+      flush();
+      key = sectionKeys[(heading[1] ?? '').toLowerCase()];
+      lines = [];
+    } else {
+      lines.push(line);
+    }
   }
+  flush();
   return sections;
 }
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+/** A real calendar date written YYYY-MM-DD. */
+function isDate(text: string) {
+  const date = new Date(`${text}T00:00:00Z`);
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(text) &&
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === text
+  );
+}
 
 const byOrder = (a: { order: number; slug: string }, b: { order: number; slug: string }) =>
   a.order - b.order || a.slug.localeCompare(b.slug);
@@ -142,21 +163,34 @@ export function loadContent(files: ContentFiles): Content {
     .sort();
 
   /** Builds one item per file matching `pattern`, skipping drafts and unreadable files. */
-  function collect<T>(pattern: RegExp, build: (entry: Entry, slugs: string[]) => T): T[] {
+  function collect<T>(
+    pattern: RegExp,
+    build: (entry: Entry, slugs: string[]) => T,
+    include: (slugs: string[]) => boolean = () => true,
+  ): T[] {
     return paths.flatMap((path) => {
       const match = pattern.exec(path);
       if (!match) return [];
       const slugs = match.slice(1) as string[];
+      if (!include(slugs)) return [];
+      const entry = read(path);
+      if (!entry) return [];
       // The item's own name; a project's client folder is checked with the client.
       const own = slugs.at(-1) ?? '';
       if (!slugPattern.test(own)) {
-        problems.push(
-          `${path}: "${own}" must be lowercase words joined by hyphens, like acme-media`,
-        );
+        entry.fields.problem(`"${own}" must be lowercase words joined by hyphens, like acme-media`);
       }
-      const entry = read(path);
-      return entry ? [build(entry, slugs)] : [];
+      return [build(entry, slugs)];
     });
+  }
+
+  /** True when a file exists and says `draft: true`; problems are reported where it is read. */
+  function isDraft(path: string) {
+    try {
+      return parseFrontMatter(files[path] ?? '').data.draft === true;
+    } catch {
+      return false;
+    }
   }
 
   const page = (path: string): Page | undefined => {
@@ -209,6 +243,8 @@ export function loadContent(files: ContentFiles): Content {
         sections: projectSections(body),
       };
     },
+    // A draft client hides its projects, finished or not.
+    ([client = '']) => !isDraft(`clients/${client}/index.md`),
   );
 
   const clients = collect(
@@ -235,7 +271,7 @@ export function loadContent(files: ContentFiles): Content {
 
   const articles = collect(/^writing\/([^/]+)\.md$/, ({ fields, body }, [slug = '']): Article => {
     const date = fields.text('date');
-    if (date && !datePattern.test(date)) fields.problem(`"date" must be YYYY-MM-DD, not "${date}"`);
+    if (date && !isDate(date)) fields.problem(`"date" must be YYYY-MM-DD, not "${date}"`);
     return { slug, title: fields.text('title'), date, summary: fields.text('summary'), body };
   });
 
