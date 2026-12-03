@@ -21,6 +21,8 @@ Two rules apply everywhere. A file or folder whose name starts with an underscor
 
 ## Front matter fields
 
+`home.md` takes `tagline` (the intro line under the banner) and `commands`, the list shown on the home screen, each with the `command` to show and a one-line `description`.
+
 Services take `name` (the word shown in lists, matching the file name), `order` (a number, ascending) and `summary` (one line, shown in the services list). The body is the longer description shown on the service's own screen.
 
 Clients take `name` (as it should be displayed), `sector`, `years` (free text such as "2023 to 2025"), `role` (your role there), and `order`. Set `logo: logo.txt` to show an ASCII logo from the same folder; leave it out to show the name only. A client logo should be at most 30 columns wide and 6 rows tall. The body is the two or three line introduction.
