@@ -113,18 +113,17 @@ interface Entry {
   html: string;
 }
 
-/** Markdown to HTML at build time (ADR 0005). The content is the owner's, so it is trusted. */
 /**
- * Markdown to HTML at build time (ADR 0005). Headings move down a level: the
- * page has one h1 and each screen's title is an h2. The content is the owner's,
- * so it is trusted.
+ * Markdown to HTML at build time (ADR 0005). Headings move down `shift` levels:
+ * the page has one h1 and each screen's title is an h2, so a body's # is an h2.
+ * The content is the owner's, so it is trusted.
  */
-const toHtml = (markdown: string) =>
+const toHtml = (markdown: string, shift = 1) =>
   marked
     .parse(markdown, { async: false })
     .replace(
-      /<(\/?)h([1-5])\b/g,
-      (_, slash: string, level: string) => `<${slash}h${Number(level) + 1}`,
+      /<(\/?)h([1-6])\b/g,
+      (_, slash: string, level: string) => `<${slash}h${Math.min(6, Number(level) + shift)}`,
     );
 
 const sectionKeys: Record<string, keyof ProjectSections> = {
@@ -132,22 +131,45 @@ const sectionKeys: Record<string, keyof ProjectSections> = {
   'what i did': 'whatIDid',
   'the outcome': 'outcome',
 };
+const sectionNames = Object.keys(sectionKeys).join(', ');
 
-function projectSections(body: string): ProjectSections {
+/**
+ * Splits a project body into its three sections (content/README.md), each as
+ * HTML with its headings below the section's h3. Text that would not be shown,
+ * before the first section or under another heading, is reported.
+ */
+function projectSections(body: string, problem: (message: string) => void): ProjectSections {
   const sections: ProjectSections = {};
   let key: keyof ProjectSections | undefined;
+  let heading: string | undefined;
   let lines: string[] = [];
-  let fenced = false;
+  // The open code fence, if any: its character and length (CommonMark).
+  let fence: { char: string; length: number } | undefined;
   const flush = () => {
-    if (key) sections[key] = toHtml(lines.join('\n').trim());
+    const text = lines.join('\n').trim();
+    if (key) sections[key] = toHtml(text, 3);
+    else if (text && heading === undefined) problem('text before the first section is not shown');
+    else if (text) problem(`"${heading}" is not a section (${sectionNames})`);
   };
   for (const line of body.split(/\r?\n/)) {
-    if (/^(```|~~~)/.test(line)) fenced = !fenced;
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (marker && !fence) {
+      fence = { char: marker[0] ?? '', length: marker.length };
+    } else if (
+      marker &&
+      fence &&
+      marker[0] === fence.char &&
+      marker.length >= fence.length &&
+      line.trim() === marker
+    ) {
+      fence = undefined;
+    }
     // A level-2 heading outside code, with optional closing hashes.
-    const heading = fenced ? null : /^## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
-    if (heading) {
+    const match = fence || marker ? null : /^## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
+    if (match) {
       flush();
-      key = sectionKeys[(heading[1] ?? '').toLowerCase()];
+      heading = match[1] ?? '';
+      key = sectionKeys[heading.toLowerCase()];
       lines = [];
     } else {
       lines.push(line);
@@ -289,7 +311,7 @@ export function loadContent(files: ContentFiles): Content {
         role: fields.text('role'),
         order: fields.number('order'),
         services: projectServices,
-        sections: projectSections(body),
+        sections: projectSections(body, (message) => fields.problem(message)),
       };
     },
   );

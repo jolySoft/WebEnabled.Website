@@ -31,19 +31,23 @@ function Rows({ label, rows }: { label: string; rows: Row[] }) {
   );
 }
 
-const byServices = (project: Project): Row => ({
+/** A project row; the detail column is its services unless given. */
+const row = (project: Project, detail = project.services.join(', ')): Row => ({
   key: `${project.client}/${project.slug}`,
   title: project.title,
-  detail: project.services.join(', '),
+  detail,
   year: project.year,
 });
+
+/** A details line, leaving out empty fields. */
+const details = (...fields: string[]) => fields.filter(Boolean).join(' · ');
 
 /** One service and the projects tagged with it, across every client (reference/html/service.html). */
 export function ServiceScreen({ service, content }: { service: Service; content: Content }) {
   const tagged = content.clients.flatMap((client) =>
     client.projects
       .filter((project) => project.services.includes(service.slug))
-      .map((project) => ({ ...byServices(project), detail: client.name })),
+      .map((project) => row(project, client.name)),
   );
   return (
     <div className="case spaced">
@@ -67,9 +71,7 @@ export function ClientScreen({ client }: { client: Client }) {
       <div className="client-head">
         <div className="heading-group">
           <h2 className="title">{client.name}</h2>
-          <p className="muted">
-            {client.sector} · {client.years} · {client.role}
-          </p>
+          <p className="muted">{details(client.sector, client.years, client.role)}</p>
           <Prose html={client.html} />
         </div>
         {client.logo && (
@@ -79,7 +81,7 @@ export function ClientScreen({ client }: { client: Client }) {
         )}
       </div>
       {client.projects.length > 0 ? (
-        <Rows label="projects" rows={client.projects.map(byServices)} />
+        <Rows label="projects" rows={client.projects.map((p) => row(p))} />
       ) : (
         <p className="muted">No projects listed yet.</p>
       )}
@@ -96,12 +98,13 @@ const sections = [
 /** A project's case study (reference/html/project.html). */
 export function ProjectScreen({ project, client }: { project: Project; client: Client }) {
   const others = client.projects.filter((other) => other.slug !== project.slug);
-  const details = [client.name, project.services.join(', '), project.year, project.role];
   return (
     <div className="case spaced">
       <div className="heading-group">
         <h2 className="title">{project.title}</h2>
-        <p className="muted">{details.join(' · ')}</p>
+        <p className="muted">
+          {details(client.name, project.services.join(', '), project.year, project.role)}
+        </p>
       </div>
       {sections.map(([heading, key]) => {
         const html = project.sections[key];
@@ -115,7 +118,7 @@ export function ProjectScreen({ project, client }: { project: Project; client: C
         );
       })}
       {others.length > 0 && (
-        <Rows label={`more from ${client.name}`} rows={others.map(byServices)} />
+        <Rows label={`more from ${client.name}`} rows={others.map((p) => row(p))} />
       )}
     </div>
   );

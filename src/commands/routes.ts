@@ -1,4 +1,4 @@
-import type { Content } from '../content/types.ts';
+import type { Article, Client, Content, Project, Service } from '../content/types.ts';
 import type { Known, Route } from './types.ts';
 
 export function knownSlugs(content: Content): Known {
@@ -114,6 +114,34 @@ export function canonicalPath(path: string, known: Known): string {
   return route ? routeToPath(route) : clean;
 }
 
-export function resolve(_route: Route, _content: Content): unknown {
-  return undefined;
+/** The content a tab route shows. */
+export type Resolved =
+  | { kind: 'service'; service: Service }
+  | { kind: 'client'; client: Client }
+  | { kind: 'project'; project: Project; client: Client }
+  | { kind: 'article'; article: Article };
+
+/** Finds the content a tab route shows, or undefined when it isn't there. */
+export function resolve(route: Route, content: Content): Resolved | undefined {
+  switch (route.screen) {
+    case 'service': {
+      const service = content.services.find((s) => s.slug === route.name);
+      return service && { kind: 'service', service };
+    }
+    case 'client': {
+      const client = content.clients.find((c) => c.slug === route.client);
+      return client && { kind: 'client', client };
+    }
+    case 'project': {
+      const client = content.clients.find((c) => c.slug === route.client);
+      const project = client?.projects.find((p) => p.slug === route.project);
+      return client && project && { kind: 'project', project, client };
+    }
+    case 'article': {
+      const article = content.articles.find((a) => a.slug === route.slug);
+      return article && { kind: 'article', article };
+    }
+    default:
+      return undefined;
+  }
 }

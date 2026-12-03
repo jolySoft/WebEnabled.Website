@@ -74,7 +74,8 @@
 
 .scrollback,
 .entry,
-.blocks {
+.blocks,
+.case {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -238,18 +239,10 @@
 
 .links dd {
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
+.links dd,
 /* Tab screens (reference/html/service.html, client.html, project.html). */
-.case {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
 .heading-group,
 .rows-block {
   display: flex;
@@ -261,8 +254,10 @@
   gap: var(--space-2);
 }
 
-.case h3,
-.case p,
+/* Only the screen's own parts: prose inside keeps its spacing. */
+.heading-group > :is(h3, p),
+.rows-block > p,
+.case > p,
 .logo {
   margin: 0;
 }
