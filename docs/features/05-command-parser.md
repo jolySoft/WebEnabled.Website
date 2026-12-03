@@ -31,7 +31,7 @@ One pure module turns typed input into a command and maps every screen between i
 - `src/commands/` is pure and has no UI. `routes.ts` holds the one rule tying commands to paths (`commandToPath`, `pathToCommand`; §4), every screen (`allRoutes`), path parsing and placement. `parseCommand.ts` normalises input, handles built-ins and otherwise turns the text into a path and asks `pathToRoute`. So typed commands and URLs can't disagree.
 - Placement comes from path depth: one-word paths print in the main terminal, deeper ones open a tab (§3, §4).
 - `knownSlugs(content)` reduces slice 04's `Content` to the slugs the parser checks.
-- Suggestions use Levenshtein distance against every valid command, also comparing the input's canonical form, so a typo in the space-separated project form still matches. Short commands allow fewer edits (`min(2, ⌊length / 2⌋)`) so `ls`, `x` or `?` don't suggest `cv`. `tab 1` stands in for `tab <n>` as a suggestion.
+- Suggestions use Levenshtein distance against every valid command, also comparing the input's canonical form, so a typo in the space-separated project form still matches. Short commands allow fewer edits (`min(2, ⌊length / 2⌋)`) so `ls`, `x` or `?` don't suggest `cv`. `tab <n>` is offered as a suggestion with the number typed, or `tab 1`.
 - Accepted leniency: because typed spaces become slashes, slash forms such as `about/`, `services/agile` or `clients/acme/billing-rebuild` also work. They are harmless and not documented to visitors.
 - `/clients/constructor` and similar property names are not clients: client lookup uses own keys only.
 
@@ -49,4 +49,4 @@ npm run verify
 
 ## Deferred / follow-ups
 
-- Tab completion (slice 12) can reuse `allCommands`, without the `tab 1` stand-in.
+- Tab completion (slice 12) can reuse `allCommands`.
