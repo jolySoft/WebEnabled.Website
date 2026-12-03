@@ -1,3 +1,4 @@
+import { routeToPath } from '../commands/routes.ts';
 import type { Route } from '../commands/types.ts';
 import type { Printed } from './session.ts';
 
@@ -22,26 +23,37 @@ export function startTabs(mainPath: string): TabState {
   return { tabs: [], active: 1, mainPath };
 }
 
-export function tabLabel(_route: Route): string {
-  return '';
+/** The last path segment for clients, projects and articles; `services/agile` for services. */
+export function tabLabel(route: Route): string {
+  const path = routeToPath(route);
+  return route.screen === 'service' ? path.slice(1) : (path.split('/').at(-1) ?? '');
 }
 
-export function openTab(state: TabState, _tab: Tab): TabState {
-  return state;
+/** Focuses the tab for `tab.path` if one is open; otherwise adds it and focuses it. */
+export function openTab(state: TabState, tab: Tab): TabState {
+  const index = state.tabs.findIndex((open) => open.path === tab.path);
+  if (index >= 0) return { ...state, active: index + 2 };
+  return { ...state, tabs: [...state.tabs, tab], active: state.tabs.length + 2 };
 }
 
-export function focusTab(_state: TabState, _n: number): TabState | undefined {
-  return undefined;
+/** Focuses tab `n`, or returns undefined when there is no such tab. */
+export function focusTab(state: TabState, n: number): TabState | undefined {
+  return n >= 1 && n <= state.tabs.length + 1 ? { ...state, active: n } : undefined;
 }
 
+/** Closes the active tab and focuses its left neighbour; tab 1 never closes. */
 export function closeActive(state: TabState): TabState {
-  return state;
+  if (state.active === 1) return state;
+  const tabs = state.tabs.filter((_, i) => i !== state.active - 2);
+  return { ...state, tabs, active: state.active - 1 };
 }
 
-export function showMain(state: TabState, _path: string): TabState {
-  return state;
+/** Focuses tab 1, now showing the screen at `path`. */
+export function showMain(state: TabState, path: string): TabState {
+  return { ...state, active: 1, mainPath: path };
 }
 
-export function activePath(_state: TabState): string {
-  return '';
+/** The URL of the active tab. */
+export function activePath(state: TabState): string {
+  return state.active === 1 ? state.mainPath : (state.tabs[state.active - 2]?.path ?? '/');
 }
