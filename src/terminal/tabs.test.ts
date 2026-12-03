@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { Route } from '../commands/types.ts';
 import {
   activePath,
-  closeActive,
   closeTab,
   focusTab,
   openTab,
@@ -67,11 +66,12 @@ describe('tab state', () => {
     const middle = focusTab(state, 3);
     if (!middle) throw new Error('tab 3 should exist');
 
-    const closed = closeActive(middle);
+    const closed = closeTab(middle, middle.active);
 
     expect(closed.tabs).toEqual([acme, agile]);
     expect(closed.active).toBe(2);
-    expect(closeActive(closeActive(closed)).active).toBe(1);
+    const twice = closeTab(closed, closed.active);
+    expect(closeTab(twice, twice.active).active).toBe(1);
   });
 
   it('never closes tab 1', () => {
@@ -79,7 +79,7 @@ describe('tab state', () => {
     const main = focusTab(state, 1);
     if (!main) throw new Error('tab 1 always exists');
 
-    expect(closeActive(main)).toEqual(main);
+    expect(closeTab(main, 1)).toEqual(main);
   });
 
   it('shows the main terminal at a new path', () => {
@@ -91,10 +91,6 @@ describe('tab state', () => {
 
 describe('closeTab', () => {
   const three = openTab(openTab(openTab(startTabs('/'), acme), globex), agile);
-
-  it('closes the active tab like closeActive', () => {
-    expect(closeTab(three, 4)).toEqual(closeActive(three));
-  });
 
   it('closes another tab and keeps the same tab focused', () => {
     const closed = closeTab(three, 2);

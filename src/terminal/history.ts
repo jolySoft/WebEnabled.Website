@@ -25,36 +25,50 @@ function historyDepth(): number {
  */
 export function useUrl(known: Known, onLand: (path: string) => void) {
   const current = useRef(canonicalPath(window.location.pathname, known));
+  // The depth of the entry the terminal is showing.
+  const here = useRef(0);
+
+  const settle = useCallback(
+    (path: string) => {
+      current.current = path;
+      here.current = historyDepth();
+      document.title = titleFor(pathToRoute(path, known));
+    },
+    [known],
+  );
 
   useEffect(() => {
     // Start of a visit (no depth yet) or a reload: fix the spelling, record the depth.
     const { search, hash } = window.location;
     lastDepth = recordedDepth() ?? 0;
     window.history.replaceState({ depth: lastDepth }, '', current.current + search + hash);
-    document.title = titleFor(pathToRoute(current.current, known));
+    settle(current.current);
 
     function onPopState() {
-      lastDepth = historyDepth();
+      const recorded = recordedDepth();
+      lastDepth = recorded ?? lastDepth;
       const landed = canonicalPath(window.location.pathname, known);
-      if (landed === current.current) return; // only the #hash changed
-      current.current = landed;
-      document.title = titleFor(pathToRoute(landed, known));
+      // Another of the site's entries, even at the same URL, is a real move; a
+      // #hash entry at the same URL is not.
+      const moved =
+        landed !== current.current || (recorded !== undefined && recorded !== here.current);
+      if (!moved) return;
+      settle(landed);
       onLand(landed);
     }
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [known, onLand]);
+  }, [known, onLand, settle]);
 
-  /** Pushes `path` unless it is already the current one, and retitles the page. */
+  /** Pushes `path` unless it is already the current one. */
   const navigate = useCallback(
     (path: string) => {
       if (path === current.current) return;
       lastDepth = historyDepth() + 1;
       window.history.pushState({ depth: lastDepth }, '', path);
-      current.current = path;
-      document.title = titleFor(pathToRoute(path, known));
+      settle(path);
     },
-    [known],
+    [settle],
   );
 
   /** Swaps the current entry's URL for `path`, as switching tabs does. */
@@ -62,10 +76,9 @@ export function useUrl(known: Known, onLand: (path: string) => void) {
     (path: string) => {
       if (path === current.current) return;
       window.history.replaceState({ depth: historyDepth() }, '', path);
-      current.current = path;
-      document.title = titleFor(pathToRoute(path, known));
+      settle(path);
     },
-    [known],
+    [settle],
   );
 
   const canGoBack = useCallback(() => historyDepth() > 0, []);

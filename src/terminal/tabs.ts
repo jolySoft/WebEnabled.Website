@@ -41,29 +41,29 @@ export function focusTab(state: TabState, n: number): TabState | undefined {
   return n >= 1 && n <= state.tabs.length + 1 ? { ...state, active: n } : undefined;
 }
 
-/** Closes the active tab and focuses its left neighbour; tab 1 never closes. */
-export function closeActive(state: TabState): TabState {
-  if (state.active === 1) return state;
-  const tabs = state.tabs.filter((_, i) => i !== state.active - 2);
-  return { ...state, tabs, active: state.active - 1 };
-}
-
 /** Focuses tab 1, now showing the screen at `path`. */
 export function showMain(state: TabState, path: string): TabState {
   return { ...state, active: 1, mainPath: path };
 }
 
-/** The URL of the active tab. */
-export function activePath(state: TabState): string {
-  return state.active === 1 ? state.mainPath : (state.tabs[state.active - 2]?.path ?? '/');
+/** The active tab, unless it is tab 1. */
+export function activeTab(state: TabState): Tab | undefined {
+  return state.active > 1 ? state.tabs[state.active - 2] : undefined;
 }
 
-/** Closes tab `n`; the active tab stays focused, or its left neighbour if it was `n`. */
+/** The URL of the active tab. */
+export function activePath(state: TabState): string {
+  return activeTab(state)?.path ?? state.mainPath;
+}
+
+/**
+ * Closes tab `n`. Closing the active tab focuses its left neighbour; otherwise
+ * the active tab stays focused. Tab 1 never closes.
+ */
 export function closeTab(state: TabState, n: number): TabState {
-  if (n === state.active) return closeActive(state);
   if (n < 2 || n > state.tabs.length + 1) return state;
   const tabs = state.tabs.filter((_, i) => i !== n - 2);
-  return { ...state, tabs, active: n < state.active ? state.active - 1 : state.active };
+  return { ...state, tabs, active: n <= state.active ? state.active - 1 : state.active };
 }
 
 /** The tab for a screen opened by typing `input` (or by its URL). */

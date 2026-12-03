@@ -8,16 +8,16 @@ interface Props {
 
 /** The open tabs (SPEC §3, §12): tab 1 is the main terminal and has no close control. */
 export function TabBar({ state, onFocus, onClose }: Props) {
-  const tabs = [{ label: 'home' }, ...state.tabs];
+  const tabs = [{ label: 'home', path: '' }, ...state.tabs];
   return (
     <nav className="tabbar" aria-label="Open tabs">
-      {tabs.map(({ label }, i) => {
+      {tabs.map(({ label, path }, i) => {
         const n = i + 1;
         const current = n === state.active;
         return (
           <div
             className={current ? 'tab-group current' : 'tab-group'}
-            key={n === 1 ? 'main' : label}
+            key={n === 1 ? 'tab 1' : path}
           >
             <button
               type="button"
