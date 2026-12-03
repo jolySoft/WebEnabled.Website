@@ -1,6 +1,6 @@
 # Slice 06: Terminal shell
 
-Status: in review
+Status: done
 Branch: `slice/06-terminal-shell`
 Issue: #9
 PR: #36
