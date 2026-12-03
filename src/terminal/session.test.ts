@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { Known } from '../commands/types.ts';
-import { run, startSession, type Session } from './session.ts';
+import { parseCommand } from '../commands/parseCommand.ts';
+import { apply, forPath, startSession, type Session } from './session.ts';
 
 const known: Known = { services: ['agile'], clients: { acme: ['billing-rebuild'] }, articles: [] };
 const home = { kind: 'show', route: { screen: 'home' } } as const;
+const run = (session: Session, input: string, slugs: Known) =>
+  apply(session, input, parseCommand(input, slugs));
 const runAll = (...inputs: string[]) =>
-  inputs.reduce<Session>((session, input) => run(session, input, known), startSession());
+  inputs.reduce<Session>((session, input) => run(session, input, known), startSession('/', known));
 
 describe('session', () => {
   it('starts as if home had just been typed', () => {
-    expect(startSession().entries).toEqual([{ id: 0, input: 'home', command: home }]);
+    expect(startSession('/', known).entries).toEqual([{ id: 0, input: 'home', command: home }]);
   });
 
   it('appends each command with its trimmed input and output', () => {
@@ -24,7 +27,7 @@ describe('session', () => {
   });
 
   it('does nothing for blank input', () => {
-    const session = startSession();
+    const session = startSession('/', known);
 
     expect(run(session, '   ', known)).toBe(session);
   });
@@ -36,5 +39,26 @@ describe('session', () => {
     const after = run(cleared, 'home', known);
     expect(after.entries).toHaveLength(1);
     expect(runAll('home').entries.map((e) => e.id)).not.toContain(after.entries[0]?.id);
+  });
+});
+
+describe('session from a URL', () => {
+  it.each([
+    ['/', 'home', { kind: 'show', route: { screen: 'home' } }],
+    ['/about', 'about', { kind: 'show', route: { screen: 'about' } }],
+    [
+      '/clients/acme/billing-rebuild',
+      'clients acme/billing-rebuild',
+      { kind: 'show', route: { screen: 'project', client: 'acme', project: 'billing-rebuild' } },
+    ],
+    ['/nope', 'nope', { kind: 'unknown', input: 'nope', suggestion: 'home' }],
+    ['/clear', 'clear', { kind: 'unknown', input: 'clear', suggestion: undefined }],
+    ['/back', 'back', { kind: 'unknown', input: 'back', suggestion: undefined }],
+    ['/nope/', 'nope', { kind: 'unknown', input: 'nope', suggestion: 'home' }],
+    ['/home', 'home', { kind: 'unknown', input: 'home', suggestion: 'home' }],
+    ['//nope', 'nope', { kind: 'unknown', input: 'nope', suggestion: 'home' }],
+  ])('starts at %s as if "%s" had been typed', (path, input, command) => {
+    expect(startSession(path, known).entries).toEqual([{ id: 0, input, command }]);
+    expect(forPath(path, known)).toEqual({ input, command });
   });
 });

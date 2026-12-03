@@ -99,3 +99,17 @@ export function pathToRoute(path: string, known: Known): Route | undefined {
 export function placement(route: Route): 'main' | 'tab' {
   return routeToPath(route).split('/').length > 2 ? 'tab' : 'main';
 }
+
+/** The path's segments, most specific first: `acme · clients · Web3nabled` (SPEC §4). */
+export function titleFor(route: Route | undefined): string {
+  const segments = route ? routeToPath(route).split('/').filter(Boolean) : [];
+  return [...segments.reverse(), 'Web3nabled'].join(' · ');
+}
+
+/** A screen's own spelling of its path (`/About/` is `/about`); other paths are tidied. */
+export function canonicalPath(path: string, known: Known): string {
+  // Repeated slashes collapse: a leading // would read as another host.
+  const clean = `/${path.replace(/^\/+|\/+$/g, '')}`;
+  const route = pathToRoute(clean, known);
+  return route ? routeToPath(route) : clean;
+}

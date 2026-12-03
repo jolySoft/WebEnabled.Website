@@ -14,9 +14,9 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 03 | Design tokens, fonts and base styles | done | #6 | #31 |
 | 04 | Content loading | done | #7 | #32 |
 | 05 | Command parser | done | #8 | #34 |
-| 06 | Terminal shell: scrollback, prompt, `home`, `clear` | in review | #9 | #36 |
+| 06 | Terminal shell: scrollback, prompt, `home`, `clear` | done | #9 | #36 |
 | 06b | Help | todo | #35 | |
-| 07 | URLs and history | todo | #10 | |
+| 07 | URLs and history | in review | #10 | #37 |
 | 08 | Tabs | todo | #11 | |
 | 09 | Main-terminal screens | todo | #12 | |
 | 10 | Tab screens | todo | #13 | |
@@ -109,7 +109,7 @@ Split out of slice 06 to keep it reviewable. `help` prints the command table fro
 
 ### 07. URLs and history (§4 URL behaviour)
 
-- React Router: running a command pushes its URL; browser back and forward and the `back` command agree.
+- The browser History API (ADR 0004; React Router was the original plan): running a command pushes its URL; browser back and forward and the `back` command agree.
 - Direct loads behave like a fresh session that typed the command.
 - Document title per screen (`about · Web3nabled`). Unknown URL shows the unknown-command message.
 
@@ -141,7 +141,7 @@ Breakpoint at 860 px: 48 px top bar with wordmark and `[n]` counter, full-screen
 
 ### 14. Prerendering and 404 (§2, §4)
 
-An ADR (0004, since 0003 records hands-off merging) choosing the prerender approach. Every route prerendered to static HTML containing its content; unknown paths produce a `404.html` page (the file Cloudflare Pages serves automatically for unmatched paths); deep links work on a plain static host. E2e check that each route's HTML contains its content with JavaScript disabled.
+An ADR (0005; 0003 records hands-off merging and 0004 the URL layer) choosing the prerender approach. Every route prerendered to static HTML containing its content; unknown paths produce a `404.html` page (the file Cloudflare Pages serves automatically for unmatched paths); deep links work on a plain static host. E2e check that each route's HTML contains its content with JavaScript disabled.
 
 ### 15. Done-means audit (§14)
 

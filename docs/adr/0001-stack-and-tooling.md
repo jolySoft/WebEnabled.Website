@@ -15,7 +15,7 @@ Date: 2026-12-01
 | Package manager | npm, with a committed `package-lock.json` | Ships with Node; nothing extra to install |
 | Build and dev server | Vite | |
 | UI | React, TypeScript in strict mode | |
-| Routing | React Router | URL layer only; the command parser maps commands to paths |
+| Routing | ~~React Router~~ The History API (ADR 0004) | URL layer only; the command parser maps commands to paths |
 | Unit and component tests | Vitest, React Testing Library, jsdom, `@testing-library/user-event` | Same config as Vite |
 | End-to-end tests | Playwright, with `@axe-core/playwright` for accessibility | Runs against the production build via `vite preview` |
 | Lint and format | ESLint (flat config, typescript-eslint, react-hooks, jsx-a11y), Prettier | ESLint 9: `eslint-plugin-jsx-a11y` does not support 10 yet. Prettier skips Markdown |

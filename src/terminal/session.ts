@@ -1,8 +1,9 @@
 import { parseCommand } from '../commands/parseCommand.ts';
+import { canonicalPath, pathToCommand, pathToRoute, routeToCommand } from '../commands/routes.ts';
 import type { Command, Known } from '../commands/types.ts';
 
 /** A command that prints something; Output decides what. */
-export type Printed = Exclude<Command, { kind: 'empty' }>;
+export type Printed = Exclude<Command, { kind: 'empty' }> | { kind: 'no-history' };
 
 /** One command in the scrollback: what was typed and what it parsed to. */
 export interface Entry {
@@ -16,18 +17,32 @@ export interface Session {
   nextId: number;
 }
 
-/** A fresh session behaves as if `home` had just been typed (SPEC §4). */
-export function startSession(): Session {
-  const home: Printed = { kind: 'show', route: { screen: 'home' } };
-  return { entries: [{ id: 0, input: 'home', command: home }], nextId: 1 };
+/** The command a URL stands for, as if it had been typed (SPEC §4). */
+export function forPath(path: string, known: Known): { input: string; command: Printed } {
+  const route = pathToRoute(canonicalPath(path, known), known);
+  if (route) return { input: routeToCommand(route), command: { kind: 'show', route } };
+  // Not a screen's URL. Built-ins have no URL, and `/home` isn't home's (`/` is),
+  // so these are unknown; a screen reached by another spelling is suggested.
+  const input = pathToCommand(canonicalPath(path, known)).trim();
+  const parsed = parseCommand(input, known);
+  const suggestion =
+    parsed.kind === 'unknown'
+      ? parsed.suggestion
+      : parsed.kind === 'show'
+        ? routeToCommand(parsed.route)
+        : undefined;
+  return { input, command: { kind: 'unknown', input, suggestion } };
 }
 
-/** Runs one line of input against the session, returning the new session. */
-export function run(session: Session, input: string, known: Known): Session {
-  const command = parseCommand(input, known);
+/** A fresh session at `path` behaves as if its command had just been typed. */
+export function startSession(path: string, known: Known): Session {
+  return { entries: [{ id: 0, ...forPath(path, known) }], nextId: 1 };
+}
+
+/** Adds what a command printed to the session. */
+export function apply(session: Session, input: string, command: Command | Printed): Session {
   if (command.kind === 'empty') return session;
   if (command.kind === 'clear') return { ...session, entries: [] };
-
   const entry: Entry = { id: session.nextId, input: input.trim(), command };
   return { entries: [...session.entries, entry], nextId: session.nextId + 1 };
 }

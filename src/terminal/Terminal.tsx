@@ -1,16 +1,41 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { knownSlugs } from '../commands/routes.ts';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { parseCommand } from '../commands/parseCommand.ts';
+import { knownSlugs, routeToPath } from '../commands/routes.ts';
+import type { Command } from '../commands/types.ts';
 import type { Content } from '../content/types.ts';
 import { Output } from './Output.tsx';
 import { Prompt } from './Prompt.tsx';
-import { run, startSession } from './session.ts';
+import { useUrl } from './history.ts';
+import { apply, forPath, startSession, type Printed } from './session.ts';
 import './terminal.css';
 
 /** The shell: tab bar, the main terminal's scrollback, and the prompt (SPEC §3, §5, §12). */
 export function Terminal({ content }: { content: Content }) {
   const known = useMemo(() => knownSlugs(content), [content]);
-  const [session, setSession] = useState(startSession);
+  const [session, setSession] = useState(() => startSession(window.location.pathname, known));
   const log = useRef<HTMLDivElement>(null);
+
+  // Browser back and forward run the command for the URL they land on.
+  const onLand = useCallback(
+    (path: string) => {
+      const { input, command } = forPath(path, known);
+      setSession((current) => apply(current, input, command));
+    },
+    [known],
+  );
+  const { navigate, canGoBack } = useUrl(known, onLand);
+
+  function onRun(input: string) {
+    const command = parseCommand(input, known);
+    if (command.kind === 'show') navigate(routeToPath(command.route));
+    let printed: Command | Printed = command;
+    if (command.kind === 'back') {
+      // popstate then runs the command for the page it lands on.
+      if (canGoBack()) window.history.back();
+      else printed = { kind: 'no-history' };
+    }
+    setSession((current) => apply(current, input, printed));
+  }
 
   // Bring each new entry into view from its echo, as a terminal does. Not on
   // first load, which already starts at the top.
@@ -47,7 +72,7 @@ export function Terminal({ content }: { content: Content }) {
             ))}
           </div>
         </div>
-        <Prompt onRun={(input) => setSession((current) => run(current, input, known))} />
+        <Prompt onRun={onRun} />
       </main>
     </div>
   );

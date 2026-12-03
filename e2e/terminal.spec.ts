@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { open } from './helpers.ts';
+import { open, type } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -27,12 +27,10 @@ test('a typed command runs, and clear empties the scrollback', async ({ page }) 
   const prompt = page.getByRole('textbox', { name: 'Command' });
   const log = page.getByRole('log');
 
-  await prompt.fill('abuot');
-  await prompt.press('Enter');
+  await type(page, 'abuot');
   await expect(log).toContainText('Unknown command: abuot. Did you mean about?');
   await expect(prompt).toHaveValue('');
 
-  await prompt.fill('clear');
-  await prompt.press('Enter');
+  await type(page, 'clear');
   await expect(log).toBeEmpty();
 });
