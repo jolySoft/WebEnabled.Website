@@ -3,7 +3,7 @@
 # Web3nabled website
 
 [![CI status on main](https://img.shields.io/github/actions/workflow/status/jolySoft/WebEnabled.Website/ci.yml?branch=main&label=CI&color=bb3924&logo=githubactions&logoColor=white&style=flat-square&labelColor=16181b)](https://github.com/jolySoft/WebEnabled.Website/actions/workflows/ci.yml?query=branch%3Amain)
-[![Live site status](https://img.shields.io/website?url=https%3A%2F%2Fweb3nabled.pages.dev&label=live&up_message=online&down_message=offline&up_color=bb3924&down_color=4a5158&logo=cloudflarepages&logoColor=white&style=flat-square&labelColor=16181b)](https://web3nabled.pages.dev)
+[![Live site status](https://img.shields.io/website?url=https%3A%2F%2Fweb3nabled.pages.dev&label=live&up_message=online&down_message=offline&up_color=bb3924&down_color=bb3924&logo=cloudflarepages&logoColor=white&style=flat-square&labelColor=16181b)](https://web3nabled.pages.dev)
 [![Date of the last commit on main](https://img.shields.io/github/last-commit/jolySoft/WebEnabled.Website/main?color=bb3924&style=flat-square&labelColor=16181b)](https://github.com/jolySoft/WebEnabled.Website/commits/main)
 
 [![React version range from package.json](https://img.shields.io/github/package-json/dependency-version/jolySoft/WebEnabled.Website/react?label=React&logo=react&logoColor=61dafb&color=4a5158&style=flat-square&labelColor=16181b)](package.json)
