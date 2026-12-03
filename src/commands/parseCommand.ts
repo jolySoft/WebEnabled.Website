@@ -1,5 +1,5 @@
 import { editDistance } from './editDistance.ts';
-import { allRoutes, commandToPath, pathToRoute, routeToCommand } from './routes.ts';
+import { allRoutes, commandToPath, pathToCommand, pathToRoute, routeToCommand } from './routes.ts';
 import type { Command, Known } from './types.ts';
 
 const builtins = ['help', 'back', 'close', 'clear'] as const;
@@ -25,15 +25,27 @@ export function parseCommand(input: string, known: Known): Command {
   const route = pathToRoute(commandToPath(text), known);
   if (route) return { kind: 'show', route };
 
-  return { kind: 'unknown', input: input.trim(), suggestion: closest(text, allCommands(known)) };
+  // Compare the canonical form too, so a typo in `clients acme billing-rebuild` still matches.
+  const canonical = pathToCommand(commandToPath(text));
+  // `tab <n>` has no fixed list of commands, so `tab 1` stands in for it.
+  const candidates = [...allCommands(known), 'tab 1'];
+  return {
+    kind: 'unknown',
+    input: input.trim(),
+    suggestion: closest([text, canonical], candidates),
+  };
 }
 
-/** The nearest command within an edit distance of two; the first wins a tie. */
-function closest(text: string, commands: string[]): string | undefined {
+/**
+ * The nearest command within an edit distance of two; the first wins a tie. Short
+ * commands allow fewer edits, so `ls` or `x` do not suggest `cv`.
+ */
+function closest(inputs: string[], commands: string[]): string | undefined {
   let best: { command: string; distance: number } | undefined;
   for (const command of commands) {
-    const distance = editDistance(text, command);
-    if (distance <= 2 && (!best || distance < best.distance)) best = { command, distance };
+    const distance = Math.min(...inputs.map((input) => editDistance(input, command)));
+    const allowed = Math.min(2, Math.floor(command.length / 2));
+    if (distance <= allowed && (!best || distance < best.distance)) best = { command, distance };
   }
   return best?.command;
 }

@@ -55,7 +55,7 @@ describe('parseCommand', () => {
 
   it('parses tab with a whole number from 1', () => {
     expect(parse('tab 3')).toEqual({ kind: 'tab', n: 3 });
-    expect(parse('tab 0')).toEqual(unknown('tab 0'));
+    expect(parse('tab 0')).toEqual(unknown('tab 0', 'tab 1'));
     expect(parse('tab two')).toEqual(unknown('tab two'));
   });
 
