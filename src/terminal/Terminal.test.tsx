@@ -23,11 +23,10 @@ const article = { slug: 'acme', title: 'On Acme', date: '2026-01-01', summary: '
 const content = contentWith({
   about: {
     title: 'about',
-    body: '',
-    html: '<p>Fixture bio.</p>\n<h2>how I work</h2>\n<p>Fixture way.</p>\n',
-    next: ['services', 'cv'],
+    html: '<p>Fixture bio.</p>\n<h3>how I work</h3>\n<p>Fixture way.</p>\n',
+    next: ['services', 'cv', 'cv'],
   },
-  cv: { title: 'cv', body: '', html: '<p>Fixture CV summary.</p>\n', next: [] },
+  cv: { title: 'cv', html: '<p>Fixture CV summary.</p>\n', next: [] },
   contact: {
     links: [
       { label: 'email', text: 'me@example.com', href: 'mailto:me@example.com' },
@@ -130,9 +129,9 @@ describe('Terminal running commands', () => {
   it('says when a command is not available yet', async () => {
     const { user, prompt, lastOutput } = setup();
 
-    await user.type(prompt, 'Services{Enter}');
+    await user.type(prompt, 'Help{Enter}');
 
-    expect(lastOutput()).toBe('> Servicesservices: not available yet.');
+    expect(lastOutput()).toBe('> Helphelp: not available yet.');
   });
 
   it('clears the scrollback', async () => {
@@ -438,9 +437,9 @@ describe('Terminal tabs, history and focus', () => {
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent('');
 
-    await user.type(prompt, 'clients acme{Enter}services{Enter}');
+    await user.type(prompt, 'clients acme{Enter}help{Enter}');
 
-    expect(status).toHaveTextContent('services services: not available yet.');
+    expect(status).toHaveTextContent('help help: not available yet.');
   });
 
   it('announces a labelled image by its name, not its characters', async () => {
@@ -500,12 +499,13 @@ describe('Terminal prose screens', () => {
     await user.type(prompt, 'about{Enter}');
 
     const entry = log.lastElementChild as HTMLElement;
-    expect(within(entry).getByRole('heading', { level: 1, name: 'about' })).toBeInTheDocument();
+    // One h1 for the page; screen titles are h2, and their sections h3.
+    expect(within(entry).getByRole('heading', { level: 2, name: 'about' })).toBeInTheDocument();
     expect(within(entry).getByText('Fixture bio.')).toBeInTheDocument();
     expect(
-      within(entry).getByRole('heading', { level: 2, name: 'how I work' }),
+      within(entry).getByRole('heading', { level: 3, name: 'how I work' }),
     ).toBeInTheDocument();
-    expect(within(entry).getByText('next').parentElement).toHaveTextContent('next services cv');
+    expect(within(entry).getByText('next').parentElement).toHaveTextContent('next services cv cv');
   });
 
   it('prints contact as labelled links', async () => {
@@ -531,6 +531,14 @@ describe('Terminal prose screens', () => {
     await user.type(prompt, 'cv{Enter}');
 
     expect(lastOutput()).toBe('> cvFixture CV summary.');
+  });
+
+  it('says contact has nothing yet when it lists no links', async () => {
+    const { user, prompt, lastOutput } = setup(contentWith({ contact: { links: [] } }));
+
+    await user.type(prompt, 'contact{Enter}');
+
+    expect(lastOutput()).toBe('> contactcontact: nothing here yet.');
   });
 
   it.each(['about', 'contact', 'cv'])('says when %s has no content yet', async (command) => {

@@ -34,15 +34,14 @@ describe('loadContent', () => {
     });
 
     expect(content.home).toEqual({ tagline: 'I help teams.', commands: [] });
+    // Headings shift down a level: the screen's own title is the h2.
     expect(content.about).toEqual({
       title: 'about',
-      body: 'Bio.\n\n## how I work\n\nLike this.',
-      html: '<p>Bio.</p>\n<h2>how I work</h2>\n<p>Like this.</p>\n',
+      html: '<p>Bio.</p>\n<h3>how I work</h3>\n<p>Like this.</p>\n',
       next: [],
     });
     expect(content.cv).toEqual({
       title: 'cv',
-      body: 'Summary.',
       html: '<p>Summary.</p>\n',
       next: [],
     });
@@ -387,5 +386,26 @@ describe('loadContent pages', () => {
     expect(() => loadContent({ 'about.md': '---\ntitle: about\nnext: services\n---\n' })).toThrow(
       'about.md: "next" must be a list of one or more names',
     );
+  });
+});
+
+describe('loadContent next commands', () => {
+  it('accepts an empty next list', () => {
+    expect(loadContent({ 'about.md': '---\ntitle: about\nnext: []\n---\n' }).about?.next).toEqual(
+      [],
+    );
+  });
+
+  it('rejects next entries that are not commands', () => {
+    expect(() =>
+      loadContent({
+        ...services,
+        'about.md': '---\ntitle: about\nnext: [services agile, servics]\n---\n',
+      }),
+    ).toThrow('about.md: "servics" in next is not a command');
+  });
+
+  it('reads next only for about', () => {
+    expect(loadContent({ 'cv.md': '---\ntitle: cv\nnext: [about]\n---\n' }).cv?.next).toEqual([]);
   });
 });
