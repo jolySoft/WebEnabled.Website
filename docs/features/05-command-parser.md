@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/05-command-parser`
 Issue: #8
-PR: #
+PR: #34
 Spec sections: §3 (where commands render), §4 (commands and routes), §5 (input matching, unknown commands)
 
 ## Goal
