@@ -18,9 +18,9 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 06b | Help | todo | #35 | |
 | 07 | URLs and history | done | #10 | #37 |
 | 08 | Tabs | done | #11 | #38 |
-| 09 | Prose screens: `about`, `contact`, `cv` | in review | #12 | #40 |
+| 09 | Prose screens: `about`, `contact`, `cv` | done | #12 | #40 |
 | 09b | List screens and the CV download | todo | #39 | |
-| 10 | Tab screens | todo | #13 | |
+| 10 | Tab screens | in progress | #13 | |
 | 11 | Tappable commands | todo | #14 | |
 | 12 | Prompt keyboard: history, completion, focus | todo | #15 | |
 | 13 | Phone layout | todo | #16 | |

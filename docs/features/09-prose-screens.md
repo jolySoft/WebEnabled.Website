@@ -1,6 +1,6 @@
 # Slice 09: Prose screens
 
-Status: in review
+Status: done
 Branch: `slice/09-prose-screens`
 Issue: #12
 PR: #40
