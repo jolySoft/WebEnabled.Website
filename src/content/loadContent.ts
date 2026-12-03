@@ -330,7 +330,8 @@ export function loadContent(files: ContentFiles): Content {
     articles: articles.map((a) => a.slug),
   };
   for (const command of about?.next ?? []) {
-    if (parseCommand(command, slugs).kind === 'unknown') {
+    const { kind } = parseCommand(command, slugs);
+    if (kind === 'unknown' || kind === 'empty') {
       problems.push(`about.md: "${command}" in next is not a command`);
     }
   }
