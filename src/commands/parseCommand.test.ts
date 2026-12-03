@@ -57,7 +57,7 @@ describe('parseCommand', () => {
     expect(parse('tab 3')).toEqual({ kind: 'tab', n: 3 });
     expect(parse('tab 0')).toEqual(unknown('tab 0'));
     expect(parse('tab two')).toEqual(unknown('tab two'));
-    expect(parse('tab')).toEqual(unknown('tab', 'cv'));
+    expect(parse('tab')).toEqual(unknown('tab'));
   });
 
   it('treats blank input as nothing to run', () => {
