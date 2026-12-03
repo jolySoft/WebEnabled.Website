@@ -1,17 +1,12 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Response } from '@playwright/test';
+import { open } from './helpers.ts';
 
 // SPEC §9 and §12, values from design_assets/tokens/tokens.css.
 const ground = 'rgb(22, 24, 27)'; // --color-ground #16181b
 const text = 'rgb(230, 232, 234)'; // --color-text #e6e8ea
 const accent = 'rgb(240, 90, 48)'; // --color-accent #f05a30
-
-async function open(page: Page) {
-  await page.goto('/');
-  // React renders after the load event.
-  await expect(page.locator('#root')).not.toBeEmpty();
-}
 
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
@@ -75,57 +70,42 @@ test.describe('base styles', () => {
   });
 });
 
-test.describe('fonts', () => {
-  // Every request the page makes while loading and while forcing both weights,
-  // and the faces that loaded. A face that fails to load is left out rather
-  // than throwing, so each test fails on its own assertion.
-  async function loadFonts(page: Page) {
-    const requests: { url: string; font: boolean }[] = [];
-    page.on('request', (r) => requests.push({ url: r.url(), font: r.resourceType() === 'font' }));
-    await open(page);
-    const loaded = await page.evaluate(async () => {
-      const weights = ['400', '700'];
-      const faces = await Promise.all(
-        weights.map((w) => document.fonts.load(`${w} 15px "JetBrains Mono NL"`).catch(() => [])),
-      );
-      return faces.flat().map((f) => `${f.family.replaceAll('"', '')} ${f.weight}`);
-    });
-    return { requests, loaded };
-  }
-
-  test('both weights of JetBrains Mono NL load from the site itself', async ({ page }) => {
-    const { requests, loaded } = await loadFonts(page);
-
-    expect(loaded.sort()).toEqual(['JetBrains Mono NL 400', 'JetBrains Mono NL 700']);
-    const fonts = requests.filter((r) => r.font).map((r) => new URL(r.url).origin);
-    expect(new Set(fonts)).toEqual(new Set([new URL(page.url()).origin]));
-  });
-
-  test('the served fonts are the unmodified files from design_assets', async ({ page }) => {
-    // Byte-identical files keep the block elements (U+2580 to U+259F) the banner needs.
-    const { requests } = await loadFonts(page);
-    const served = await Promise.all(
-      requests
-        .filter((r) => r.font)
-        .map(async (r) => sha256(await (await page.request.get(r.url)).body())),
-    );
-    const originals = await Promise.all(
-      ['Regular', 'Bold'].map(async (w) =>
-        sha256(
-          await readFile(
-            new URL(`../design_assets/fonts/JetBrainsMonoNL-${w}.woff2`, import.meta.url),
-          ),
-        ),
+// One page load checks all three font criteria; soft assertions report each.
+test('fonts load unmodified from the site itself, and nothing else is requested', async ({
+  page,
+}) => {
+  const responses: Response[] = [];
+  page.on('response', (r) => responses.push(r));
+  await open(page);
+  // Force both weights. A face that fails to load is left out rather than
+  // throwing, so the byte check below still reports what was served.
+  const loaded = await page.evaluate(async () => {
+    const faces = await Promise.all(
+      ['400', '700'].map((w) =>
+        document.fonts.load(`${w} 15px "JetBrains Mono NL"`).catch(() => []),
       ),
     );
-
-    expect(served.sort()).toEqual(originals.sort());
+    return faces.flat().map((f) => `${f.family.replaceAll('"', '')} ${f.weight}`);
   });
 
-  test('the page makes no requests to other origins', async ({ page }) => {
-    const { requests } = await loadFonts(page);
-    const origin = new URL(page.url()).origin;
+  expect.soft(loaded.sort()).toEqual(['JetBrains Mono NL 400', 'JetBrains Mono NL 700']);
 
-    expect(requests.map((r) => r.url).filter((url) => new URL(url).origin !== origin)).toEqual([]);
-  });
+  // Byte-identical files keep the block elements (U+2580 to U+259F) the banner needs.
+  const fonts = responses.filter((r) => r.request().resourceType() === 'font');
+  const served = await Promise.all(fonts.map(async (r) => sha256(await r.body())));
+  const originals = await Promise.all(
+    ['Regular', 'Bold'].map(async (weight) => {
+      const file = new URL(
+        `../design_assets/fonts/JetBrainsMonoNL-${weight}.woff2`,
+        import.meta.url,
+      );
+      return sha256(await readFile(file));
+    }),
+  );
+  expect.soft(served.sort()).toEqual(originals.sort());
+
+  // No CDN for fonts (SPEC §2) and no third-party requests at all.
+  const origin = new URL(page.url()).origin;
+  const elsewhere = responses.map((r) => r.url()).filter((url) => new URL(url).origin !== origin);
+  expect.soft(elsewhere).toEqual([]);
 });
