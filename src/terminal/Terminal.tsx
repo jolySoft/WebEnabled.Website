@@ -1,48 +1,41 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { parseCommand } from '../commands/parseCommand.ts';
-import { knownSlugs, pathToRoute, routeToPath, titleFor } from '../commands/routes.ts';
+import { knownSlugs, routeToPath } from '../commands/routes.ts';
+import type { Command } from '../commands/types.ts';
 import type { Content } from '../content/types.ts';
 import { Output } from './Output.tsx';
 import { Prompt } from './Prompt.tsx';
-import { historyDepth, markStart, pushPath } from './history.ts';
-import { apply, forPath, startSession } from './session.ts';
+import { useUrl } from './history.ts';
+import { apply, forPath, startSession, type Printed } from './session.ts';
 import './terminal.css';
 
 /** The shell: tab bar, the main terminal's scrollback, and the prompt (SPEC §3, §5, §12). */
 export function Terminal({ content }: { content: Content }) {
   const known = useMemo(() => knownSlugs(content), [content]);
   const [session, setSession] = useState(() => startSession(window.location.pathname, known));
-  const [path, setPath] = useState(() => window.location.pathname);
-
-  useEffect(() => {
-    document.title = titleFor(pathToRoute(path, known));
-  }, [path, known]);
+  const log = useRef<HTMLDivElement>(null);
 
   // Browser back and forward run the command for the URL they land on.
-  useEffect(() => {
-    markStart();
-    function onPopState() {
-      const landed = window.location.pathname;
-      const { input, command } = forPath(landed, known);
-      setPath(landed);
-      setSession((current) => apply(current, input, command, { canGoBack: true }));
-    }
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [known]);
+  const onLand = useCallback(
+    (path: string) => {
+      const { input, command } = forPath(path, known);
+      setSession((current) => apply(current, input, command));
+    },
+    [known],
+  );
+  const { navigate, canGoBack } = useUrl(known, onLand);
 
   function onRun(input: string) {
     const command = parseCommand(input, known);
-    const canGoBack = historyDepth() > 0;
-    if (command.kind === 'show') {
-      const target = routeToPath(command.route);
-      if (pushPath(target)) setPath(target);
+    if (command.kind === 'show') navigate(routeToPath(command.route));
+    let printed: Command | Printed = command;
+    if (command.kind === 'back') {
+      // popstate then runs the command for the page it lands on.
+      if (canGoBack()) window.history.back();
+      else printed = { kind: 'no-history' };
     }
-    // popstate then runs the command for the page it lands on.
-    if (command.kind === 'back' && canGoBack) window.history.back();
-    setSession((current) => apply(current, input, command, { canGoBack }));
+    setSession((current) => apply(current, input, printed));
   }
-  const log = useRef<HTMLDivElement>(null);
 
   // Bring each new entry into view from its echo, as a terminal does. Not on
   // first load, which already starts at the top.

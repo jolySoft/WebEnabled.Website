@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { Known } from '../commands/types.ts';
-import { apply, forPath, run, startSession, type Session } from './session.ts';
+import { parseCommand } from '../commands/parseCommand.ts';
+import { apply, forPath, startSession, type Session } from './session.ts';
 
 const known: Known = { services: ['agile'], clients: { acme: ['billing-rebuild'] }, articles: [] };
 const home = { kind: 'show', route: { screen: 'home' } } as const;
+const run = (session: Session, input: string, slugs: Known) =>
+  apply(session, input, parseCommand(input, slugs));
 const runAll = (...inputs: string[]) =>
-  inputs.reduce<Session>((session, input) => run(session, input, known), startSession());
+  inputs.reduce<Session>((session, input) => run(session, input, known), startSession('/', known));
 
 describe('session', () => {
   it('starts as if home had just been typed', () => {
-    expect(startSession().entries).toEqual([{ id: 0, input: 'home', command: home }]);
+    expect(startSession('/', known).entries).toEqual([{ id: 0, input: 'home', command: home }]);
   });
 
   it('appends each command with its trimmed input and output', () => {
@@ -24,7 +27,7 @@ describe('session', () => {
   });
 
   it('does nothing for blank input', () => {
-    const session = startSession();
+    const session = startSession('/', known);
 
     expect(run(session, '   ', known)).toBe(session);
   });
@@ -55,16 +58,5 @@ describe('session from a URL', () => {
   ])('starts at %s as if "%s" had been typed', (path, input, command) => {
     expect(startSession(path, known).entries).toEqual([{ id: 0, input, command }]);
     expect(forPath(path, known)).toEqual({ input, command });
-  });
-
-  it('records back as going nowhere when there is no history', () => {
-    const back = { kind: 'back' } as const;
-
-    expect(apply(startSession(), 'back', back, { canGoBack: true }).entries[1]?.command).toEqual(
-      back,
-    );
-    expect(apply(startSession(), 'back', back, { canGoBack: false }).entries[1]?.command).toEqual({
-      kind: 'no-history',
-    });
   });
 });
