@@ -1,4 +1,4 @@
-import { parseFrontMatter } from './frontMatter.ts';
+import { parseFrontMatter, type Parsed } from './frontMatter.ts';
 import type {
   Article,
   Client,
@@ -30,11 +30,15 @@ export class ContentError extends Error {
 
 /** Reads typed fields from one file's front matter, recording problems against its path. */
 class Fields {
-  constructor(
-    private readonly path: string,
-    private readonly data: Record<string, unknown>,
-    private readonly problems: string[],
-  ) {}
+  private readonly path: string;
+  private readonly data: Record<string, unknown>;
+  private readonly problems: string[];
+
+  constructor(path: string, data: Record<string, unknown>, problems: string[]) {
+    this.path = path;
+    this.data = data;
+    this.problems = problems;
+  }
 
   problem(message: string) {
     this.problems.push(`${this.path}: ${message}`);
@@ -144,35 +148,47 @@ const byOrder = (a: { order: number; slug: string }, b: { order: number; slug: s
  */
 export function loadContent(files: ContentFiles): Content {
   const problems: string[] = [];
+  const cache = new Map<string, Parsed | undefined>();
 
-  function read(path: string): Entry | undefined {
-    const file = files[path];
-    if (file === undefined) return undefined;
-    try {
-      const { data, body } = parseFrontMatter(file);
-      if (data.draft === true) return undefined;
-      return { fields: new Fields(path, data, problems), body };
-    } catch (error) {
-      problems.push(`${path}: ${(error as Error).message}`);
-      return undefined;
+  /** Each file is parsed once; a parse failure is reported once and gives undefined. */
+  function parse(path: string): Parsed | undefined {
+    if (!cache.has(path)) {
+      let parsed: Parsed | undefined;
+      try {
+        parsed = parseFrontMatter(files[path] ?? '');
+      } catch (error) {
+        problems.push(`${path}: ${(error as Error).message}`);
+      }
+      cache.set(path, parsed);
     }
+    return cache.get(path);
   }
 
+  const isDraft = (path: string) => path in files && parse(path)?.data.draft === true;
+
+  function read(path: string): Entry | undefined {
+    if (!(path in files)) return undefined;
+    const parsed = parse(path);
+    if (!parsed || parsed.data.draft === true) return undefined;
+    return { fields: new Fields(path, parsed.data, problems), body: parsed.body };
+  }
+
+  // Excluded like an underscore: a draft client's index.md hides its whole folder.
+  // Sorted so problems are reported in a stable order.
   const paths = Object.keys(files)
     .filter((path) => !path.split('/').some((part) => part.startsWith('_')))
+    .filter((path) => {
+      const client = /^clients\/([^/]+)\//.exec(path)?.[1];
+      return !client || !isDraft(`clients/${client}/index.md`);
+    })
     .sort();
 
   /** Builds one item per file matching `pattern`, skipping drafts and unreadable files. */
-  function collect<T>(
-    pattern: RegExp,
-    build: (entry: Entry, slugs: string[]) => T,
-    include: (slugs: string[]) => boolean = () => true,
-  ): T[] {
+  function collect<T>(pattern: RegExp, build: (entry: Entry, slugs: string[]) => T): T[] {
     return paths.flatMap((path) => {
       const match = pattern.exec(path);
       if (!match) return [];
       const slugs = match.slice(1) as string[];
-      if (!include(slugs)) return [];
       const entry = read(path);
       if (!entry) return [];
       // The item's own name; a project's client folder is checked with the client.
@@ -182,15 +198,6 @@ export function loadContent(files: ContentFiles): Content {
       }
       return [build(entry, slugs)];
     });
-  }
-
-  /** True when a file exists and says `draft: true`; problems are reported where it is read. */
-  function isDraft(path: string) {
-    try {
-      return parseFrontMatter(files[path] ?? '').data.draft === true;
-    } catch {
-      return false;
-    }
   }
 
   const page = (path: string): Page | undefined => {
@@ -225,7 +232,6 @@ export function loadContent(files: ContentFiles): Content {
     /^clients\/([^/]+)\/projects\/([^/]+)\.md$/,
     ({ fields, body }, [client = '', slug = '']): Project => {
       const index = `clients/${client}/index.md`;
-      // A draft client's index.md is still in files; its projects are dropped with it.
       if (!(index in files)) fields.problem(`client "${client}" has no ${index}`);
       const projectServices = fields.textList('services');
       for (const name of projectServices.filter((n) => !known.includes(n))) {
@@ -243,8 +249,6 @@ export function loadContent(files: ContentFiles): Content {
         sections: projectSections(body),
       };
     },
-    // A draft client hides its projects, finished or not.
-    ([client = '']) => !isDraft(`clients/${client}/index.md`),
   );
 
   const clients = collect(
@@ -262,7 +266,7 @@ export function loadContent(files: ContentFiles): Content {
         years: fields.text('years'),
         role: fields.text('role'),
         order: fields.number('order'),
-        logo: logo?.replace(/\s+$/, ''),
+        logo: logo?.trimEnd(),
         body,
         projects: projects.filter((p) => p.client === slug).sort(byOrder),
       };

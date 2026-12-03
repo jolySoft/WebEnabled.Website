@@ -5,15 +5,15 @@ export interface Parsed {
   body: string;
 }
 
-const pattern = /^---\r?\n([\s\S]*?)^---[ \t]*(?:\r?\n|$)/m;
+// The opening ---, then the YAML (possibly empty), then a closing --- line.
+const pattern = /^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
 
 /** Splits a content file into its YAML front matter and trimmed Markdown body. */
 export function parseFrontMatter(file: string): Parsed {
   // Some Windows editors save UTF-8 with a byte order mark.
   file = file.replace(/^\uFEFF/, '');
   const match = pattern.exec(file);
-  if (!match || match.index !== 0)
-    throw new Error('no front matter (the file must start with ---)');
+  if (!match) throw new Error('no front matter (the file must start with ---)');
 
   let data: unknown;
   try {

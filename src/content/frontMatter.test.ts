@@ -26,6 +26,12 @@ describe('parseFrontMatter', () => {
     expect(parseFrontMatter('---\n---\nBody').data).toEqual({});
   });
 
+  it('ignores a UTF-8 byte order mark before the front matter', () => {
+    const bom = String.fromCharCode(0xfeff);
+
+    expect(parseFrontMatter(`${bom}---\ntitle: about\n---\n`).data).toEqual({ title: 'about' });
+  });
+
   it('rejects a file without front matter', () => {
     expect(() => parseFrontMatter('Just text')).toThrow('no front matter');
   });
@@ -36,11 +42,5 @@ describe('parseFrontMatter', () => {
 
   it('rejects front matter that is not a mapping', () => {
     expect(() => parseFrontMatter('---\n- a\n- b\n---\n')).toThrow('must be a mapping');
-  });
-});
-
-describe('parseFrontMatter and byte order marks', () => {
-  it('ignores a UTF-8 byte order mark before the front matter', () => {
-    expect(parseFrontMatter('﻿---\ntitle: about\n---\n').data).toEqual({ title: 'about' });
   });
 });
