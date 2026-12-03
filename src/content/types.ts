@@ -35,9 +35,11 @@ export interface Service {
   name: string;
   order: number;
   summary: string;
-  body: string;
+  /** The body as HTML, rendered at build time (ADR 0005). */
+  html: string;
 }
 
+/** A case study's sections, each rendered to HTML. */
 export interface ProjectSections {
   problem?: string;
   whatIDid?: string;
@@ -54,7 +56,6 @@ export interface Project {
   order: number;
   /** Service slugs; each names a loaded service. */
   services: string[];
-  body: string;
   sections: ProjectSections;
 }
 
@@ -67,7 +68,8 @@ export interface Client {
   order: number;
   /** ASCII logo text, when the client has one. */
   logo: string | undefined;
-  body: string;
+  /** The body as HTML, rendered at build time (ADR 0005). */
+  html: string;
   projects: Project[];
 }
 
@@ -77,7 +79,8 @@ export interface Article {
   /** YYYY-MM-DD */
   date: string;
   summary: string;
-  body: string;
+  /** The body as HTML, rendered at build time (ADR 0005). */
+  html: string;
 }
 
 /** Missing single-file screens are undefined, so screens can show an empty state. */

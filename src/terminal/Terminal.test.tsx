@@ -13,12 +13,12 @@ const acme: Client = {
   role: 'Lead',
   order: 1,
   logo: undefined,
-  body: '',
+  html: '',
   projects: [],
 };
 const globex: Client = { ...acme, slug: 'globex', name: 'Globex' };
 
-const article = { slug: 'acme', title: 'On Acme', date: '2026-01-01', summary: '', body: '' };
+const article = { slug: 'acme', title: 'On Acme', date: '2026-01-01', summary: '', html: '' };
 
 const content = contentWith({
   about: {

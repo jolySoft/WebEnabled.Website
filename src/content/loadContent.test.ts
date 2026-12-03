@@ -76,7 +76,7 @@ describe('loadContent', () => {
       name: 'agile',
       order: 1,
       summary: 'agile summary',
-      body: 'agile body',
+      html: '<p>agile body</p>\n',
     });
     expect(content.clients).toEqual([
       {
@@ -87,7 +87,7 @@ describe('loadContent', () => {
         role: 'Lead',
         order: 1,
         logo: undefined,
-        body: 'About Acme Media.',
+        html: '<p>About Acme Media.</p>\n',
         projects: [
           {
             slug: 'billing-rebuild',
@@ -97,7 +97,6 @@ describe('loadContent', () => {
             role: 'Lead',
             order: 1,
             services: ['agile'],
-            body: '',
             sections: {},
           },
         ],
@@ -109,7 +108,7 @@ describe('loadContent', () => {
         title: 'On teams',
         date: '2026-02-03',
         summary: 'On teams summary',
-        body: 'On teams text',
+        html: '<p>On teams text</p>\n',
       },
     ]);
   });
@@ -170,12 +169,13 @@ describe('loadContent', () => {
     });
     const [full, partial] = content.clients[0]?.projects ?? [];
 
+    // Each section is rendered to HTML for the case study.
     expect(full?.sections).toEqual({
-      problem: 'Slow releases.',
-      whatIDid: '- Pipelines\n- Coaching',
-      outcome: 'Weekly releases.',
+      problem: '<p>Slow releases.</p>\n',
+      whatIDid: '<ul>\n<li>Pipelines</li>\n<li>Coaching</li>\n</ul>\n',
+      outcome: '<p>Weekly releases.</p>\n',
     });
-    expect(partial?.sections).toEqual({ outcome: 'Done.' });
+    expect(partial?.sections).toEqual({ outcome: '<p>Done.</p>\n' });
   });
 
   it("reads a client's logo from its folder", () => {
@@ -316,8 +316,8 @@ describe('loadContent edge cases', () => {
     });
 
     expect(content.clients[0]?.projects[0]?.sections).toEqual({
-      problem: 'Slow.\n\n```\n## the outcome\n```',
-      outcome: 'Fast.',
+      problem: '<p>Slow.</p>\n<pre><code>## the outcome\n</code></pre>\n',
+      outcome: '<p>Fast.</p>\n',
     });
   });
 });
@@ -332,8 +332,8 @@ describe('loadContent and Windows line endings', () => {
     });
 
     expect(content.clients[0]?.projects[0]?.sections).toEqual({
-      problem: 'Slow.',
-      outcome: 'Fast.',
+      problem: '<p>Slow.</p>\n',
+      outcome: '<p>Fast.</p>\n',
     });
   });
 });
