@@ -1,6 +1,6 @@
 # Slice 07: URLs and history
 
-Status: in review
+Status: done
 Branch: `slice/07-urls-and-history`
 Issue: #10
 PR: #37
