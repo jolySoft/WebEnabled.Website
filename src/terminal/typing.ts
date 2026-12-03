@@ -67,3 +67,11 @@ export function useTypewriter(show: (text: string) => void, done: (text: string)
 
   return { type, cancel, finish };
 }
+
+export const typingPause = 0;
+export function typingDuration(_text: string, _animate: boolean): number {
+  return 0;
+}
+export function shownAt(_text: string, _elapsed: number, _duration: number): number {
+  return 0;
+}

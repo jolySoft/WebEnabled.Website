@@ -713,6 +713,17 @@ describe('Terminal tab screens', () => {
     expect(prompt).toHaveFocus();
   });
 
+  it('leaves focus alone after a mouse or touch tap', async () => {
+    const { user, prompt } = setup(caseStudies);
+    await user.type(prompt, 'services agile{Enter}');
+    prompt.blur();
+
+    await user.click(screen.getByRole('button', { name: /Billing rebuild/ }));
+
+    expect(window.location.pathname).toBe('/clients/acme/billing-rebuild');
+    expect(prompt).not.toHaveFocus();
+  });
+
   it("taps a project's client and services", async () => {
     const { user, prompt } = setup(caseStudies);
     await user.type(prompt, 'clients acme/billing-rebuild{Enter}');
@@ -796,6 +807,17 @@ describe('Terminal tappable commands', () => {
       await vi.advanceTimersByTimeAsync(240);
       expect(log.querySelectorAll('.echo')).toHaveLength(2);
       expect(prompt).toHaveValue('');
+    });
+
+    it('runs a touch tap at once, without typing it', async () => {
+      render(<Terminal content={content} />);
+      const log = screen.getByRole('log');
+      const about = within(log).getByRole('button', { name: 'about' });
+
+      fireEvent.pointerDown(about, { pointerType: 'touch' });
+      fireEvent.click(about, { detail: 1 });
+
+      expect(log.querySelectorAll('.echo')).toHaveLength(2);
     });
 
     it('runs the whole command once when Enter is pressed while it types', async () => {

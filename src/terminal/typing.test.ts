@@ -1,23 +1,29 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { shouldAnimate, typingStep } from './typing.ts';
+import { shouldAnimate, shownAt, typingDuration, typingPause } from './typing.ts';
 
-describe('typingStep', () => {
-  it.each(['cv', 'about', 'clients euromoney-institutional-investor/platform-sync'])(
-    'types "%s" with a final beat in under 300 ms',
-    (text) => {
-      const step = typingStep(text, true);
+const long = `clients ${'a'.repeat(40)}/${'b'.repeat(51)}`;
 
-      expect(step).toBeGreaterThanOrEqual(0);
-      expect(step * (text.length + 1)).toBeLessThan(300);
-    },
-  );
+describe('typingDuration and shownAt', () => {
+  it.each(['cv', 'about', long])('types "%s" and runs it in under 300 ms', (text) => {
+    expect(typingDuration(text, true) + typingPause).toBeLessThan(300);
+  });
 
   it('types short commands at a readable pace', () => {
-    expect(typingStep('cv', true)).toBeGreaterThan(0);
+    expect(typingDuration('cv', true)).toBeGreaterThan(0);
   });
 
   it('shows the command at once when not animating', () => {
-    expect(typingStep('about', false)).toBe(0);
+    expect(typingDuration('about', false)).toBe(0);
+    expect(shownAt('about', 0, 0)).toBe(5);
+  });
+
+  it('reveals characters by elapsed time, so late timers catch up', () => {
+    const duration = typingDuration(long, true);
+
+    expect(shownAt(long, 0, duration)).toBe(0);
+    expect(shownAt(long, duration / 2, duration)).toBe(Math.ceil(long.length / 2));
+    expect(shownAt(long, duration, duration)).toBe(long.length);
+    expect(shownAt(long, duration * 3, duration)).toBe(long.length);
   });
 });
 
