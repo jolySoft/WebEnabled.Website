@@ -1,4 +1,4 @@
-import { marked } from 'marked';
+import { marked, type Token, type TokensList } from 'marked';
 import { parseCommand } from '../commands/parseCommand.ts';
 import { parseFrontMatter, type Parsed } from './frontMatter.ts';
 import type {
@@ -113,18 +113,19 @@ interface Entry {
   html: string;
 }
 
+/** Moves every heading down `shift` levels, to at most h6. */
+const shiftHeadings = (html: string, shift: number) =>
+  html.replace(
+    /<(\/?)h([1-6])\b/g,
+    (_, slash: string, level: string) => `<${slash}h${Math.min(6, Number(level) + shift)}`,
+  );
+
 /**
- * Markdown to HTML at build time (ADR 0005). Headings move down `shift` levels:
- * the page has one h1 and each screen's title is an h2, so a body's # is an h2.
+ * Markdown to HTML at build time (ADR 0005). Headings move down a level: the
+ * page has one h1 and each screen's title is an h2, so a body's # is an h2.
  * The content is the owner's, so it is trusted.
  */
-const toHtml = (markdown: string, shift = 1) =>
-  marked
-    .parse(markdown, { async: false })
-    .replace(
-      /<(\/?)h([1-6])\b/g,
-      (_, slash: string, level: string) => `<${slash}h${Math.min(6, Number(level) + shift)}`,
-    );
+const toHtml = (markdown: string) => shiftHeadings(marked.parse(markdown, { async: false }), 1);
 
 const sectionKeys: Record<string, keyof ProjectSections> = {
   'the problem': 'problem',
@@ -133,69 +134,35 @@ const sectionKeys: Record<string, keyof ProjectSections> = {
 };
 const sectionNames = Object.keys(sectionKeys).join(', ');
 
-/** A Markdown link reference definition, such as `[r]: https://example.com`. */
-const definition = /^ {0,3}\[[^\]]+\]:[ \t]*\S/;
-
 /**
  * Splits a project body into its three sections (content/README.md), each as
- * HTML with its headings below the section's h3. Text that would not be shown,
- * before the first section or under another heading, is reported. Link
- * reference definitions may sit anywhere and apply to every section.
+ * HTML with its headings below the section's h3. It uses marked's own lexer, so
+ * code blocks, indentation and link definitions follow Markdown, and links may
+ * refer to a definition anywhere in the body. Text that would not be shown,
+ * before the first section or under another heading, is reported.
  */
 function projectSections(body: string, problem: (message: string) => void): ProjectSections {
-  const texts: Partial<Record<keyof ProjectSections, string>> = {};
-  const definitions: string[] = [];
-  let key: keyof ProjectSections | undefined;
-  let heading: string | undefined;
-  let lines: string[] = [];
-  // The open code fence, if any: its character and length (CommonMark).
-  let fence: { char: string; length: number } | undefined;
-  const flush = () => {
-    // Drop blank lines at the start only: leading spaces can mean an indented code block.
-    const text = lines
-      .join('\n')
-      .replace(/^(?:[ \t]*\n)+/, '')
-      .trimEnd();
-    if (key && texts[key] !== undefined) problem(`"${heading}" appears twice`);
-    else if (key) texts[key] = text;
-    else if (text.trim() && heading === undefined)
-      problem('text before the first section is not shown');
-    else if (text.trim()) problem(`"${heading}" is not a section (${sectionNames})`);
-  };
-  for (const line of body.split(/\r?\n/)) {
-    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
-    if (marker && !fence) {
-      fence = { char: marker[0] ?? '', length: marker.length };
-    } else if (
-      marker &&
-      fence &&
-      marker[0] === fence.char &&
-      marker.length >= fence.length &&
-      line.trim() === marker
-    ) {
-      fence = undefined;
-    }
-    if (!fence && !marker && definition.test(line)) {
-      definitions.push(line.trim());
-      continue;
-    }
-    // A level-2 heading outside code, indented up to three spaces, with optional closing hashes.
-    const match = fence || marker ? null : /^ {0,3}## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
-    if (match) {
-      flush();
-      heading = match[1] ?? '';
-      key = sectionKeys[heading.toLowerCase()];
-      lines = [];
-    } else {
-      lines.push(line);
-    }
+  const tokens = marked.lexer(body);
+  const groups: { heading?: string; tokens: Token[] }[] = [{ tokens: [] }];
+  for (const token of tokens) {
+    if (token.type === 'heading' && token.depth === 2)
+      groups.push({ heading: token.text, tokens: [] });
+    else groups.at(-1)?.tokens.push(token);
   }
-  flush();
 
   const sections: ProjectSections = {};
-  const links = definitions.length > 0 ? `\n\n${definitions.join('\n')}` : '';
-  for (const [name, text] of Object.entries(texts) as [keyof ProjectSections, string][]) {
-    sections[name] = toHtml(text + links, 3);
+  for (const { heading, tokens: group } of groups) {
+    const shown = group.some((token) => token.type !== 'space' && token.type !== 'def');
+    const key = heading === undefined ? undefined : sectionKeys[heading.toLowerCase()];
+    if (!key) {
+      if (shown && heading === undefined) problem('text before the first section is not shown');
+      else if (shown) problem(`"${heading}" is not a section (${sectionNames})`);
+    } else if (sections[key] !== undefined) {
+      problem(`"${heading}" appears twice`);
+    } else {
+      const list = Object.assign(group, { links: tokens.links }) as TokensList;
+      sections[key] = shiftHeadings(marked.parser(list), 3);
+    }
   }
   return sections;
 }
