@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/10-tab-screens`
 Issue: #13
-PR: #
+PR: #41
 Spec sections: §7 (screens), §9; `reference/html/service.html`, `reference/html/client.html`, `reference/html/project.html`
 
 ## Goal
