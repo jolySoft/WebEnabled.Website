@@ -23,6 +23,7 @@ export function Terminal({ content }: { content: Content }) {
   const [shell, setShell] = useState(() => startShell(window.location.pathname, known));
   const log = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
+  const status = useRef<HTMLDivElement>(null);
 
   // Browser back and forward land on a URL: a tab URL opens or focuses its tab,
   // anything else prints in the main terminal.
@@ -49,7 +50,13 @@ export function Terminal({ content }: { content: Content }) {
     const last = session.entries.at(-1)?.id;
     const changed = last !== shown.current.last || view.active !== shown.current.active;
     if (view.active === 1 && last !== undefined && changed) {
-      log.current?.lastElementChild?.scrollIntoView?.({ block: 'start' });
+      const entry = log.current?.lastElementChild;
+      entry?.scrollIntoView?.({ block: 'start' });
+      // The log was hidden until this render, so its own live region may not be
+      // heard: say the new entry in the status region instead.
+      if (status.current && shown.current.active !== 1 && last !== shown.current.last) {
+        status.current.textContent = entry?.textContent ?? '';
+      }
     }
     shown.current = { last, active: view.active };
   }, [session, view.active]);
@@ -70,6 +77,7 @@ export function Terminal({ content }: { content: Content }) {
       />
       <main className="main">
         <h1 className="visually-hidden">Web3nabled</h1>
+        <div className="visually-hidden" role="status" ref={status} />
         {/* Focusable, so the keyboard can scroll it when nothing inside takes focus
             (axe: scrollable-region-focusable, WCAG 2.1.1). */}
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
