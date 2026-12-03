@@ -55,6 +55,8 @@ describe('session from a URL', () => {
     ['/clear', 'clear', { kind: 'unknown', input: 'clear', suggestion: undefined }],
     ['/back', 'back', { kind: 'unknown', input: 'back', suggestion: undefined }],
     ['/nope/', 'nope', { kind: 'unknown', input: 'nope', suggestion: 'home' }],
+    ['/home', 'home', { kind: 'unknown', input: 'home', suggestion: 'home' }],
+    ['//nope', 'nope', { kind: 'unknown', input: 'nope', suggestion: 'home' }],
   ])('starts at %s as if "%s" had been typed', (path, input, command) => {
     expect(startSession(path, known).entries).toEqual([{ id: 0, input, command }]);
     expect(forPath(path, known)).toEqual({ input, command });

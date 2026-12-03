@@ -20,6 +20,10 @@ function historyDepth(): number {
 }
 
 /** A screen's own spelling of its path (`/About/` is `/about`); other paths lose a trailing slash. */
+export function canonicalPath(_path: string, _known: Known): string {
+  return '';
+}
+
 function canonical(path: string, known: Known): string {
   const route = pathToRoute(path, known);
   return route ? routeToPath(route) : path.replace(/\/+$/, '') || '/';
