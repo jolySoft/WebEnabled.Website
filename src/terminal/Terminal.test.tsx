@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { contentWith } from '../test/content.ts';
 import { Terminal } from './Terminal.tsx';
 
@@ -137,5 +137,73 @@ describe('Terminal scrolling and landmarks', () => {
 
     expect(within(main).getByRole('heading', { level: 1, name: 'Web3nabled' })).toBeInTheDocument();
     expect(within(main).getByRole('textbox', { name: 'Command' })).toBeInTheDocument();
+  });
+});
+
+describe('Terminal and the URL', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('starts from the URL as if its command had been typed, with its title', () => {
+    window.history.replaceState(null, '', '/about');
+    const { echoes, lastOutput } = setup();
+
+    expect(echoes()).toEqual(['> about']);
+    expect(lastOutput()).toBe('> aboutabout: not available yet.');
+    expect(document.title).toBe('about · Web3nabled');
+  });
+
+  it('pushes the URL of a command that has one, once, and retitles the page', async () => {
+    const { user, prompt } = setup();
+    const start = window.history.length;
+
+    await user.type(prompt, 'about{Enter}');
+    expect(window.location.pathname).toBe('/about');
+    expect(window.history.length).toBe(start + 1);
+    expect(document.title).toBe('about · Web3nabled');
+
+    await user.type(prompt, 'about{Enter}');
+    expect(window.history.length).toBe(start + 1);
+  });
+
+  it('leaves the URL alone for unknown commands and built-ins', async () => {
+    const { user, prompt } = setup();
+    const start = window.history.length;
+
+    await user.type(prompt, 'abuot{Enter}clear{Enter}');
+
+    expect(window.location.pathname).toBe('/');
+    expect(window.history.length).toBe(start);
+  });
+
+  it('runs the command for the URL when the browser goes back, without pushing', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'about{Enter}');
+    const length = window.history.length;
+
+    window.history.back();
+
+    await waitFor(() => expect(echoes()).toEqual(['> home', '> about', '> home']));
+    expect(window.location.pathname).toBe('/');
+    expect(window.history.length).toBe(length);
+    expect(document.title).toBe('Web3nabled');
+  });
+
+  it('goes back with the back command, echoing it', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'about{Enter}back{Enter}');
+
+    await waitFor(() => expect(echoes()).toEqual(['> home', '> about', '> back', '> home']));
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it('stays on the site when there is nothing to go back to', async () => {
+    const { user, prompt, lastOutput } = setup();
+
+    await user.type(prompt, 'back{Enter}');
+
+    expect(lastOutput()).toBe('> backback: nothing to go back to.');
+    expect(window.location.pathname).toBe('/');
   });
 });
