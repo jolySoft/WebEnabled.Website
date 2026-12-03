@@ -119,7 +119,10 @@ export function Terminal({ content }: { content: Content }) {
       />
       <main className="main">
         <h1 className="visually-hidden">Web3nabled</h1>
-        <div className="screen">
+        {/* Focusable, so the keyboard can scroll it when nothing inside takes focus
+            (axe: scrollable-region-focusable, WCAG 2.1.1). */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+        <div className="screen" tabIndex={0}>
           <div className="scrollback" role="log" aria-live="polite" ref={log} hidden={!!tab}>
             {session.entries.map((entry) => (
               <div className="entry" key={entry.id}>
