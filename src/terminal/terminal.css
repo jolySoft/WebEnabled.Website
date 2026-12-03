@@ -33,6 +33,13 @@
   font-weight: var(--font-weight-bold);
 }
 
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .screen {
   flex: 1;
   overflow-y: auto;

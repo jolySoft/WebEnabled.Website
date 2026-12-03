@@ -92,7 +92,8 @@ class Fields {
   }
 
   optionalList(key: string): Fields[] {
-    return this.data[key] === undefined ? [] : this.list(key);
+    // `commands:` with nothing under it is null in YAML.
+    return this.data[key] == null ? [] : this.list(key);
   }
 }
 
