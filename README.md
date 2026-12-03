@@ -27,6 +27,7 @@ Live site: <https://web3nabled.pages.dev> (Cloudflare Pages, deployed from `main
 
 - **Node.js 26** (the version in `.nvmrc`). Use a version manager so it switches automatically, for example [fnm](https://github.com/Schniz/fnm): `fnm install` in the repo, with `eval "$(fnm env --use-on-cd)"` in your shell profile.
 - **GitHub CLI** (`gh`), authenticated, for the PR workflow.
+- **Playwright Chromium** for the end-to-end tests: `npx playwright install chromium` once after `npm ci` (Linux may need `--with-deps`).
 - **Signed commits**: `main` only accepts signed commits. Any Git signing method that GitHub verifies works (SSH, GPG, or the 1Password SSH agent).
 
 ## Setup
@@ -48,16 +49,18 @@ npm run dev
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm test` | Vitest in watch mode |
 | `npm run test:ci` | Vitest once, with coverage thresholds (80% lines and branches) |
+| `npm run test:e2e` | Playwright end-to-end and axe accessibility tests in Chromium, against `vite preview` of `dist/` (run `npm run build` first). Set `E2E_BASE_URL` to test a deployed site instead |
 | `npm run lint` | ESLint, failing on any warning |
 | `npm run format` / `format:check` | Prettier write / check (Markdown and `design_assets/` are excluded) |
 | `npm run typecheck` | TypeScript in strict mode, no output |
-| `npm run verify` | Every local gate in CI order: format, lint, types, tests, build. Must pass before pushing |
+| `npm run verify` | Every local gate in CI order: format, lint, types, tests, build, end to end. Must pass before pushing |
 
 ## Project layout
 
 ```
 src/                 application code and its tests (*.test.ts, *.test.tsx)
 src/test/setup.ts    test setup (jest-dom matchers, cleanup)
+e2e/                 Playwright end-to-end and accessibility tests
 index.html           the HTML shell Vite builds from
 design_assets/       spec, tokens, fonts, logo, content and reference screens (source material, not edited by code)
 docs/                build plan, workflow, CI contract, feature docs and ADRs
@@ -71,7 +74,7 @@ The `CI` workflow (`.github/workflows/ci.yml`) deploys to Cloudflare Pages after
 
 - **Pull requests** get a preview URL, posted as a comment on the PR.
 - **`main`** deploys to production.
-- A smoke check confirms each deployed URL serves the site.
+- A smoke check confirms each deployed URL serves the site, and a Playwright test confirms it renders in Chromium.
 
 It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. See "Deployment" in [`docs/CI.md`](docs/CI.md) and [ADR 0002](docs/adr/0002-hosting-cloudflare-pages.md).
 
