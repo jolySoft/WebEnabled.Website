@@ -59,6 +59,8 @@ test.describe('base styles', () => {
       document.body.prepend(probe);
     });
 
+    // Start from nothing focused: on desktop the prompt is focused on load.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press('Tab');
 
     const probe = page.getByRole('button', { name: 'probe' });

@@ -1,4 +1,5 @@
-import { useImperativeHandle, useState, type FormEvent, type Ref } from 'react';
+import { useImperativeHandle, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react';
+import { emptyRecall, newer, older, remember } from './recall.ts';
 import { useTypewriter } from './typing.ts';
 
 /** Lets a tapped command type itself into the prompt and run (SPEC §6). */
@@ -10,18 +11,27 @@ export interface PromptHandle {
 /** The one prompt (SPEC §5). Its own state, so typing doesn't re-render the scrollback. */
 export function Prompt({
   onRun,
+  onComplete,
   inputRef,
   handle,
 }: {
   onRun: (input: string) => void;
+  /** Tab completion: returns the prompt's new text. */
+  onComplete: (input: string) => string;
   inputRef?: Ref<HTMLInputElement>;
   handle?: Ref<PromptHandle>;
 }) {
   const [input, setInput] = useState('');
-  const typewriter = useTypewriter(setInput, (command) => {
+  const [recall, setRecall] = useState(emptyRecall);
+
+  /** Runs a command, typed or tapped, and remembers it for ↑. */
+  function run(command: string) {
+    setRecall((current) => remember(current, command));
     onRun(command);
     setInput('');
-  });
+  }
+
+  const typewriter = useTypewriter(setInput, run);
   const { type } = typewriter;
   useImperativeHandle(handle, () => ({ type }), [type]);
 
@@ -29,8 +39,21 @@ export function Prompt({
     event.preventDefault();
     // Enter while a tapped command types itself runs that whole command, once.
     if (typewriter.finish()) return;
-    onRun(input);
-    setInput('');
+    run(input);
+  }
+
+  /** ↑ and ↓ walk the history; Tab completes and keeps focus here (SPEC §5). */
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    let next: { recall: typeof recall; text: string } | undefined;
+    if (event.key === 'ArrowUp') next = older(recall, input);
+    else if (event.key === 'ArrowDown') next = newer(recall, input);
+    else if (event.key === 'Tab' && !event.shiftKey) next = { recall, text: onComplete(input) };
+    if (!next) return;
+    event.preventDefault();
+    typewriter.cancel();
+    setRecall(next.recall);
+    setInput(next.text);
   }
 
   return (
@@ -44,6 +67,7 @@ export function Prompt({
         ref={inputRef}
         type="text"
         value={input}
+        onKeyDown={onKeyDown}
         onChange={(event) => {
           typewriter.cancel();
           setInput(event.target.value);

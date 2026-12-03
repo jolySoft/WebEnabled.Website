@@ -888,6 +888,15 @@ describe('Terminal prompt keyboard', () => {
     expect(prompt).toHaveFocus();
   });
 
+  it('lets Tab move focus on as usual when the prompt is empty, so it is no trap', async () => {
+    const { user, prompt } = setup();
+    await user.click(prompt);
+
+    await user.tab();
+
+    expect(prompt).not.toHaveFocus();
+  });
+
   it('prints the candidates as tappable commands when several match', async () => {
     const { user, prompt, log, echoes } = setup();
 
