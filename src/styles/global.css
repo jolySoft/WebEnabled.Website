@@ -1,0 +1,21 @@
+/* Tokens and @font-face rules come straight from the design hand-off. Vite
+   resolves the font URLs in tokens.css and serves the files from this origin. */
+@import '../../design_assets/tokens/tokens.css';
+
+html {
+  background: var(--color-ground);
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+/* SPEC §12: focus is always visible. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
