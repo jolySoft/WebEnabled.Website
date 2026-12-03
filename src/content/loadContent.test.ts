@@ -34,8 +34,18 @@ describe('loadContent', () => {
     });
 
     expect(content.home).toEqual({ tagline: 'I help teams.', commands: [] });
-    expect(content.about).toEqual({ title: 'about', body: 'Bio.\n\n## how I work\n\nLike this.' });
-    expect(content.cv).toEqual({ title: 'cv', body: 'Summary.' });
+    expect(content.about).toEqual({
+      title: 'about',
+      body: 'Bio.\n\n## how I work\n\nLike this.',
+      html: '<p>Bio.</p>\n<h2>how I work</h2>\n<p>Like this.</p>\n',
+      next: [],
+    });
+    expect(content.cv).toEqual({
+      title: 'cv',
+      body: 'Summary.',
+      html: '<p>Summary.</p>\n',
+      next: [],
+    });
     expect(content.contact).toEqual({
       links: [{ label: 'email', text: 'me@example.com', href: 'mailto:me@example.com' }],
     });
@@ -361,5 +371,21 @@ describe('loadContent home commands left empty', () => {
     expect(
       loadContent({ 'home.md': '---\ntagline: Hi.\ncommands:\n---\n' }).home?.commands,
     ).toEqual([]);
+  });
+});
+
+describe('loadContent pages', () => {
+  it("reads about.md's next commands", () => {
+    const content = loadContent({
+      'about.md': '---\ntitle: about\nnext: [services, contact]\n---\n\nBio.\n',
+    });
+
+    expect(content.about?.next).toEqual(['services', 'contact']);
+  });
+
+  it('rejects next when it is not a list of commands', () => {
+    expect(() => loadContent({ 'about.md': '---\ntitle: about\nnext: services\n---\n' })).toThrow(
+      'about.md: "next" must be a list of one or more names',
+    );
   });
 });

@@ -207,7 +207,7 @@ export function loadContent(files: ContentFiles): Content {
 
   const page = (path: string): Page | undefined => {
     const entry = read(path);
-    return entry && { title: entry.fields.text('title'), body: entry.body };
+    return entry && { title: entry.fields.text('title'), body: entry.body, html: '', next: [] };
   };
 
   const about = page('about.md');
