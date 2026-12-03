@@ -3,6 +3,7 @@ import type { Route } from '../commands/types.ts';
 import {
   activePath,
   closeActive,
+  closeTab,
   focusTab,
   openTab,
   showMain,
@@ -85,5 +86,26 @@ describe('tab state', () => {
     const state = openTab(startTabs('/'), acme);
 
     expect(showMain(state, '/about')).toEqual({ tabs: [acme], active: 1, mainPath: '/about' });
+  });
+});
+
+describe('closeTab', () => {
+  const three = openTab(openTab(openTab(startTabs('/'), acme), globex), agile);
+
+  it('closes the active tab like closeActive', () => {
+    expect(closeTab(three, 4)).toEqual(closeActive(three));
+  });
+
+  it('closes another tab and keeps the same tab focused', () => {
+    const closed = closeTab(three, 2);
+
+    expect(closed.tabs).toEqual([globex, agile]);
+    expect(activePath(closed)).toBe('/services/agile');
+    expect(closeTab(focusTab(three, 2) ?? three, 4).active).toBe(2);
+  });
+
+  it('ignores tab 1 and tabs that are not open', () => {
+    expect(closeTab(three, 1)).toBe(three);
+    expect(closeTab(three, 9)).toBe(three);
   });
 });

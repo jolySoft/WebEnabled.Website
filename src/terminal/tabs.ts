@@ -57,3 +57,7 @@ export function showMain(state: TabState, path: string): TabState {
 export function activePath(state: TabState): string {
   return state.active === 1 ? state.mainPath : (state.tabs[state.active - 2]?.path ?? '/');
 }
+
+export function closeTab(state: TabState, _n: number): TabState {
+  return state;
+}
