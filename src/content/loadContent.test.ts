@@ -8,8 +8,12 @@ const service = (name: string, order: number, extra = '') =>
 const client = (name: string, order: number, extra = '') =>
   `---\nname: ${name}\nsector: Media\nyears: 2023 to 2025\nrole: Lead\norder: ${order}\n${extra}---\n\nAbout ${name}.\n`;
 
-const project = (title: string, order: number, extra = '', body = '') =>
-  `---\ntitle: ${title}\nyear: 2024\nrole: Lead\nservices: [agile]\norder: ${order}\n${extra}---\n\n${body}`;
+const project = (
+  title: string,
+  order: number,
+  { extra = '', body = '', services = 'agile' } = {},
+) =>
+  `---\ntitle: ${title}\nyear: 2024\nrole: Lead\nservices: [${services}]\norder: ${order}\n${extra}---\n\n${body}`;
 
 const article = (title: string, date: string, extra = '') =>
   `---\ntitle: ${title}\ndate: ${date}\nsummary: ${title} summary\n${extra}---\n\n${title} text\n`;
@@ -113,7 +117,7 @@ describe('loadContent', () => {
       'clients/hidden/projects/secret.md': project('Secret', 1),
       'clients/shown/index.md': client('Shown', 3),
       'clients/shown/projects/_draft.md': project('Draft', 1),
-      'clients/shown/projects/wip.md': project('WIP', 2, 'draft: true\n'),
+      'clients/shown/projects/wip.md': project('WIP', 2, { extra: 'draft: true\n' }),
       'writing/_example-article.md': article('Example', '2026-01-01'),
       'writing/unfinished.md': article('Unfinished', '2026-01-01', 'draft: true\n'),
     });
@@ -131,8 +135,8 @@ describe('loadContent', () => {
       'services/alpha.md': service('alpha', 2),
       'clients/second/index.md': client('Second', 2),
       'clients/first/index.md': client('First', 1),
-      'clients/first/projects/later.md': project('Later', 2, 'services: [zeta]\n'),
-      'clients/first/projects/sooner.md': project('Sooner', 1, 'services: [zeta]\n'),
+      'clients/first/projects/later.md': project('Later', 2, { services: 'zeta' }),
+      'clients/first/projects/sooner.md': project('Sooner', 1, { services: 'zeta' }),
       'writing/old.md': article('Old', '2025-12-31'),
       'writing/new.md': article('New', '2026-03-01'),
       'writing/mid.md': article('Mid', '2026-01-15'),
@@ -150,8 +154,10 @@ describe('loadContent', () => {
     const content = loadContent({
       ...services,
       'clients/acme/index.md': client('Acme', 1),
-      'clients/acme/projects/full.md': project('Full', 1, '', body),
-      'clients/acme/projects/partial.md': project('Partial', 2, '', '## the outcome\n\nDone.\n'),
+      'clients/acme/projects/full.md': project('Full', 1, { body }),
+      'clients/acme/projects/partial.md': project('Partial', 2, {
+        body: '## the outcome\n\nDone.\n',
+      }),
     });
     const [full, partial] = content.clients[0]?.projects ?? [];
 
