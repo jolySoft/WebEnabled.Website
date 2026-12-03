@@ -3,7 +3,8 @@ import { useTypewriter } from './typing.ts';
 
 /** Lets a tapped command type itself into the prompt and run (SPEC §6). */
 export interface PromptHandle {
-  type: (command: string) => void;
+  /** Types `command` in, animated or not, then runs it. */
+  type: (command: string, animate: boolean) => void;
 }
 
 /** The one prompt (SPEC §5). Its own state, so typing doesn't re-render the scrollback. */

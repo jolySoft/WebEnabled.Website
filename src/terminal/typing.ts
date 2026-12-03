@@ -1,14 +1,24 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-/** The whole typing animation stays within this, under the spec's 300 ms (SPEC §6). */
+/** Typing takes at most this long (SPEC §6: the whole tap under 300 ms). */
 const budget = 240;
 /** Short commands type at this pace rather than all at once. */
 const fastest = 30;
+/** A beat on the whole command before it runs. */
+export const typingPause = 40;
 
-/** Milliseconds per character, or 0 to show the command at once. */
-export function typingStep(text: string, animate: boolean): number {
-  if (!animate || text.length === 0) return 0;
-  return Math.min(fastest, Math.floor(budget / (text.length + 1)));
+/** How long typing `text` takes, or 0 to show it at once. */
+export function typingDuration(text: string, animate: boolean): number {
+  return animate ? Math.min(budget, fastest * text.length) : 0;
+}
+
+/**
+ * How many characters show `elapsed` ms into typing. It goes by the clock, not by
+ * counting timer ticks, because browsers delay chained timers (at least 4 ms each).
+ */
+export function shownAt(text: string, elapsed: number, duration: number): number {
+  if (duration <= 0) return text.length;
+  return Math.min(text.length, Math.ceil((text.length * elapsed) / duration));
 }
 
 /** Animate only on a desktop (a fine pointer that can hover) with motion allowed. */
@@ -21,8 +31,8 @@ export function shouldAnimate(): boolean {
 }
 
 /**
- * Types `text` into the prompt a character at a time with `show`, then calls
- * `done`. `cancel` stops it (the visitor typed); `finish` completes it now (they
+ * Types `text` into the prompt with `show`, then calls `done`; without
+ * animation it calls `done` at once. `cancel` stops it (the visitor typed); `finish` completes it now (they
  * pressed Enter) and returns whether anything was being typed.
  */
 export function useTypewriter(show: (text: string) => void, done: (text: string) => void) {
@@ -48,30 +58,22 @@ export function useTypewriter(show: (text: string) => void, done: (text: string)
   }, [cancel]);
 
   const type = useCallback(
-    (text: string) => {
+    (text: string, animate: boolean) => {
       cancel();
-      const step = typingStep(text, shouldAnimate());
-      if (step === 0) return latest.current.done(text);
+      const duration = typingDuration(text, animate);
+      if (duration === 0) return latest.current.done(text);
       pending.current = text;
-      let shown = 0;
+      const start = Date.now();
       const tick = () => {
-        if (shown === text.length) return finish();
-        shown += 1;
-        latest.current.show(text.slice(0, shown));
-        timer.current = setTimeout(tick, step);
+        const elapsed = Date.now() - start;
+        if (elapsed >= duration + typingPause) return finish();
+        latest.current.show(text.slice(0, shownAt(text, elapsed, duration)));
+        timer.current = setTimeout(tick, Math.min(fastest, duration + typingPause - elapsed));
       };
-      timer.current = setTimeout(tick, step);
+      tick();
     },
     [cancel, finish],
   );
 
   return { type, cancel, finish };
-}
-
-export const typingPause = 0;
-export function typingDuration(_text: string, _animate: boolean): number {
-  return 0;
-}
-export function shownAt(_text: string, _elapsed: number, _duration: number): number {
-  return 0;
 }

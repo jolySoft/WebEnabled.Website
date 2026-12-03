@@ -4,7 +4,8 @@ import type { Content } from '../content/types.ts';
 import { accessibleText } from './accessibleText.ts';
 import { Echo } from './Echo.tsx';
 import { Output } from './Output.tsx';
-import { TapContext } from './CommandButton.tsx';
+import { TapContext, type Via } from './CommandButton.tsx';
+import { shouldAnimate } from './typing.ts';
 import { Prompt, type PromptHandle } from './Prompt.tsx';
 import { useUrl } from './history.ts';
 import {
@@ -26,13 +27,13 @@ export function Terminal({ content }: { content: Content }) {
   const log = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
   const promptHandle = useRef<PromptHandle>(null);
-  // A tap from the keyboard focuses a button; if that button is replaced by what
-  // it opens, carry on at the prompt. A touch tap leaves focus alone, so the
-  // phone's keyboard doesn't open.
+  // A keyboard tap whose button is replaced by what it opens carries on at the
+  // prompt. Mouse and touch taps leave focus alone, so a phone's keyboard stays
+  // closed. Touch taps also run at once, without the typing animation.
   const refocus = useRef(false);
-  const tap = useCallback((command: string) => {
-    refocus.current = document.activeElement instanceof HTMLButtonElement;
-    promptHandle.current?.type(command);
+  const tap = useCallback((command: string, via: Via) => {
+    refocus.current = via === 'keyboard';
+    promptHandle.current?.type(command, via !== 'touch' && shouldAnimate());
   }, []);
   useEffect(() => {
     if (!refocus.current) return;
