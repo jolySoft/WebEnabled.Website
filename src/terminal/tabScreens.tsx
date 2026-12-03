@@ -1,9 +1,12 @@
-import { useId } from 'react';
+import { Fragment, useId, type ReactNode } from 'react';
 import type { Article, Client, Content, Project, Service } from '../content/types.ts';
+import { CommandButton } from './CommandButton.tsx';
 import { Prose } from './screens.tsx';
 
 interface Row {
   key: string;
+  /** What tapping the row runs. */
+  command: string;
   title: string;
   detail: string;
   year: string;
@@ -20,10 +23,16 @@ function Rows({ label, rows }: { label: string; rows: Row[] }) {
       <ol className="rows" aria-labelledby={id}>
         {rows.map((row, i) => (
           <li key={row.key}>
-            <span className="command">{i + 1}</span>
-            <span className="strong">{row.title}</span>
-            <span className="muted">{row.detail}</span>
-            <span className="muted">{row.year}</span>
+            <CommandButton command={row.command} className="row">
+              {/* Hidden separators give the row a readable name: "1, Title, Acme, 2024". */}
+              <span className="accent strong">{i + 1}</span>
+              <span className="visually-hidden">, </span>
+              <span className="strong">{row.title}</span>
+              <span className="visually-hidden">, </span>
+              <span className="muted">{row.detail}</span>
+              <span className="visually-hidden">, </span>
+              <span className="muted">{row.year}</span>
+            </CommandButton>
           </li>
         ))}
       </ol>
@@ -34,13 +43,28 @@ function Rows({ label, rows }: { label: string; rows: Row[] }) {
 /** A project row; the detail column is its services unless given. */
 const row = (project: Project, detail = project.services.join(', ')): Row => ({
   key: `${project.client}/${project.slug}`,
+  command: `clients ${project.client}/${project.slug}`,
   title: project.title,
   detail,
   year: project.year,
 });
 
-/** A details line, leaving out empty fields. */
-const details = (...fields: string[]) => fields.filter(Boolean).join(' · ');
+/** `nodes` with `separator` between them, leaving out empty ones. */
+function joined(nodes: ReactNode[], separator: string) {
+  return nodes
+    .filter((node) => node !== '' && node != null && node !== false)
+    .map((node, i) => (
+      <Fragment key={i}>
+        {i > 0 && separator}
+        {node}
+      </Fragment>
+    ));
+}
+
+/** A details line: fields joined by ` · `, leaving out empty ones. */
+function Details({ fields }: { fields: ReactNode[] }) {
+  return <p className="muted details">{joined(fields, ' · ')}</p>;
+}
 
 /** One service and the projects tagged with it, across every client (reference/html/service.html). */
 export function ServiceScreen({ service, content }: { service: Service; content: Content }) {
@@ -71,7 +95,7 @@ export function ClientScreen({ client }: { client: Client }) {
       <div className="client-head">
         <div className="heading-group">
           <h2 className="title">{client.name}</h2>
-          <p className="muted">{details(client.sector, client.years, client.role)}</p>
+          <Details fields={[client.sector, client.years, client.role]} />
           <Prose html={client.html} />
         </div>
         {client.logo && (
@@ -102,9 +126,23 @@ export function ProjectScreen({ project, client }: { project: Project; client: C
     <div className="case spaced">
       <div className="heading-group">
         <h2 className="title">{project.title}</h2>
-        <p className="muted">
-          {details(client.name, project.services.join(', '), project.year, project.role)}
-        </p>
+        <Details
+          fields={[
+            <CommandButton command={`clients ${client.slug}`}>{client.name}</CommandButton>,
+            project.services.length > 0 && (
+              <span>
+                {joined(
+                  project.services.map((service) => (
+                    <CommandButton command={`services ${service}`}>{service}</CommandButton>
+                  )),
+                  ', ',
+                )}
+              </span>
+            ),
+            project.year,
+            project.role,
+          ]}
+        />
       </div>
       {sections.map(([heading, key]) => {
         const html = project.sections[key];

@@ -4,7 +4,9 @@ import type { Content } from '../content/types.ts';
 import { accessibleText } from './accessibleText.ts';
 import { Echo } from './Echo.tsx';
 import { Output } from './Output.tsx';
-import { Prompt } from './Prompt.tsx';
+import { TapContext, type Via } from './CommandButton.tsx';
+import { shouldAnimate } from './typing.ts';
+import { Prompt, type PromptHandle } from './Prompt.tsx';
 import { useUrl } from './history.ts';
 import {
   closeTabNumber,
@@ -24,6 +26,20 @@ export function Terminal({ content }: { content: Content }) {
   const [shell, setShell] = useState(() => startShell(window.location.pathname, known));
   const log = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
+  const promptHandle = useRef<PromptHandle>(null);
+  // A keyboard tap whose button is replaced by what it opens carries on at the
+  // prompt. Mouse and touch taps leave focus alone, so a phone's keyboard stays
+  // closed. Touch taps also run at once, without the typing animation.
+  const refocus = useRef(false);
+  const tap = useCallback((command: string, via: Via) => {
+    refocus.current = via === 'keyboard';
+    promptHandle.current?.type(command, via !== 'touch' && shouldAnimate());
+  }, []);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    if (document.activeElement === document.body) prompt.current?.focus();
+  }, [shell]);
   const status = useRef<HTMLDivElement>(null);
 
   // Browser back and forward land on a URL: a tab URL opens or focuses its tab,
@@ -76,36 +92,39 @@ export function Terminal({ content }: { content: Content }) {
           prompt.current?.focus();
         }}
       />
-      <main className="main">
-        <h1 className="visually-hidden">Web3nabled</h1>
-        <div className="visually-hidden" role="status" ref={status} />
-        {/* Focusable, so the keyboard can scroll it when nothing inside takes focus
+      <TapContext value={tap}>
+        <main className="main">
+          <h1 className="visually-hidden">Web3nabled</h1>
+          <div className="visually-hidden" role="status" ref={status} />
+          {/* Focusable, so the keyboard can scroll it when nothing inside takes focus
             (axe: scrollable-region-focusable, WCAG 2.1.1). */}
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-        <div className="screen" tabIndex={0}>
-          <div className="scrollback" role="log" aria-live="polite" ref={log} hidden={!!tab}>
-            {session.entries.map((entry) => (
-              <div className="entry" key={entry.id}>
-                <Echo input={entry.input} />
-                <Output command={entry.command} content={content} />
-              </div>
-            ))}
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+          <div className="screen" tabIndex={0}>
+            <div className="scrollback" role="log" aria-live="polite" ref={log} hidden={!!tab}>
+              {session.entries.map((entry) => (
+                <div className="entry" key={entry.id}>
+                  <Echo input={entry.input} />
+                  <Output command={entry.command} content={content} />
+                </div>
+              ))}
+            </div>
+            {/* Always mounted, so a tab's screen is announced when it is inserted. */}
+            <div className="tab-view" aria-live="polite">
+              {tab && (
+                <section className="entry" aria-label={`tab ${view.active}, ${tab.label}`}>
+                  <Echo input={tab.input} />
+                  <Output command={tab.command} content={content} />
+                </section>
+              )}
+            </div>
           </div>
-          {/* Always mounted, so a tab's screen is announced when it is inserted. */}
-          <div className="tab-view" aria-live="polite">
-            {tab && (
-              <section className="entry" aria-label={`tab ${view.active}, ${tab.label}`}>
-                <Echo input={tab.input} />
-                <Output command={tab.command} content={content} />
-              </section>
-            )}
-          </div>
-        </div>
-        <Prompt
-          onRun={(input) => take(runCommand(shell, input, known, canGoBack()))}
-          inputRef={prompt}
-        />
-      </main>
+          <Prompt
+            onRun={(input) => take(runCommand(shell, input, known, canGoBack()))}
+            inputRef={prompt}
+            handle={promptHandle}
+          />
+        </main>
+      </TapContext>
     </div>
   );
 }

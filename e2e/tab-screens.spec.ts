@@ -21,9 +21,9 @@ const screens = [
 test('project rows follow the reference grid', async ({ page }) => {
   await open(page, '/services/agile');
 
-  const row = page.locator('.rows li').first();
+  const row = page.locator('.rows .row').first();
   await expect(row).toBeVisible();
-  const columns = await row.evaluate((li) => getComputedStyle(li).gridTemplateColumns);
+  const columns = await row.evaluate((button) => getComputedStyle(button).gridTemplateColumns);
   // 2ch, the title, up to 28ch and up to 8ch, at 9 px a character.
   expect(columns.split(' ')).toHaveLength(4);
   expect(columns.split(' ')[0]).toBe('18px');
