@@ -49,6 +49,8 @@ describe('routes', () => {
     '/about/extra',
     '/services/dancing',
     '/clients/initech',
+    '/clients/constructor',
+    '/clients/__proto__',
     '/clients/globex/billing-rebuild',
     '/clients/acme/billing-rebuild/more',
     '/clients//billing-rebuild',
