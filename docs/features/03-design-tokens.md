@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/03-design-tokens`
 Issue: #6
-PR: #
+PR: #31
 Spec sections: §2 (self-hosted fonts), §9 (visual design), §10 (logo font), §12 (focus); `design_assets/tokens/`
 
 ## Goal
