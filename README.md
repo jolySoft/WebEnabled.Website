@@ -65,3 +65,4 @@ It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_I
 - [`docs/adr/`](docs/adr/): architecture decisions
 - [`.github/copilot-instructions.md`](.github/copilot-instructions.md): what Copilot checks when it reviews a PR
 - [`CLAUDE.md`](CLAUDE.md) and [`.claude/skills/slice`](.claude/skills/slice/SKILL.md): how Claude Code follows the workflow
+- Claude Code works on GitHub as the machine account [`jolysoft-claude`](https://github.com/jolysoft-claude), with Write access and no ruleset bypass
