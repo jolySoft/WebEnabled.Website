@@ -286,7 +286,10 @@
   list-style: none;
 }
 
-.rows li {
+.rows .row {
+  width: 100%;
+  color: var(--color-text);
+  font-weight: inherit;
   display: grid;
   grid-template-columns: 2ch minmax(0, 1fr) minmax(0, 28ch) minmax(0, 8ch);
   column-gap: 2ch;
@@ -294,9 +297,25 @@
   min-height: var(--row-height-list);
 }
 
-.rows li > span {
+.rows .row > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Commands in output are buttons that look like text (reference .tap). */
+.command,
+.row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.command-list .command {
+  min-height: var(--row-height-command);
 }

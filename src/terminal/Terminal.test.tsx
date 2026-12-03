@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Client, Project } from '../content/types.ts';
@@ -730,9 +730,9 @@ describe('Terminal tappable commands', () => {
     const { user, prompt, log, echoes } = setup();
     await user.type(prompt, 'about{Enter}');
 
-    await user.click(
-      within(log.lastElementChild as HTMLElement).getByRole('button', { name: 'cv' }),
-    );
+    // about's fixture lists cv twice; either runs it.
+    const [cv] = within(log.lastElementChild as HTMLElement).getAllByRole('button', { name: 'cv' });
+    if (cv) await user.click(cv);
 
     expect(echoes().at(-1)).toBe('> cv');
   });
@@ -762,12 +762,11 @@ describe('Terminal tappable commands', () => {
     });
 
     it('types the command into the prompt, then runs it, within 300 ms', async () => {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       render(<Terminal content={content} />);
       const prompt = screen.getByRole('textbox', { name: 'Command' });
       const log = screen.getByRole('log');
 
-      await user.click(within(log).getByRole('button', { name: 'about' }));
+      fireEvent.click(within(log).getByRole('button', { name: 'about' }));
       await vi.advanceTimersByTimeAsync(60);
       expect((prompt as HTMLInputElement).value.length).toBeGreaterThan(0);
       expect((prompt as HTMLInputElement).value.length).toBeLessThan('about'.length);

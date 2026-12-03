@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import type { Contact, Page } from '../content/types.ts';
+import { CommandButton } from './CommandButton.tsx';
 
 /** Markdown rendered at build time (ADR 0005). */
 export function Prose({ html }: { html: string }) {
@@ -24,7 +25,7 @@ export function TitledPage({ page }: { page: Page }) {
             // Position, not command: a command may be listed twice.
             <Fragment key={i}>
               {' '}
-              <span className="command">{command}</span>
+              <CommandButton command={command} />
             </Fragment>
           ))}
         </p>

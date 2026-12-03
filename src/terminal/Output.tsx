@@ -1,6 +1,7 @@
 import banner from '../../design_assets/logo/banner.txt?raw';
 import type { Content } from '../content/types.ts';
 import { commandText } from '../commands/parseCommand.ts';
+import { CommandButton } from './CommandButton.tsx';
 import { resolve } from '../commands/routes.ts';
 import { ContactLinks, Empty, PageBody, TitledPage } from './screens.tsx';
 import { ArticleScreen, ClientScreen, ProjectScreen, ServiceScreen } from './tabScreens.tsx';
@@ -45,10 +46,10 @@ export function Output({ command, content }: { command: Printed; content: Conten
         {command.suggestion && (
           <>
             {' '}
-            Did you mean <span className="command">{command.suggestion}</span>?
+            Did you mean <CommandButton command={command.suggestion} />?
           </>
         )}{' '}
-        Type <span className="command">help</span> for the full list.
+        Type <CommandButton command="help" /> for the full list.
       </p>
     );
   }
@@ -74,7 +75,7 @@ function Home({ content: { home } }: { content: Content }) {
           {home.commands.map(({ command, description }, i) => (
             // Position, not command: home.md may list a command twice.
             <li key={i}>
-              <span className="command">{command}</span>
+              <CommandButton command={command} />
               <span>{description}</span>
             </li>
           ))}
