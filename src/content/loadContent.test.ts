@@ -430,6 +430,22 @@ describe('loadContent project sections, strictly', () => {
     );
   });
 
+  it('reports a section heading used twice', () => {
+    expect(() => load('## the problem\n\nOne.\n\n## the problem\n\nTwo.\n')).toThrow(
+      'clients/acme/projects/x.md: "the problem" appears twice',
+    );
+  });
+
+  it('recognises section headings indented by up to three spaces', () => {
+    expect(
+      load('## the problem\n\nSlow.\n\n   ## the outcome\n\nFast.\n').clients[0]?.projects[0]
+        ?.sections,
+    ).toEqual({
+      problem: '<p>Slow.</p>\n',
+      outcome: '<p>Fast.</p>\n',
+    });
+  });
+
   it('puts headings inside a section below the section heading', () => {
     expect(load('## what I did\n\n# Phase 1\n\nWork.\n').clients[0]?.projects[0]?.sections).toEqual(
       {
