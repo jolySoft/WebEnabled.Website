@@ -49,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PR_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COPILOT: copilot-pull-request-reviewer[bot]
         shell: bash
         run: |
           if [ -z "$GH_TOKEN" ]; then
@@ -58,9 +58,13 @@ jobs:
           fi
           started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
+          # The PR's head now. The event's own SHA can be stale: a re-run of an old run, or an
+          # older event that started last, would otherwise wait on an obsolete commit.
+          live_head() { gh api "repos/$REPO/pulls/$PR" --jq .head.sha; }
+
           request() {
             gh api -X POST "repos/$REPO/pulls/$PR/requested_reviewers" \
-              -f 'reviewers[]=copilot-pull-request-reviewer[bot]' > /dev/null
+              -f "reviewers[]=$COPILOT" > /dev/null
             echo "Requested a Copilot review at $(date -u +%H:%M:%S)."
           }
 
@@ -69,7 +73,7 @@ jobs:
           # only a submitted review proves anything.
           reviews_since_start() {
             gh api --paginate "repos/$REPO/pulls/$PR/reviews?per_page=100" \
-              --jq ".[] | select((.user.login | test(\"copilot\"; \"i\")) and .submitted_at >= \"$started\")
+              --jq ".[] | select(.user.login == \"$COPILOT\" and .submitted_at >= \"$started\")
                     | \"\(.commit_id) \(.submitted_at)\""
           }
 
@@ -77,19 +81,20 @@ jobs:
           handled=""
           for _ in $(seq 1 50); do
             sleep 30
+            head=$(live_head)
             reviews=$(reviews_since_start)
-            if grep -q "^$HEAD_SHA " <<<"$reviews"; then
-              echo "Copilot reviewed $HEAD_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+            if grep -q "^$head " <<<"$reviews"; then
+              echo "Copilot reviewed $head." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             # A review of an older head means the request was taken by work already in progress.
             # Ask again once per stale review.
             latest=$(tail -n 1 <<<"$reviews")
             if [ -n "$latest" ] && [ "$latest" != "$handled" ]; then
-              echo "Copilot reviewed an older commit (${latest%% *}); asking again for $HEAD_SHA."
+              echo "Copilot reviewed an older commit (${latest%% *}); asking again for $head."
               handled=$latest
               request
             fi
           done
-          echo "::error::No Copilot review of $HEAD_SHA within 25 minutes. Check GH_PR_TOKEN is valid and its owner has Copilot code review."
+          echo "::error::No Copilot review of $(live_head) within 25 minutes. Check GH_PR_TOKEN is valid and its owner has Copilot code review."
           exit 1
