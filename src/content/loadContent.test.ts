@@ -266,3 +266,49 @@ describe('loadContent validation', () => {
     ).toEqual(['clients/ghost/projects/x.md: client "ghost" has no clients/ghost/index.md']);
   });
 });
+
+describe('loadContent edge cases', () => {
+  it("ignores a draft client's projects entirely, even unfinished ones", () => {
+    const content = loadContent({
+      ...services,
+      'clients/hidden/index.md': client('Hidden', 1, 'draft: true\n'),
+      'clients/hidden/projects/wip.md': '---\ntitle: Work in progress\n---\n',
+    });
+
+    expect(content.clients).toEqual([]);
+  });
+
+  it('does not check the file name of a draft', () => {
+    expect(
+      loadContent({ 'writing/My Draft.md': article('Draft', '2026-01-01', 'draft: true\n') })
+        .articles,
+    ).toEqual([]);
+  });
+
+  it('rejects an order that is not a finite number', () => {
+    expect(() =>
+      loadContent({ 'services/agile.md': service('agile', 1).replace('order: 1', 'order: .nan') }),
+    ).toThrow('services/agile.md: "order" must be a number');
+  });
+
+  it('rejects an article date that does not exist', () => {
+    expect(() => loadContent({ 'writing/post.md': article('Post', '2026-02-30') })).toThrow(
+      'writing/post.md: "date" must be YYYY-MM-DD, not "2026-02-30"',
+    );
+  });
+
+  it('splits sections on real headings only, allowing closing hashes', () => {
+    const body =
+      '## The problem ##\n\nSlow.\n\n```\n## the outcome\n```\n\n## the outcome\n\nFast.\n';
+    const content = loadContent({
+      ...services,
+      'clients/acme/index.md': client('Acme', 1),
+      'clients/acme/projects/x.md': project('X', 1, { body }),
+    });
+
+    expect(content.clients[0]?.projects[0]?.sections).toEqual({
+      problem: 'Slow.\n\n```\n## the outcome\n```',
+      outcome: 'Fast.',
+    });
+  });
+});

@@ -38,3 +38,9 @@ describe('parseFrontMatter', () => {
     expect(() => parseFrontMatter('---\n- a\n- b\n---\n')).toThrow('must be a mapping');
   });
 });
+
+describe('parseFrontMatter and byte order marks', () => {
+  it('ignores a UTF-8 byte order mark before the front matter', () => {
+    expect(parseFrontMatter('﻿---\ntitle: about\n---\n').data).toEqual({ title: 'about' });
+  });
+});

@@ -26,6 +26,12 @@ describe('readContentFiles', () => {
     ]);
     expect(files['clients/acme/logo.txt']).toBe('ACME\n');
   });
+
+  it('accepts a folder path with a trailing separator', async () => {
+    const files = await readContentFiles(`${fixture('valid')}/`);
+
+    expect(Object.keys(files)).toContain('home.md');
+  });
 });
 
 describe('contentPlugin', () => {
