@@ -53,7 +53,8 @@ export function pathToRoute(path: string, known: Known): Route | undefined {
     return { screen: 'article', slug: second };
   }
   if (first === 'clients') {
-    const projects = known.clients[second];
+    // Own keys only: `constructor` or `__proto__` are not clients.
+    const projects = Object.hasOwn(known.clients, second) ? known.clients[second] : undefined;
     if (!projects) return undefined;
     if (third === undefined) return { screen: 'client', client: second };
     if (projects.includes(third)) return { screen: 'project', client: second, project: third };

@@ -28,7 +28,7 @@ One pure module turns typed input into a command and maps every screen between i
 
 ## Design notes
 
-- The reference `contact-cv-error.html` suggests `clients` for `projets`, which is well beyond an edit distance of two. The spec wins on behaviour (CLAUDE.md), so the parser follows §5: no suggestion is given for `projets`.
+- The reference `contact-cv-error.html` suggests `clients` for `projets`, which is an edit distance of five. The spec wins on behaviour (CLAUDE.md), so the parser follows §5: no suggestion is given for `projets`.
 
 ## How to verify locally
 
