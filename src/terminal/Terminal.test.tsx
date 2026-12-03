@@ -18,8 +18,11 @@ const acme: Client = {
 };
 const globex: Client = { ...acme, slug: 'globex', name: 'Globex' };
 
+const article = { slug: 'acme', title: 'On Acme', date: '2026-01-01', summary: '', body: '' };
+
 const content = contentWith({
   clients: [acme, globex],
+  articles: [article],
   home: {
     tagline: 'Fixture tagline.',
     commands: [
@@ -368,5 +371,87 @@ describe('Terminal tabs', () => {
     window.history.back();
     await waitFor(() => expect(tabs()).toEqual(['1 home *', '2 acme']));
     expect(echoes()).toEqual(['> home', '> about', '> home']);
+  });
+});
+
+describe('Terminal tabs, history and focus', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('goes back even when switching tabs left two entries with the same URL', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'clients acme{Enter}abuot{Enter}');
+    expect(window.location.pathname).toBe('/');
+
+    window.history.back();
+
+    await waitFor(() => expect(echoes().at(-1)).toBe('> home'));
+    expect(echoes()).toEqual(['> home', '> abuot', '> home']);
+  });
+
+  it('gives tabs with the same label their own identity', async () => {
+    const errors: unknown[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => errors.push(args);
+    try {
+      const { user, prompt } = setup();
+      await user.type(prompt, 'clients acme{Enter}writing acme{Enter}');
+      await user.click(screen.getByRole('button', { name: 'Close tab 2' }));
+
+      expect(screen.getByRole('button', { name: '2 acme' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(errors.filter((e) => String(e).includes('same key'))).toEqual([]);
+    } finally {
+      console.error = original;
+    }
+  });
+
+  it("announces a tab's screen", async () => {
+    const { user, prompt } = setup();
+
+    await user.type(prompt, 'clients acme{Enter}');
+
+    expect(screen.getByRole('region', { name: 'tab 2, acme' })).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
+  });
+
+  it('shows the latest output again when tab 1 is focused', async () => {
+    const scrolls: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolls.push(this);
+    };
+    try {
+      const { user, prompt, log } = setup();
+      await user.type(prompt, 'clients acme{Enter}');
+      scrolls.length = 0;
+
+      await user.click(screen.getByRole('button', { name: '1 home' }));
+
+      expect(scrolls).toEqual([log.lastElementChild]);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it('puts focus in the prompt after closing a tab with its button', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+
+    await user.click(screen.getByRole('button', { name: 'Close tab 2' }));
+
+    expect(prompt).toHaveFocus();
+  });
+
+  it('does not echo back into the hidden main terminal', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'clients acme{Enter}back{Enter}');
+
+    await waitFor(() => expect(echoes()).toEqual(['> home', '> home']));
   });
 });
