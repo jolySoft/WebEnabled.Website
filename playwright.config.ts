@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // E2E_BASE_URL points the tests at a deployed site (a Cloudflare preview or
 // production). Without it, they run against `vite preview` of the local build.
-const deployedUrl = process.env.E2E_BASE_URL;
+// An empty value counts as unset.
+const deployedUrl = process.env.E2E_BASE_URL || undefined;
 const port = 4173;
 
 export default defineConfig({
@@ -26,7 +27,8 @@ export default defineConfig({
           // Serves the production build in dist/, so `npm run build` must run first.
           command: `npm run preview -- --port ${port} --strictPort`,
           url: `http://localhost:${port}`,
-          reuseExistingServer: !process.env.CI,
+          // Always serve the current dist/: a leftover server could hold an old build.
+          reuseExistingServer: false,
         },
       }),
 });

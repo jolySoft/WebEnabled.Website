@@ -101,6 +101,9 @@ jobs:
       COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Later steps run Playwright; keep the job's PR-write token out of .git/config.
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
@@ -165,8 +168,19 @@ jobs:
             || { echo "::error::$URL did not serve the Web3nabled HTML shell"; exit 1; }
           echo "Smoke check passed for $URL" >> "$GITHUB_STEP_SUMMARY"
 
-      # The browser half of gate 10. These steps come after every step that uses
-      # the Cloudflare token, so no Playwright code runs before Wrangler has used it.
+      - name: Post the preview URL on the PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR" --edit-last --create-if-none \
+            --body "Preview deployed and smoke-checked: $URL (commit ${COMMIT::7})"
+
+      # The browser half of gate 10. These steps come after every step that uses a
+      # token (Wrangler's Cloudflare token, the PR comment's GitHub token), so no
+      # Playwright code runs while either is in reach.
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: 'Gate 10: browser smoke test of the deployed site'
@@ -182,13 +196,3 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
-
-      - name: Post the preview URL on the PR
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          URL: ${{ steps.deploy.outputs.url }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          gh pr comment "$PR" --edit-last --create-if-none \
-            --body "Preview deployed and smoke-checked: $URL (commit ${COMMIT::7})"
