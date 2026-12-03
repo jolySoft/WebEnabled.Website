@@ -94,8 +94,9 @@ describe('parseCommand suggestions', () => {
     expect(parse('cb')).toEqual(unknown('cb', 'cv'));
   });
 
-  it('suggests tab 1 for a near-miss of tab', () => {
-    expect(parse('tab2')).toEqual(unknown('tab2', 'tab 1'));
+  it('suggests tab with the number typed, or tab 1', () => {
+    expect(parse('tab2')).toEqual(unknown('tab2', 'tab 2'));
+    expect(parse('tab 20x')).toEqual(unknown('tab 20x', 'tab 20'));
     expect(parse('tab')).toEqual(unknown('tab', 'tab 1'));
   });
 
