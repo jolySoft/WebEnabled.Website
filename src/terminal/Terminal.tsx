@@ -82,16 +82,15 @@ export function Terminal({ content }: { content: Content }) {
               </div>
             ))}
           </div>
-          {tab && (
-            <section
-              className="entry"
-              aria-label={`tab ${view.active}, ${tab.label}`}
-              aria-live="polite"
-            >
-              <Echo input={tab.input} />
-              <Output command={tab.command} content={content} />
-            </section>
-          )}
+          {/* Always mounted, so a tab's screen is announced when it is inserted. */}
+          <div className="tab-view" aria-live="polite">
+            {tab && (
+              <section className="entry" aria-label={`tab ${view.active}, ${tab.label}`}>
+                <Echo input={tab.input} />
+                <Output command={tab.command} content={content} />
+              </section>
+            )}
+          </div>
         </div>
         <Prompt
           onRun={(input) => take(runCommand(shell, input, known, canGoBack()))}
