@@ -111,3 +111,31 @@ describe('Terminal running commands', () => {
     expect(echoes()).toEqual([]);
   });
 });
+
+describe('Terminal scrolling and landmarks', () => {
+  it('does not scroll on first load, then brings each new entry into view from its start', async () => {
+    const scrolls: [Element, unknown][] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, options?: unknown) {
+      scrolls.push([this, options]);
+    };
+    try {
+      const { user, prompt, log } = setup();
+      expect(scrolls).toEqual([]);
+
+      await user.type(prompt, 'home{Enter}');
+
+      expect(scrolls).toEqual([[log.lastElementChild, { block: 'start' }]]);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it('keeps the heading and the prompt inside the main landmark', () => {
+    setup();
+    const main = screen.getByRole('main');
+
+    expect(within(main).getByRole('heading', { level: 1, name: 'Web3nabled' })).toBeInTheDocument();
+    expect(within(main).getByRole('textbox', { name: 'Command' })).toBeInTheDocument();
+  });
+});

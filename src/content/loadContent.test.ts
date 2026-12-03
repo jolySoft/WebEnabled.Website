@@ -355,3 +355,11 @@ describe('loadContent home commands', () => {
     ).toThrow('home.md commands[0]: missing "description"');
   });
 });
+
+describe('loadContent home commands left empty', () => {
+  it('treats an empty commands: line as no commands', () => {
+    expect(
+      loadContent({ 'home.md': '---\ntagline: Hi.\ncommands:\n---\n' }).home?.commands,
+    ).toEqual([]);
+  });
+});
