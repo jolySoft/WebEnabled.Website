@@ -446,6 +446,23 @@ describe('loadContent project sections, strictly', () => {
     });
   });
 
+  it('keeps the indentation of a section that starts with an indented code block', () => {
+    expect(load('## what I did\n\n    npm run build\n').clients[0]?.projects[0]?.sections).toEqual({
+      whatIDid: '<pre><code>npm run build\n</code></pre>\n',
+    });
+  });
+
+  it('resolves reference links defined anywhere in the body, including before the sections', () => {
+    const sections = load(
+      '[r]: https://example.com/r\n\n## the problem\n\nSee [the report][r] and [docs][d].\n\n## the outcome\n\nDone.\n\n[d]: https://example.com/d\n',
+    ).clients[0]?.projects[0]?.sections;
+
+    expect(sections?.problem).toBe(
+      '<p>See <a href="https://example.com/r">the report</a> and <a href="https://example.com/d">docs</a>.</p>\n',
+    );
+    expect(sections?.outcome).toBe('<p>Done.</p>\n');
+  });
+
   it('puts headings inside a section below the section heading', () => {
     expect(load('## what I did\n\n# Phase 1\n\nWork.\n').clients[0]?.projects[0]?.sections).toEqual(
       {
