@@ -304,14 +304,17 @@
   white-space: nowrap;
 }
 
-/* Commands in output are buttons that look like text (reference .tap). */
+/* Commands in output are buttons that look like text (reference .tap). Only
+   the font's family, size and line reset, so .command keeps its bold. */
 .command,
 .row {
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
   text-align: left;
   cursor: pointer;
 }
