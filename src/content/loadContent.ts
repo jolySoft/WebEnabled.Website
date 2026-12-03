@@ -139,7 +139,7 @@ function projectSections(body: string): ProjectSections {
   let lines: string[] = [];
   let fenced = false;
   const flush = () => {
-    if (key) sections[key] = lines.join('\n').trim();
+    if (key) sections[key] = toHtml(lines.join('\n').trim());
   };
   for (const line of body.split(/\r?\n/)) {
     if (/^(```|~~~)/.test(line)) fenced = !fenced;
@@ -263,12 +263,12 @@ export function loadContent(files: ContentFiles): Content {
     })),
   };
 
-  const services = collect(/^services\/([^/]+)\.md$/, ({ fields, body }, [slug = '']): Service => {
+  const services = collect(/^services\/([^/]+)\.md$/, ({ fields, html }, [slug = '']): Service => {
     const name = fields.text('name');
     if (name && name !== slug) {
       fields.problem(`"name" is "${name}" but must match the file name, "${slug}"`);
     }
-    return { slug, name, order: fields.number('order'), summary: fields.text('summary'), body };
+    return { slug, name, order: fields.number('order'), summary: fields.text('summary'), html };
   });
 
   const known = services.map((s) => s.slug);
@@ -289,7 +289,6 @@ export function loadContent(files: ContentFiles): Content {
         role: fields.text('role'),
         order: fields.number('order'),
         services: projectServices,
-        body,
         sections: projectSections(body),
       };
     },
@@ -297,7 +296,7 @@ export function loadContent(files: ContentFiles): Content {
 
   const clients = collect(
     /^clients\/([^/]+)\/index\.md$/,
-    ({ fields, body }, [slug = '']): Client => {
+    ({ fields, html }, [slug = '']): Client => {
       const logoFile = fields.optionalText('logo');
       const logo = logoFile && files[`clients/${slug}/${logoFile}`];
       if (logoFile && logo === undefined) {
@@ -311,16 +310,16 @@ export function loadContent(files: ContentFiles): Content {
         role: fields.text('role'),
         order: fields.number('order'),
         logo: logo?.trimEnd(),
-        body,
+        html,
         projects: projects.filter((p) => p.client === slug).sort(byOrder),
       };
     },
   );
 
-  const articles = collect(/^writing\/([^/]+)\.md$/, ({ fields, body }, [slug = '']): Article => {
+  const articles = collect(/^writing\/([^/]+)\.md$/, ({ fields, html }, [slug = '']): Article => {
     const date = fields.text('date');
     if (date && !isDate(date)) fields.problem(`"date" must be YYYY-MM-DD, not "${date}"`);
-    return { slug, title: fields.text('title'), date, summary: fields.text('summary'), body };
+    return { slug, title: fields.text('title'), date, summary: fields.text('summary'), html };
   });
 
   // about's "next" names commands; a typo would show a command that doesn't run.
