@@ -66,20 +66,29 @@ export function Prompt({
         <span aria-hidden="true">&gt;</span>
         <span className="visually-hidden">Command</span>
       </label>
-      <input
-        id="prompt-input"
-        ref={inputRef}
-        type="text"
-        value={input}
-        onKeyDown={onKeyDown}
-        onChange={(event) => {
-          typewriter.cancel();
-          setInput(event.target.value);
-        }}
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-      />
+      <span className="prompt-field">
+        <input
+          className={input === '' ? 'empty' : undefined}
+          id="prompt-input"
+          ref={inputRef}
+          type="text"
+          value={input}
+          onKeyDown={onKeyDown}
+          onChange={(event) => {
+            typewriter.cancel();
+            setInput(event.target.value);
+          }}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+        />
+        {/* The logo's >_: an accent underscore while the prompt is empty. */}
+        {input === '' && (
+          <span className="caret" aria-hidden="true">
+            _
+          </span>
+        )}
+      </span>
     </form>
   );
 }
