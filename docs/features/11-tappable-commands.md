@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/11-tappable-commands`
 Issue: #14
-PR: #
+PR: #42
 Spec sections: §1, §6 (tappable commands), §12; `reference/html/*.html` (`.tap` buttons)
 
 ## Goal
