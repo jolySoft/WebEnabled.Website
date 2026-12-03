@@ -39,7 +39,7 @@ export function startSession(path = '/', known: Known = noSlugs): Session {
 export function apply(
   session: Session,
   input: string,
-  command: Command,
+  command: Command | Printed,
   { canGoBack }: { canGoBack: boolean },
 ): Session {
   if (command.kind === 'empty') return session;
