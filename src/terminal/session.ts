@@ -1,17 +1,14 @@
 import { parseCommand } from '../commands/parseCommand.ts';
-import type { Known } from '../commands/types.ts';
+import type { Command, Known } from '../commands/types.ts';
 
-/** What one command printed. */
-export type Output =
-  | { kind: 'home' }
-  | { kind: 'unknown'; input: string; suggestion: string | undefined }
-  | { kind: 'unavailable'; command: string };
+/** A command that prints something; Output decides what. */
+export type Printed = Exclude<Command, { kind: 'empty' }>;
 
-/** One command in the scrollback: its echo and its output. */
+/** One command in the scrollback: what was typed and what it parsed to. */
 export interface Entry {
   id: number;
   input: string;
-  output: Output;
+  command: Printed;
 }
 
 export interface Session {
@@ -21,7 +18,8 @@ export interface Session {
 
 /** A fresh session behaves as if `home` had just been typed (SPEC §4). */
 export function startSession(): Session {
-  return { entries: [{ id: 0, input: 'home', output: { kind: 'home' } }], nextId: 1 };
+  const home: Printed = { kind: 'show', route: { screen: 'home' } };
+  return { entries: [{ id: 0, input: 'home', command: home }], nextId: 1 };
 }
 
 /** Runs one line of input against the session, returning the new session. */
@@ -30,14 +28,6 @@ export function run(session: Session, input: string, known: Known): Session {
   if (command.kind === 'empty') return session;
   if (command.kind === 'clear') return { ...session, entries: [] };
 
-  const output: Output =
-    command.kind === 'show' && command.route.screen === 'home'
-      ? { kind: 'home' }
-      : command.kind === 'unknown'
-        ? command
-        : // Parsed, but its screen arrives in a later slice.
-          { kind: 'unavailable', command: input.trim().replace(/\s+/g, ' ').toLowerCase() };
-
-  const entry: Entry = { id: session.nextId, input: input.trim(), output };
+  const entry: Entry = { id: session.nextId, input: input.trim(), command };
   return { entries: [...session.entries, entry], nextId: session.nextId + 1 };
 }

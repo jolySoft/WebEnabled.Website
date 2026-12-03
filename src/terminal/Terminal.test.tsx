@@ -1,10 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import type { Content } from '../content/types.ts';
+import { contentWith } from '../test/content.ts';
 import { Terminal } from './Terminal.tsx';
 
-const content: Content = {
+const content = contentWith({
   home: {
     tagline: 'Fixture tagline.',
     commands: [
@@ -12,13 +12,7 @@ const content: Content = {
       { command: 'cv', description: 'Fixture cv line' },
     ],
   },
-  about: undefined,
-  cv: undefined,
-  contact: undefined,
-  services: [],
-  clients: [],
-  articles: [],
-};
+});
 
 function setup() {
   const user = userEvent.setup();

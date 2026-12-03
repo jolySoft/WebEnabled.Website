@@ -1,17 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App.tsx';
-import type { Content } from './content/types.ts';
+import { contentWith } from './test/content.ts';
 
-const content: Content = {
-  home: { tagline: 'Fixture tagline.', commands: [] },
-  about: undefined,
-  cv: undefined,
-  contact: undefined,
-  services: [],
-  clients: [],
-  articles: [],
-};
+const content = contentWith({ home: { tagline: 'Fixture tagline.', commands: [] } });
 
 describe('App', () => {
   it('shows the terminal under a Web3nabled heading', () => {
