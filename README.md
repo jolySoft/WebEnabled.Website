@@ -62,6 +62,8 @@ src/                 application code and its tests (*.test.ts, *.test.tsx)
 src/test/setup.ts    test setup (jest-dom matchers, cleanup)
 src/styles/          global styles; imports the tokens and fonts from design_assets/
 src/content/         content models and the loader for design_assets/content/
+src/commands/        the command parser: commands, routes and URL paths
+src/terminal/        the terminal shell: session state, scrollback, prompt and output
 vite-plugins/        build-time plugins (content: reads design_assets/content/ as virtual:content)
 e2e/                 Playwright end-to-end and accessibility tests
 index.html           the HTML shell Vite builds from

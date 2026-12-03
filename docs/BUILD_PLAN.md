@@ -14,7 +14,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 03 | Design tokens, fonts and base styles | done | #6 | #31 |
 | 04 | Content loading | done | #7 | #32 |
 | 05 | Command parser | done | #8 | #34 |
-| 06 | Terminal shell: scrollback, prompt, `home`, `clear` | in progress | #9 | |
+| 06 | Terminal shell: scrollback, prompt, `home`, `clear` | in review | #9 | |
 | 06b | Help | todo | #35 | |
 | 07 | URLs and history | todo | #10 | |
 | 08 | Tabs | todo | #11 | |
