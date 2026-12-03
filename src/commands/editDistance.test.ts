@@ -11,7 +11,7 @@ describe('editDistance', () => {
     ['abput', 'about', 1],
     ['abuot', 'about', 2],
     ['contcat', 'contact', 2],
-    ['projets', 'clients', 6],
+    ['projets', 'clients', 5],
   ])('%s to %s is %i', (a, b, distance) => {
     expect(editDistance(a, b)).toBe(distance);
   });
