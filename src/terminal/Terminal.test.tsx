@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Client, Project } from '../content/types.ts';
 import { contentWith } from '../test/content.ts';
 import { Terminal } from './Terminal.tsx';
@@ -608,7 +608,9 @@ describe('Terminal tab screens', () => {
   const rows = (list: HTMLElement) =>
     within(list)
       .getAllByRole('listitem')
-      .map((row) => [...row.children].map((cell) => cell.textContent));
+      .map((row) =>
+        [...(row.querySelector('button')?.children ?? [])].map((cell) => cell.textContent),
+      );
 
   it('shows a service and the projects tagged with it across clients', async () => {
     const tab = await open('services agile');
@@ -632,7 +634,7 @@ describe('Terminal tab screens', () => {
     const tab = await open('clients acme');
 
     expect(within(tab).getByRole('heading', { level: 2, name: 'Acme' })).toBeInTheDocument();
-    expect(within(tab).getByText('Media · 2024 · Lead')).toBeInTheDocument();
+    expect(tab.querySelector('.details')).toHaveTextContent('Media · 2024 · Lead');
     expect(within(tab).getByText('Fixture Acme.')).toBeInTheDocument();
     expect(within(tab).getByRole('img', { name: 'Acme logo' })).toHaveTextContent('/__');
     expect(rows(within(tab).getByRole('list', { name: 'projects' }))).toEqual([
@@ -647,7 +649,7 @@ describe('Terminal tab screens', () => {
     );
     await user.type(prompt, 'clients acme/website{Enter}');
 
-    expect(screen.getByText('Acme · agile · 2025')).toBeInTheDocument();
+    expect(document.querySelector('.details')).toHaveTextContent(/^Acme · agile · 2025$/);
   });
 
   it('says when a client has no projects listed', async () => {
@@ -663,7 +665,9 @@ describe('Terminal tab screens', () => {
     expect(
       within(tab).getByRole('heading', { level: 2, name: 'Billing rebuild' }),
     ).toBeInTheDocument();
-    expect(within(tab).getByText('Acme · agile, engineering · 2024 · Lead')).toBeInTheDocument();
+    expect(tab.querySelector('.details')).toHaveTextContent(
+      'Acme · agile, engineering · 2024 · Lead',
+    );
     expect(
       within(tab)
         .getAllByRole('heading', { level: 3 })
@@ -675,11 +679,102 @@ describe('Terminal tab screens', () => {
     ]);
   });
 
+  it('opens a project by tapping its row', async () => {
+    const { user, prompt } = setup(caseStudies);
+    await user.type(prompt, 'services agile{Enter}');
+
+    await user.click(screen.getByRole('button', { name: /Billing rebuild/ }));
+
+    expect(window.location.pathname).toBe('/clients/acme/billing-rebuild');
+    expect(screen.getByRole('region', { name: 'tab 3, billing-rebuild' })).toHaveTextContent(
+      '> clients acme/billing-rebuild',
+    );
+  });
+
+  it("taps a project's client and services", async () => {
+    const { user, prompt } = setup(caseStudies);
+    await user.type(prompt, 'clients acme/billing-rebuild{Enter}');
+    const tab = screen.getByRole('region', { name: /^tab 2/ });
+
+    expect(within(tab).getByRole('button', { name: 'engineering' })).toBeInTheDocument();
+    await user.click(within(tab).getByRole('button', { name: 'Acme' }));
+
+    expect(window.location.pathname).toBe('/clients/acme');
+  });
+
   it('shows an article in the project layout', async () => {
     const tab = await open('writing on-teams');
 
     expect(within(tab).getByRole('heading', { level: 2, name: 'On teams' })).toBeInTheDocument();
     expect(within(tab).getByText('2026-01-01')).toBeInTheDocument();
     expect(within(tab).getByText('Fixture article.')).toBeInTheDocument();
+  });
+});
+
+describe('Terminal tappable commands', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('runs a command from the home list as if it had been typed', async () => {
+    const { user, prompt, log, echoes } = setup();
+
+    await user.click(within(log).getByRole('button', { name: 'about' }));
+
+    expect(echoes()).toEqual(['> home', '> about']);
+    expect(window.location.pathname).toBe('/about');
+    expect(prompt).toHaveValue('');
+  });
+
+  it("runs about's next commands", async () => {
+    const { user, prompt, log, echoes } = setup();
+    await user.type(prompt, 'about{Enter}');
+
+    await user.click(
+      within(log.lastElementChild as HTMLElement).getByRole('button', { name: 'cv' }),
+    );
+
+    expect(echoes().at(-1)).toBe('> cv');
+  });
+
+  it('runs the suggestion and help from the unknown-command message', async () => {
+    const { user, prompt, log, echoes } = setup();
+    await user.type(prompt, 'abuot{Enter}');
+    const message = log.lastElementChild as HTMLElement;
+
+    await user.click(within(message).getByRole('button', { name: 'about' }));
+    expect(echoes().at(-1)).toBe('> about');
+
+    await user.click(within(message).getByRole('button', { name: 'help' }));
+    expect(echoes().at(-1)).toBe('> help');
+  });
+
+  describe('on a desktop with motion allowed', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(hover: hover) and (pointer: fine)',
+      }));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    it('types the command into the prompt, then runs it, within 300 ms', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(<Terminal content={content} />);
+      const prompt = screen.getByRole('textbox', { name: 'Command' });
+      const log = screen.getByRole('log');
+
+      await user.click(within(log).getByRole('button', { name: 'about' }));
+      await vi.advanceTimersByTimeAsync(60);
+      expect((prompt as HTMLInputElement).value.length).toBeGreaterThan(0);
+      expect((prompt as HTMLInputElement).value.length).toBeLessThan('about'.length);
+
+      await vi.advanceTimersByTimeAsync(240);
+      expect(log.querySelectorAll('.echo')).toHaveLength(2);
+      expect(prompt).toHaveValue('');
+    });
   });
 });
