@@ -1,9 +1,14 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { configDefaults } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { contentPlugin } from './vite-plugins/content.ts';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    contentPlugin(fileURLToPath(new URL('design_assets/content', import.meta.url))),
+  ],
   test: {
     environment: 'jsdom',
     // Playwright runs e2e/ (npm run test:e2e), not Vitest.
