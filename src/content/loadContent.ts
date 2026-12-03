@@ -1,3 +1,4 @@
+import { marked } from 'marked';
 import { parseFrontMatter, type Parsed } from './frontMatter.ts';
 import type {
   Article,
@@ -91,6 +92,10 @@ class Fields {
     return [];
   }
 
+  optionalTextList(key: string): string[] {
+    return this.data[key] == null ? [] : this.textList(key);
+  }
+
   optionalList(key: string): Fields[] {
     // `commands:` with nothing under it is null in YAML.
     return this.data[key] == null ? [] : this.list(key);
@@ -101,6 +106,9 @@ interface Entry {
   fields: Fields;
   body: string;
 }
+
+/** Markdown to HTML at build time (ADR 0005). The content is the owner's, so it is trusted. */
+const toHtml = (markdown: string) => marked.parse(markdown, { async: false });
 
 const sectionKeys: Record<string, keyof ProjectSections> = {
   'the problem': 'problem',
@@ -207,7 +215,14 @@ export function loadContent(files: ContentFiles): Content {
 
   const page = (path: string): Page | undefined => {
     const entry = read(path);
-    return entry && { title: entry.fields.text('title'), body: entry.body, html: '', next: [] };
+    return (
+      entry && {
+        title: entry.fields.text('title'),
+        body: entry.body,
+        html: toHtml(entry.body),
+        next: entry.fields.optionalTextList('next'),
+      }
+    );
   };
 
   const about = page('about.md');
