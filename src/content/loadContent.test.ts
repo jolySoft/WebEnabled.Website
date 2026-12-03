@@ -312,3 +312,19 @@ describe('loadContent edge cases', () => {
     });
   });
 });
+
+describe('loadContent and Windows line endings', () => {
+  it('splits the sections of a project saved with CRLF line endings', () => {
+    const body = '## the problem\r\n\r\nSlow.\r\n\r\n## the outcome\r\n\r\nFast.\r\n';
+    const content = loadContent({
+      ...services,
+      'clients/acme/index.md': client('Acme', 1).replaceAll('\n', '\r\n'),
+      'clients/acme/projects/x.md': project('X', 1, { body }).replaceAll(/\r?\n/g, '\r\n'),
+    });
+
+    expect(content.clients[0]?.projects[0]?.sections).toEqual({
+      problem: 'Slow.',
+      outcome: 'Fast.',
+    });
+  });
+});
