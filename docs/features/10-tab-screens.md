@@ -1,6 +1,6 @@
 # Slice 10: Tab screens
 
-Status: in review
+Status: done
 Branch: `slice/10-tab-screens`
 Issue: #13
 PR: #41
@@ -29,7 +29,7 @@ The screens that open in tabs show their content: one service with the projects 
 ## Design notes
 
 - **Content.** The loader renders every body to HTML once (ADR 0005). Services, clients and articles carry `html`, and a project carries its three sections as HTML; the Markdown text is no longer kept.
-- **Strict sections.** A project's text must sit under `the problem`, `what I did` or `the outcome`. Text before the first section or under another heading fails the build with a message naming the file. A code fence closes only on a matching fence (CommonMark), and fences may be indented by up to three spaces. Headings inside a section become `h4` or lower, below the section's `h3`.
+- **Strict sections.** A project's text must sit under `the problem`, `what I did` or `the outcome`. Text before the first section, a heading other than these, or one used twice fails the build with a message naming the file. After Copilot found several Markdown edge cases in hand-written line splitting, sections are split from `marked`'s own lexer tokens at level-2 headings. Code blocks, indentation, closing hashes and multi-line link definitions follow Markdown, and each section is rendered with the whole body's link definitions. Headings inside a section become `h4` or lower.
 - **Screens** (`src/terminal/tabScreens.tsx`). They share one numbered `Rows` list, labelled for screen readers by its visible label, and they follow the reference grid. `resolve(route, content)` in `routes.ts` finds a tab route's content. If it's gone, the screen falls back to `<command>: nothing here yet.` using the canonical command text.
 - **Copy kept in code:** the three section headings (fixed by the content README as structure), the row labels ("projects tagged …", "projects", "more from …") and the "No projects … yet." empty states. They are interface chrome, like the system messages.
 - **Logo.** A client's ASCII logo is one `role="img"` element named "<client> logo", in the accent colour, to the right of the details on wide screens.
