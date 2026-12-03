@@ -1,6 +1,6 @@
 # Slice 01: Hello world scaffold, CI and deployment
 
-Status: in review
+Status: done
 Branch: `slice/01-scaffold`
 Issue: #4
 PR: #20
@@ -26,7 +26,7 @@ A developer can clone the repo, run one install and one command to pass every lo
 12. [x] ADR 0002 records Cloudflare Pages with direct upload from GitHub Actions. ADR 0001 is accepted and points prerendering at ADR 0003. (manual: doc review)
 13. [x] `README.md` covers prerequisites, setup, every script, project layout, deployment and links to the workflow. (manual: doc review)
 14. [x] Merge style is squash only, recorded in `docs/CI.md` and enforced by `main-ruleset`. (manual: doc review)
-15. [ ] After merge, the production URL shows "Hello, world". (manual: definition of done, checked after merge)
+15. [x] After merge, the production URL shows "Hello, world". (manual: definition of done, checked by the owner after merge on 2026-12-02; slice 02 makes it an automated browser check on every production deploy)
 
 ## Out of scope
 

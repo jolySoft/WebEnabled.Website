@@ -9,8 +9,8 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | # | Slice | Status | Issue | PR |
 |---|---|---|---|---|
 | 00 | Build plan and process | done | #19 | #3 |
-| 01 | Hello world scaffold, CI and deployment | in review | #4 | #20 |
-| 02 | End-to-end and accessibility gates | todo | #5 | |
+| 01 | Hello world scaffold, CI and deployment | done | #4 | #20 |
+| 02 | End-to-end and accessibility gates | in review | #5 | #30 |
 | 03 | Design tokens, fonts and base styles | todo | #6 | |
 | 04 | Content loading | todo | #7 | |
 | 05 | Command parser | todo | #8 | |
@@ -33,7 +33,7 @@ Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a
 - **GitHub CLI** (`gh`), authenticated with `gh auth login`. Claude uses it to open and inspect PRs and to update the project board, so the token needs the `project` scope (`gh auth refresh -s project`).
 - **Playwright browser**: `npx playwright install chromium` after slice 02 (Linux may also need `--with-deps`).
 - **Cloudflare**: an account, an API token and two GitHub Actions secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, before slice 01's PR is opened (see "Deployment" in `docs/CI.md`).
-- Ruleset changes on `main` for hands-off merging, made when the owner chooses to step out of the loop, after slice 01 has merged (see `docs/CI.md`).
+- Hands-off merging is set up (ADR 0003, "Hands-off merging" in `docs/CI.md`): Claude works as `jolysoft-claude`, Copilot's approval is the one review, and auto-merge merges.
 
 ## Slices
 
@@ -135,7 +135,7 @@ Breakpoint at 860 px: 48 px top bar with wordmark and `[n]` counter, full-screen
 
 ### 14. Prerendering and 404 (§2, §4)
 
-ADR 0003 choosing the prerender approach. Every route prerendered to static HTML containing its content; unknown paths produce a `404.html` page (the file Cloudflare Pages serves automatically for unmatched paths); deep links work on a plain static host. E2e check that each route's HTML contains its content with JavaScript disabled.
+An ADR (0004, since 0003 records hands-off merging) choosing the prerender approach. Every route prerendered to static HTML containing its content; unknown paths produce a `404.html` page (the file Cloudflare Pages serves automatically for unmatched paths); deep links work on a plain static host. E2e check that each route's HTML contains its content with JavaScript disabled.
 
 ### 15. Done-means audit (§14)
 

@@ -39,10 +39,10 @@ These exist from slice 01 onward (see `README.md` for the authoritative list):
 |---|---|
 | `npm run dev` | Start the dev server |
 | `npm test` | Unit and component tests (Vitest), watch mode locally |
-| `npm run test:e2e` | Browser tests (Playwright), from slice 02 |
+| `npm run test:e2e` | Browser and accessibility tests (Playwright) against `dist/`; run `npm run build` first |
 | `npm run lint` | ESLint |
 | `npm run format` / `format:check` | Prettier write / check |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `tsc -b` (app, Vite and Playwright configs, e2e specs) |
 | `npm run build` | Production build |
 | `npm run verify` | Every CI gate, in CI order. Must pass before pushing |
 
