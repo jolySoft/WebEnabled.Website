@@ -47,3 +47,8 @@ h1 {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* `hidden` must win over any class that sets display. */
+[hidden] {
+  display: none !important;
+}
