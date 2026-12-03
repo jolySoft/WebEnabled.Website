@@ -1,7 +1,7 @@
 ---
 name: training
 order: 3
-summary: "[One line: what this covers and who it is for.]"
+summary: "Workshops and mentoring on TDD, BDD, SOLID and DDD."
 ---
 
-[Two or three lines: what this service is, and when a team needs it.]
+Workshops followed by practice on your own stories, so techniques stick rather than staying on slides. Mentoring for engineers at every level, from juniors to dev managers.
