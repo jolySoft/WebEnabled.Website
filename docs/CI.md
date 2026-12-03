@@ -10,7 +10,7 @@ Implemented in slice 01 (`.github/workflows/ci.yml`, including deployment) and e
 
 ## Gates
 
-Each gate is a separate step (or job) so a failure names its cause. All must pass for a PR to merge. The workflow has two jobs, which are also the check names for branch protection: **Verify** (gates 1 to 6) and **Deploy** (gates 9 and 10). Deploy runs only when the Cloudflare secrets are available. Slice 02 adds the end-to-end job.
+Each gate is a separate step (or job) so a failure names its cause. All must pass for a PR to merge. The workflow has two jobs, which are also the check names for branch protection: **Verify** (gates 1 to 8) and **Deploy** (gates 9 and 10). Deploy runs only when the Cloudflare secrets are available.
 
 | # | Gate | Command | Fails when | From slice |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ Each gate is a separate step (or job) so a failure names its cause. All must pas
 | 7 | End to end | `npm run test:e2e` | Any failing Playwright test against the built site | 02 |
 | 8 | Accessibility | part of e2e (axe) | Any serious or critical axe violation on a tested route | 02 |
 | 9 | Deploy | `wrangler pages deploy dist` | Upload fails. PRs deploy a preview, `main` deploys production | 01 |
-| 10 | Smoke | `curl` the deployed URL | Not 200, or the HTML shell is missing (slice 02 adds a browser check) | 01 |
+| 10 | Smoke | `curl` the deployed URL, then `e2e/smoke.spec.ts` in Chromium against it | Not 200, the HTML shell is missing, or the page does not render its heading | 01, browser check 02 |
 
 Coverage thresholds start at 80% lines and branches for `src/` (excluding entry points and generated files) and may be raised, never lowered without an ADR.
 
