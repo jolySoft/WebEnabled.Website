@@ -57,7 +57,6 @@ describe('parseCommand', () => {
     expect(parse('tab 3')).toEqual({ kind: 'tab', n: 3 });
     expect(parse('tab 0')).toEqual(unknown('tab 0'));
     expect(parse('tab two')).toEqual(unknown('tab two'));
-    expect(parse('tab')).toEqual(unknown('tab'));
   });
 
   it('treats blank input as nothing to run', () => {
@@ -84,5 +83,25 @@ describe('parseCommand', () => {
     );
     expect(parse('cv --donwload')).toEqual(unknown('cv --donwload', 'cv --download'));
     expect(parse('projets')).toEqual(unknown('projets'));
+  });
+});
+
+describe('parseCommand suggestions', () => {
+  it('does not suggest a short command for unrelated short input', () => {
+    expect(parse('ls')).toEqual(unknown('ls'));
+    expect(parse('x')).toEqual(unknown('x'));
+    expect(parse('?')).toEqual(unknown('?'));
+    expect(parse('cb')).toEqual(unknown('cb', 'cv'));
+  });
+
+  it('suggests tab 1 for a near-miss of tab', () => {
+    expect(parse('tab2')).toEqual(unknown('tab2', 'tab 1'));
+    expect(parse('tab')).toEqual(unknown('tab', 'tab 1'));
+  });
+
+  it('suggests for typos in the space-separated project form too', () => {
+    expect(parse('clients acme bilin-rebuild')).toEqual(
+      unknown('clients acme bilin-rebuild', 'clients acme/billing-rebuild'),
+    );
   });
 });
