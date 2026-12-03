@@ -851,3 +851,86 @@ describe('Terminal tappable commands', () => {
     });
   });
 });
+
+describe('Terminal prompt keyboard', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('recalls commands with up and down, ending on what was being typed', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'about{Enter}cv{Enter}draft');
+
+    await user.keyboard('{ArrowUp}');
+    expect(prompt).toHaveValue('cv');
+    await user.keyboard('{ArrowUp}');
+    expect(prompt).toHaveValue('about');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(prompt).toHaveValue('draft');
+  });
+
+  it('remembers tapped commands too', async () => {
+    const { user, prompt, log } = setup();
+    await user.click(within(log).getByRole('button', { name: 'about' }));
+    await user.click(prompt);
+
+    await user.keyboard('{ArrowUp}');
+
+    expect(prompt).toHaveValue('about');
+  });
+
+  it('completes in place with Tab, keeping focus in the prompt', async () => {
+    const { user, prompt } = setup();
+
+    await user.type(prompt, 'ab{Tab}');
+
+    expect(prompt).toHaveValue('about');
+    expect(prompt).toHaveFocus();
+  });
+
+  it('prints the candidates as tappable commands when several match', async () => {
+    const { user, prompt, log, echoes } = setup();
+
+    await user.type(prompt, 'cl{Tab}');
+
+    expect(prompt).toHaveValue('cl');
+    expect(echoes().at(-1)).toBe('> cl');
+    const entry = log.lastElementChild as HTMLElement;
+    expect(
+      within(entry)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['clear', 'clients', 'close']);
+  });
+
+  describe('on a desktop', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(hover: hover) and (pointer: fine)',
+      }));
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('focuses the prompt on load, and again after a mouse tap', async () => {
+      const { user, prompt, log } = setup();
+      expect(prompt).toHaveFocus();
+
+      await user.click(within(log).getByRole('button', { name: 'about' }));
+
+      await waitFor(() => expect(prompt).toHaveFocus());
+    });
+  });
+
+  it('does not focus the prompt on load on a touch device', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    try {
+      const { prompt } = setup();
+
+      expect(prompt).not.toHaveFocus();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
