@@ -1,5 +1,6 @@
 ---
 title: about
+next: [services, clients, contact, cv]
 ---
 
 I've been building software for the web for over twenty years, from JANET and dial-up to now. Writing complex line-of-business systems is home for me, and I can't see a day when I stop wanting to code. Software that fits the need, is well crafted and arrives on time is a joy to ship.
