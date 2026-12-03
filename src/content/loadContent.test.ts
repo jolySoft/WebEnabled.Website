@@ -463,6 +463,25 @@ describe('loadContent project sections, strictly', () => {
     expect(sections?.outcome).toBe('<p>Done.</p>\n');
   });
 
+  it('accepts a reference definition whose title is on the next line', () => {
+    const sections = load(
+      '[r]: https://example.com/r\n    "Report"\n\n## the problem\n\nSee [it][r].\n',
+    ).clients[0]?.projects[0]?.sections;
+
+    expect(sections?.problem).toBe(
+      '<p>See <a href="https://example.com/r" title="Report">it</a>.</p>\n',
+    );
+  });
+
+  it('keeps definition-like text inside a paragraph', () => {
+    const sections = load('## the problem\n\nUse the flag\n[option]: https://example.com\n')
+      .clients[0]?.projects[0]?.sections;
+
+    expect(sections?.problem).toBe(
+      '<p>Use the flag\n[option]: <a href="https://example.com">https://example.com</a></p>\n',
+    );
+  });
+
   it('puts headings inside a section below the section heading', () => {
     expect(load('## what I did\n\n# Phase 1\n\nWork.\n').clients[0]?.projects[0]?.sections).toEqual(
       {
