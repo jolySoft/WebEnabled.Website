@@ -20,6 +20,8 @@ export function Output({ command, content }: { command: Printed; content: Conten
       </p>
     );
   }
+  if (command.kind === 'back') return null;
+  if (command.kind === 'no-history') return <p className="muted">back: nothing to go back to.</p>;
   // Parsed, but its screen arrives in a later slice.
   return <p className="muted">{commandText(command)}: not available yet.</p>;
 }
