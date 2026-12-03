@@ -81,12 +81,13 @@ Copilot reviews every PR to `main`, using `.github/copilot-instructions.md`. It 
 How a review is requested:
 
 - `main-ruleset` requests one on every push, including draft PRs. GitHub makes that request **in the PR author's name**, so it only happens when the author has Copilot. It covers the owner's PRs.
-- Claude's PRs are authored by the machine account `jolysoft-claude`, which has no Copilot, so the ruleset never reviews them. The **Copilot review** workflow (`.github/workflows/copilot-review.yml`) covers them: on every PR open, push, reopen and ready-for-review it requests a review with `GH_PR_TOKEN`, a fine-grained token owned by the repo owner (this repo only, *Pull requests: write*). It runs no PR code. The job fails if the secret is missing or GitHub drops the request, so a PR is never left silently unreviewed. Fork and Dependabot PRs are skipped.
+- Claude's PRs are authored by the machine account `jolysoft-claude`, which has no Copilot, so the ruleset never reviews them. The **Copilot review** workflow (`.github/workflows/copilot-review.yml`) covers them: on every PR open, push, reopen, ready-for-review and retarget to `main` it requests a review with `GH_PR_TOKEN`, a fine-grained token owned by the repo owner (this repo only, *Pull requests: write*). The job fails if the secret is missing or no Copilot request shows in the PR timeline, so a PR is never left silently unreviewed. Fork and Dependabot PRs are skipped.
+- `GH_PR_TOKEN` could approve a PR **as the owner**, which would satisfy the required approval without Copilot. So no PR can change the code that holds it. The workflow uses `pull_request_target`, which runs the copy on `main`, never the PR's, and checks out no PR code. The token is a secret of the `copilot-review` **environment**, whose deployment branches are limited to `main`, so a workflow edited on a PR branch cannot read it either. It must never be a repository secret. A change to this workflow only takes effect after it merges to `main`.
 - To ask by hand: the re-request icon next to Copilot in the PR's Reviewers list. Requests made as `jolysoft-claude` are dropped, so Claude re-runs the workflow instead: `gh run rerun <run id>` on the PR's latest **Copilot review** run.
 
 Copilot's verdict is the state of its submitted review on the PR's **current head commit**: `APPROVED` or not. The overview text, the number of open threads and closed issues are not approvals. Copilot does not see replies on its threads, so when Claude answers a comment with a reason rather than a fix, the reason also goes in the PR description or the code (a comment or a test), where the next review can see it.
 
-`GH_PR_TOKEN` expires. When it does, the workflow fails with a clear error; the owner regenerates the token and updates the secret.
+`GH_PR_TOKEN` expires. When it does, the workflow fails with a clear error; the owner regenerates the token and updates the `copilot-review` environment secret.
 
 ## Local parity
 

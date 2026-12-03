@@ -4,12 +4,20 @@
 # and needs the author to have Copilot. Claude's PRs are authored by jolysoft-claude, which has
 # none, so the ruleset alone never reviews them. This workflow requests the review with
 # GH_PR_TOKEN, a fine-grained token owned by the repo owner (this repo only, Pull requests: write).
+#
+# GH_PR_TOKEN could approve a PR as the owner, which would satisfy the required approval without
+# Copilot. So no PR may change the code that holds it:
+# - pull_request_target runs this file as it is on main, never the PR's copy, and
+# - the token is a secret of the copilot-review environment, which only main may use, so a
+#   workflow on a PR branch cannot read it either.
+# This job must never check out or run PR code.
 name: Copilot review
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
+    # edited covers a PR retargeted to main; the job skips other edits (title, body).
+    types: [opened, reopened, synchronize, ready_for_review, edited]
 
 concurrency:
   group: copilot-review-${{ github.event.pull_request.number }}
@@ -21,11 +29,14 @@ permissions: {}
 jobs:
   request:
     name: Request Copilot review
-    # Fork PRs get no secrets. Dependabot PRs are small dependency bumps, reviewed by CI.
+    # Fork PRs are skipped: under pull_request_target they would run with the token.
+    # Dependabot PRs are small dependency bumps, reviewed by CI.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ubuntu-latest
+    environment: copilot-review
     timeout-minutes: 5
     steps:
       # Checks out nothing and runs no PR code: it only calls the GitHub API.
