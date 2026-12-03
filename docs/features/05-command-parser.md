@@ -1,6 +1,6 @@
 # Slice 05: Command parser
 
-Status: in review
+Status: done
 Branch: `slice/05-command-parser`
 Issue: #8
 PR: #34
