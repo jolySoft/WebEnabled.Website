@@ -1,0 +1,82 @@
+/** Typed content models, built from design_assets/content/ (see its README.md). */
+
+export interface Home {
+  tagline: string;
+}
+
+/** A screen that is a title and Markdown text: about, cv. */
+export interface Page {
+  title: string;
+  body: string;
+}
+
+export interface ContactLink {
+  label: string;
+  text: string;
+  href: string;
+}
+
+export interface Contact {
+  links: ContactLink[];
+}
+
+export interface Service {
+  slug: string;
+  name: string;
+  order: number;
+  summary: string;
+  body: string;
+}
+
+export interface ProjectSections {
+  problem?: string;
+  whatIDid?: string;
+  outcome?: string;
+}
+
+export interface Project {
+  slug: string;
+  /** The slug of the client the project belongs to. */
+  client: string;
+  title: string;
+  year: string;
+  role: string;
+  order: number;
+  /** Service slugs; each names a loaded service. */
+  services: string[];
+  body: string;
+  sections: ProjectSections;
+}
+
+export interface Client {
+  slug: string;
+  name: string;
+  sector: string;
+  years: string;
+  role: string;
+  order: number;
+  /** ASCII logo text, when the client has one. */
+  logo: string | undefined;
+  body: string;
+  projects: Project[];
+}
+
+export interface Article {
+  slug: string;
+  title: string;
+  /** YYYY-MM-DD */
+  date: string;
+  summary: string;
+  body: string;
+}
+
+/** Missing single-file screens are undefined, so screens can show an empty state. */
+export interface Content {
+  home: Home | undefined;
+  about: Page | undefined;
+  cv: Page | undefined;
+  contact: Contact | undefined;
+  services: Service[];
+  clients: Client[];
+  articles: Article[];
+}
