@@ -14,6 +14,18 @@ body {
   line-height: var(--line-height-body);
 }
 
+/* Sizes from the reference screens. Without these, h1 inherits the 24px body
+   line at 30px and overlaps itself when it wraps. */
+h1 {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+}
+
+h2 {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
 /* SPEC §12: focus is always visible. */
 :focus-visible {
   outline: var(--focus-ring);
