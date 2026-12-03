@@ -1,6 +1,6 @@
 # Slice 04: Content loading
 
-Status: in review
+Status: done
 Branch: `slice/04-content-loading`
 Issue: #7
 PR: #32
