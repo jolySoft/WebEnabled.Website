@@ -68,14 +68,8 @@ jobs:
       - name: 'Gate 6: build'
         run: npm run build
       - name: Install Playwright Chromium
-        # Normally about 30 s, but the apt mirror sometimes stalls: three tries of 150 s each.
-        timeout-minutes: 8
-        run: |
-          for attempt in 1 2 3; do
-            timeout 150 npx playwright install --with-deps chromium && exit 0
-            echo "::warning::Playwright install attempt $attempt failed or timed out"
-          done
-          exit 1
+        timeout-minutes: 9
+        run: scripts/install-playwright.sh
       - name: 'Gates 7 and 8: end to end and accessibility'
         run: npm run test:e2e
       - name: Upload the Playwright report and traces
@@ -192,14 +186,8 @@ jobs:
       # token (Wrangler's Cloudflare token, the PR comment's GitHub token), so no
       # Playwright code runs while either is in reach.
       - name: Install Playwright Chromium
-        # Normally about 30 s, but the apt mirror sometimes stalls: three tries of 150 s each.
-        timeout-minutes: 8
-        run: |
-          for attempt in 1 2 3; do
-            timeout 150 npx playwright install --with-deps chromium && exit 0
-            echo "::warning::Playwright install attempt $attempt failed or timed out"
-          done
-          exit 1
+        timeout-minutes: 9
+        run: scripts/install-playwright.sh
       - name: 'Gate 10: browser smoke test of the deployed site'
         env:
           E2E_BASE_URL: ${{ steps.deploy.outputs.url }}
