@@ -18,12 +18,15 @@ export default defineConfig({
   },
   // Chromium only for now; slice 13 adds WebKit and a phone viewport.
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: deployedUrl
-    ? undefined
+  // A deployed site needs no local server.
+  ...(deployedUrl
+    ? {}
     : {
-        // Serves the production build in dist/, so `npm run build` must run first.
-        command: `npm run preview -- --port ${port} --strictPort`,
-        url: `http://localhost:${port}`,
-        reuseExistingServer: !process.env.CI,
-      },
+        webServer: {
+          // Serves the production build in dist/, so `npm run build` must run first.
+          command: `npm run preview -- --port ${port} --strictPort`,
+          url: `http://localhost:${port}`,
+          reuseExistingServer: !process.env.CI,
+        },
+      }),
 });

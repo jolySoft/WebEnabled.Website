@@ -9,9 +9,7 @@ for (const route of routes) {
     await page.goto(route);
 
     const { violations } = await new AxeBuilder({ page }).analyze();
-    const blocking = violations.filter(
-      (v) => v.impact === 'serious' || v.impact === 'critical',
-    );
+    const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
 
     expect(
       blocking.map((v) => `${v.id} (${v.impact}): ${v.help} [${v.nodes.length} nodes]`),
