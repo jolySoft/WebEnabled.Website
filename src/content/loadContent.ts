@@ -133,24 +133,34 @@ const sectionKeys: Record<string, keyof ProjectSections> = {
 };
 const sectionNames = Object.keys(sectionKeys).join(', ');
 
+/** A Markdown link reference definition, such as `[r]: https://example.com`. */
+const definition = /^ {0,3}\[[^\]]+\]:[ \t]*\S/;
+
 /**
  * Splits a project body into its three sections (content/README.md), each as
  * HTML with its headings below the section's h3. Text that would not be shown,
- * before the first section or under another heading, is reported.
+ * before the first section or under another heading, is reported. Link
+ * reference definitions may sit anywhere and apply to every section.
  */
 function projectSections(body: string, problem: (message: string) => void): ProjectSections {
-  const sections: ProjectSections = {};
+  const texts: Partial<Record<keyof ProjectSections, string>> = {};
+  const definitions: string[] = [];
   let key: keyof ProjectSections | undefined;
   let heading: string | undefined;
   let lines: string[] = [];
   // The open code fence, if any: its character and length (CommonMark).
   let fence: { char: string; length: number } | undefined;
   const flush = () => {
-    const text = lines.join('\n').trim();
-    if (key && sections[key] !== undefined) problem(`"${heading}" appears twice`);
-    else if (key) sections[key] = toHtml(text, 3);
-    else if (text && heading === undefined) problem('text before the first section is not shown');
-    else if (text) problem(`"${heading}" is not a section (${sectionNames})`);
+    // Drop blank lines at the start only: leading spaces can mean an indented code block.
+    const text = lines
+      .join('\n')
+      .replace(/^(?:[ \t]*\n)+/, '')
+      .trimEnd();
+    if (key && texts[key] !== undefined) problem(`"${heading}" appears twice`);
+    else if (key) texts[key] = text;
+    else if (text.trim() && heading === undefined)
+      problem('text before the first section is not shown');
+    else if (text.trim()) problem(`"${heading}" is not a section (${sectionNames})`);
   };
   for (const line of body.split(/\r?\n/)) {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
@@ -165,6 +175,10 @@ function projectSections(body: string, problem: (message: string) => void): Proj
     ) {
       fence = undefined;
     }
+    if (!fence && !marker && definition.test(line)) {
+      definitions.push(line.trim());
+      continue;
+    }
     // A level-2 heading outside code, indented up to three spaces, with optional closing hashes.
     const match = fence || marker ? null : /^ {0,3}## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
     if (match) {
@@ -177,6 +191,12 @@ function projectSections(body: string, problem: (message: string) => void): Proj
     }
   }
   flush();
+
+  const sections: ProjectSections = {};
+  const links = definitions.length > 0 ? `\n\n${definitions.join('\n')}` : '';
+  for (const [name, text] of Object.entries(texts) as [keyof ProjectSections, string][]) {
+    sections[name] = toHtml(text + links, 3);
+  }
   return sections;
 }
 
