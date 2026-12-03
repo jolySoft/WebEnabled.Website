@@ -1,8 +1,6 @@
-export function App() {
-  return (
-    <main>
-      <h1>Web3nabled</h1>
-      <p>Hello, world</p>
-    </main>
-  );
+import type { Content } from './content/types.ts';
+import { Terminal } from './terminal/Terminal.tsx';
+
+export function App({ content }: { content: Content }) {
+  return <Terminal content={content} />;
 }

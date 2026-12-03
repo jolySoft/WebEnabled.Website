@@ -1,17 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App.tsx';
+import { contentWith } from './test/content.ts';
+
+const content = contentWith({ home: { tagline: 'Fixture tagline.', commands: [] } });
 
 describe('App', () => {
-  it('shows the Web3nabled heading', () => {
-    render(<App />);
+  it('shows the terminal under a Web3nabled heading', () => {
+    render(<App content={content} />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Web3nabled' })).toBeInTheDocument();
-  });
-
-  it('says hello to the world', () => {
-    render(<App />);
-
-    expect(screen.getByText('Hello, world')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Command' })).toBeInTheDocument();
   });
 });

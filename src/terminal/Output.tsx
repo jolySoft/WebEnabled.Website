@@ -1,0 +1,48 @@
+import banner from '../../design_assets/logo/banner.txt?raw';
+import type { Content } from '../content/types.ts';
+import { commandText } from '../commands/parseCommand.ts';
+import type { Printed } from './session.ts';
+
+/** What one command prints. Each screen that is built adds a case here. */
+export function Output({ command, content }: { command: Printed; content: Content }) {
+  if (command.kind === 'show' && command.route.screen === 'home') return <Home content={content} />;
+  if (command.kind === 'unknown') {
+    return (
+      <p className="message">
+        <span className="accent strong">!</span> Unknown command: {command.input}.
+        {command.suggestion && (
+          <>
+            {' '}
+            Did you mean <span className="command">{command.suggestion}</span>?
+          </>
+        )}{' '}
+        Type <span className="command">help</span> for the full list.
+      </p>
+    );
+  }
+  // Parsed, but its screen arrives in a later slice.
+  return <p className="muted">{commandText(command)}: not available yet.</p>;
+}
+
+function Home({ content: { home } }: { content: Content }) {
+  return (
+    <>
+      {/* One element for the whole logo, so it reads as "Web3nabled" (SPEC §10, §12). */}
+      <div className="banner" role="img" aria-label="Web3nabled">
+        {banner.trimEnd()}
+      </div>
+      {home && <p className="tagline">{home.tagline}</p>}
+      {home && home.commands.length > 0 && (
+        <ul className="command-list">
+          {home.commands.map(({ command, description }, i) => (
+            // Position, not command: home.md may list a command twice.
+            <li key={i}>
+              <span className="command">{command}</span>
+              <span>{description}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

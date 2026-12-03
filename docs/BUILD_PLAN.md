@@ -13,8 +13,9 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 02 | End-to-end and accessibility gates | done | #5 | #30 |
 | 03 | Design tokens, fonts and base styles | done | #6 | #31 |
 | 04 | Content loading | done | #7 | #32 |
-| 05 | Command parser | in review | #8 | #34 |
-| 06 | Terminal shell: scrollback, prompt, `home`, `help`, `clear` | todo | #9 | |
+| 05 | Command parser | done | #8 | #34 |
+| 06 | Terminal shell: scrollback, prompt, `home`, `clear` | in review | #9 | #36 |
+| 06b | Help | todo | #35 | |
 | 07 | URLs and history | todo | #10 | |
 | 08 | Tabs | todo | #11 | |
 | 09 | Main-terminal screens | todo | #12 | |
@@ -98,8 +99,13 @@ Pure TypeScript, no UI:
 
 - Layout: tab bar (tab 1 only for now), scrollback as `role="log"` with `aria-live="polite"`, prompt input with a hidden "Command" label and `>` prompt.
 - Enter runs a command: echo `> cmd`, then output appended to scrollback.
-- `home` (banner as one `role="img"` element, intro, command list), `help` (the command table), `clear`, and the unknown-command message.
+- `home` (banner as one `role="img"` element, intro, command list), `clear`, and the unknown-command message.
 - Desktop banner sizing per `logo/README.md`.
+- Commands that parse but whose screens come later print a short "not available yet" line until their slice.
+
+### 06b. Help (§4, §7)
+
+Split out of slice 06 to keep it reviewable. `help` prints the command table from `reference/html/command-set.html` in the main terminal, with its descriptions from a content file, and rows that cannot drift from the parser's commands.
 
 ### 07. URLs and history (§4 URL behaviour)
 

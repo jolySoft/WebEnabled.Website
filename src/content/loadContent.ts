@@ -90,6 +90,11 @@ class Fields {
     this.missing(key, 'a list');
     return [];
   }
+
+  optionalList(key: string): Fields[] {
+    // `commands:` with nothing under it is null in YAML.
+    return this.data[key] == null ? [] : this.list(key);
+  }
 }
 
 interface Entry {
@@ -208,7 +213,13 @@ export function loadContent(files: ContentFiles): Content {
   const about = page('about.md');
   const cv = page('cv.md');
   const homeEntry = read('home.md');
-  const home: Home | undefined = homeEntry && { tagline: homeEntry.fields.text('tagline') };
+  const home: Home | undefined = homeEntry && {
+    tagline: homeEntry.fields.text('tagline'),
+    commands: homeEntry.fields.optionalList('commands').map((entry) => ({
+      command: entry.text('command'),
+      description: entry.text('description'),
+    })),
+  };
 
   const contactEntry = read('contact.md');
   const contact: Contact | undefined = contactEntry && {
