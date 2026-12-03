@@ -43,6 +43,7 @@ index.html           the HTML shell Vite builds from
 design_assets/       spec, tokens, fonts, logo, content and reference screens (source material, not edited by code)
 docs/                build plan, workflow, CI contract, feature docs and ADRs
 .github/             CI workflow, Dependabot, PR and issue templates, Copilot instructions
+.claude/skills/      project skills for Claude Code (the slice workflow)
 ```
 
 ## Deployment
