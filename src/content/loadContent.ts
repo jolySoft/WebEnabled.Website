@@ -147,7 +147,8 @@ function projectSections(body: string, problem: (message: string) => void): Proj
   let fence: { char: string; length: number } | undefined;
   const flush = () => {
     const text = lines.join('\n').trim();
-    if (key) sections[key] = toHtml(text, 3);
+    if (key && sections[key] !== undefined) problem(`"${heading}" appears twice`);
+    else if (key) sections[key] = toHtml(text, 3);
     else if (text && heading === undefined) problem('text before the first section is not shown');
     else if (text) problem(`"${heading}" is not a section (${sectionNames})`);
   };
@@ -164,8 +165,8 @@ function projectSections(body: string, problem: (message: string) => void): Proj
     ) {
       fence = undefined;
     }
-    // A level-2 heading outside code, with optional closing hashes.
-    const match = fence || marker ? null : /^## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
+    // A level-2 heading outside code, indented up to three spaces, with optional closing hashes.
+    const match = fence || marker ? null : /^ {0,3}## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
     if (match) {
       flush();
       heading = match[1] ?? '';
