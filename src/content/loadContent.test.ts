@@ -405,6 +405,12 @@ describe('loadContent next commands', () => {
     ).toThrow('about.md: "servics" in next is not a command');
   });
 
+  it('rejects blank next entries', () => {
+    expect(() =>
+      loadContent({ 'about.md': '---\ntitle: about\nnext: [about, "", "  "]\n---\n' }),
+    ).toThrow('about.md: "" in next is not a command');
+  });
+
   it('reads next only for about', () => {
     expect(loadContent({ 'cv.md': '---\ntitle: cv\nnext: [about]\n---\n' }).cv?.next).toEqual([]);
   });
