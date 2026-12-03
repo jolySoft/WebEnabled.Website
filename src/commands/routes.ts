@@ -100,6 +100,8 @@ export function placement(route: Route): 'main' | 'tab' {
   return routeToPath(route).split('/').length > 2 ? 'tab' : 'main';
 }
 
-export function titleFor(_route: Route | undefined): string {
-  return '';
+/** The path's segments, most specific first: `acme · clients · Web3nabled` (SPEC §4). */
+export function titleFor(route: Route | undefined): string {
+  const segments = route ? routeToPath(route).split('/').filter(Boolean) : [];
+  return [...segments.reverse(), 'Web3nabled'].join(' · ');
 }
