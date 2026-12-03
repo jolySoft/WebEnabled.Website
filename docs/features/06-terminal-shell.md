@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/06-terminal-shell`
 Issue: #9
-PR: #
+PR: #36
 Spec sections: §3 (shell model), §5 (prompt, unknown commands), §10 (banner), §12 (accessibility); `reference/html/home.html`, `reference/html/contact-cv-error.html`
 
 ## Goal
