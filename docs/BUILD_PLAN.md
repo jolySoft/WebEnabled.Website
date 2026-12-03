@@ -17,7 +17,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 06 | Terminal shell: scrollback, prompt, `home`, `clear` | done | #9 | #36 |
 | 06b | Help | todo | #35 | |
 | 07 | URLs and history | done | #10 | #37 |
-| 08 | Tabs | in review | #11 | |
+| 08 | Tabs | in review | #11 | #38 |
 | 09 | Main-terminal screens | todo | #12 | |
 | 10 | Tab screens | todo | #13 | |
 | 11 | Tappable commands | todo | #14 | |

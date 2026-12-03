@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/08-tabs`
 Issue: #11
-PR: #
+PR: #38
 Spec sections: §3 (shell model), §4 (where commands render, URL behaviour), §12 (tab bar); `reference/html/client.html`
 
 ## Goal
