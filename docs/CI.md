@@ -58,21 +58,22 @@ Already active: no deletion, no force push, signed commits, PR required, squash 
 
 ## Hands-off merging
 
-The goal: once a ticket is in Ready, no human is needed. Claude builds the slice and opens the PR with GitHub auto-merge on. GitHub merges it only when every gate below passes. Claude never merges by hand and never bypasses a rule.
+Decided in [ADR 0003](adr/0003-hands-off-merging.md). Once a ticket is in Ready, no human is needed. Claude, working as the machine account `jolysoft-claude`, builds the slice, opens the PR and turns on auto-merge (`gh pr merge <n> --auto --squash`). GitHub merges it only when every gate below passes. Claude never merges by hand and never bypasses a rule.
 
-Changes needed. They are made when the owner decides to step out of the loop, which can only happen after slice 01 has merged, because the check names must exist. Until then the owner reviews and merges every PR, to watch the process work first.
+Settings this relies on:
 
-- Repo *Settings → General → Pull Requests*: tick **Allow auto-merge** and **Automatically delete head branches**.
+- Repo *Settings → General → Pull Requests*: **Allow auto-merge** and **Automatically delete head branches**.
 - In `main-ruleset`:
-  - Required approvals: 1. Dismiss stale approvals on push. Require approval of the most recent push.
+  - Required approvals: 1. **Dismiss stale approvals on push. Require approval of the most recent push.**
   - Require conversation resolution before merging.
-  - Required status checks: `Verify` and `Deploy`, with branches up to date before merging.
-- In Copilot code review settings: **Allow Copilot approvals to count toward merge requirements**, so Copilot's approval is the one approval.
-- The owner keeps the bypass, for emergencies only.
+  - **Required status checks: `Verify` and `Deploy`**, with branches up to date before merging.
+- Copilot code review settings: **Allow Copilot to approve pull requests** and **Allow Copilot approvals to count toward merge requirements**. Review effort: Balanced.
+- Repo *Settings → Actions → Policies*: an event policy that allows `pull_request_target`, which GitHub blocks by default on public repositories. The Copilot review workflow needs it.
+- `jolysoft-claude` is a collaborator with the Write role and is not in any bypass list. The owner keeps the bypass, for emergencies only.
 
-Cloudflare secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are repository secrets. There is a single deployment target, so no GitHub environments are used.
+Secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are repository secrets. `GH_PR_TOKEN` is a secret of the `copilot-review` environment, limited to `main`, and must never be a repository secret (see "Copilot code review" below).
 
-**Limits to be aware of.** Copilot's approval and resolved threads are the only review. Claude resolves the threads it answers, so a reason Claude gives for not changing something is not checked by a person before merge. The hard gates are CI, the deploy and the smoke check. The owner can pull a ticket out of Ready, or review the merged PRs afterwards.
+**Limits to be aware of.** Copilot's approval is the only review. Claude resolves the threads it answers, so a reason Claude gives for not changing something is checked only by Copilot's next review, which sees it in the PR description or the code. The hard gates are CI, the deploy and the smoke check. The owner can pull a ticket out of Ready, or review the merged PRs afterwards. Dependabot PRs always need the owner's approval.
 
 ## Copilot code review
 

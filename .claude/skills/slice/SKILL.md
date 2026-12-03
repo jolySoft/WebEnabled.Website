@@ -50,13 +50,13 @@ Tick the acceptance criteria in the feature doc and add design notes and follow-
 3. `gh pr create --base main --head slice/NN-short-name --title "Slice NN: <name>" --body-file <file>`
 4. Put the PR number into the build plan status table and the feature doc, commit `docs(slice-NN): link PR`, and push.
 5. Move the slice's project card to In review.
-6. If hands-off merging is set up (`docs/CI.md`), turn on auto-merge: `gh pr merge <n> --auto --squash`. Never merge directly and never use `--admin`.
+6. Turn on auto-merge ("Hands-off merging" in `docs/CI.md`): `gh pr merge <n> --auto --squash`. Never merge directly and never use `--admin`.
 
 ## 7. See it through
 
 Tell the user: the PR URL, a three-line summary, the preview URL, how to verify locally, and anything deferred.
 
-Then, until the PR is merged: check the **Copilot review** workflow requested a review of the current head (see "Review" in `docs/WORKFLOW.md`), fix CI failures, and fix or answer every Copilot comment. A reason for not changing something also goes in the PR description, because Copilot cannot see thread replies. Copilot has approved only when its submitted review on the current head is `APPROVED`. Reply on each thread and resolve it, except where Copilot and you still disagree after two rounds; leave that thread open and comment for the owner. Never merge by hand. Before hands-off merging is set up, the owner merges; tell the user they can type `/steward` to have Claude watch the PR meanwhile.
+Then, until the PR is merged: check the **Copilot review** workflow requested a review of the current head (see "Review" in `docs/WORKFLOW.md`), fix CI failures, and fix or answer every Copilot comment. A reason for not changing something also goes in the PR description, because Copilot cannot see thread replies. Copilot has approved only when its submitted review on the current head is `APPROVED`. Reply on each thread and resolve it, except where Copilot and you still disagree after two rounds; leave that thread open and comment for the owner. Never merge by hand: auto-merge merges once Copilot approves the head and every check passes. If it stalls (Copilot withholds approval after two rounds, or a gate fails for a reason outside the slice), report it to the owner.
 
 After the merge, check the production deploy and smoke check on `main` (`gh run list --branch main --limit 1`). If they passed, the slice is done. If they failed, move the card back to In progress and report it; fixing `main` comes before any new ticket.
 

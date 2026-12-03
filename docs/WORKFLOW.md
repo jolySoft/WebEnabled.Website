@@ -94,14 +94,14 @@ git push -u origin slice/NN-short-name
 gh pr create --base main --title "Slice NN: <name>" --body-file <filled template>
 ```
 
-Then move the slice's card to In review and turn on auto-merge: `gh pr merge <n> --auto --squash` (once hands-off merging is set up; see `docs/CI.md`). GitHub merges only when every required gate passes. The PR body follows `.github/pull_request_template.md`: `Closes #<issue>`, summary, link to the feature doc, acceptance criteria checklist, how to verify locally, screenshots for visual changes, and anything deferred.
+Then move the slice's card to In review and turn on auto-merge: `gh pr merge <n> --auto --squash` (see "Hands-off merging" in `docs/CI.md`). GitHub merges only when every required gate passes. The PR body follows `.github/pull_request_template.md`: `Closes #<issue>`, summary, link to the feature doc, acceptance criteria checklist, how to verify locally, screenshots for visual changes, and anything deferred.
 
 ## 10. See it through
 
 Report the PR URL and a short summary to the user. Then, until the PR is merged:
 
 - Fix CI failures, and fix or answer every Copilot comment (see "Review" below). Fixes are new commits on the same branch (no force-push), test-first where behaviour changes.
-- Claude never merges by hand and never bypasses a rule. GitHub's auto-merge merges when the gates pass. Before hands-off merging is set up, the owner merges.
+- Claude never merges by hand and never bypasses a rule. GitHub's auto-merge merges when the gates pass.
 
 After the merge, check that the production deploy and smoke check on `main` passed. If they failed, fixing `main` is the next piece of work. Do not take another ticket until it is fixed. If they passed, the slice is done (see "Definition of done"). The next slice's first commit marks it `done` in `docs/BUILD_PLAN.md`.
 

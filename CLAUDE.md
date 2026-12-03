@@ -16,7 +16,7 @@ Work proceeds in small **slices**, listed in order in `docs/BUILD_PLAN.md` and t
 4. **Red, green, refactor, as separate commits.** A failing test is committed before the code that makes it pass. Refactor only with the tests green.
 5. **Run the local gates** with `npm run verify` before pushing. It runs the same checks as CI.
 6. **Update the docs**: the feature doc, the slice's status in `docs/BUILD_PLAN.md`, and `README.md` if anything about running the project changed.
-7. **Push and open a PR** using `.github/pull_request_template.md`, with `Closes #<slice issue>` so the project board tracks it (see "Project board" in `docs/WORKFLOW.md`). Turn on auto-merge once hands-off merging is set up (`docs/CI.md`).
+7. **Push and open a PR** using `.github/pull_request_template.md`, with `Closes #<slice issue>` so the project board tracks it (see "Project board" in `docs/WORKFLOW.md`). Turn on auto-merge with `gh pr merge <n> --auto --squash` ("Hands-off merging" in `docs/CI.md`, ADR 0003).
 8. **See it through.** Fix CI failures and fix or answer every Copilot comment until GitHub merges the PR. Then confirm the production deploy passed. A slice is done only when it is deployed ("Definition of done" in `docs/WORKFLOW.md`).
 
 The project skill `.claude/skills/slice/SKILL.md` runs this loop. Invoke it when the user asks for "the next slice", "the next feature", or names a slice.
