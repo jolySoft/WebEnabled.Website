@@ -912,6 +912,41 @@ describe('Terminal prompt keyboard', () => {
     ).toEqual(['clear', 'clients', 'close']);
   });
 
+  it('separates the candidates with spaces', async () => {
+    const { user, prompt, log } = setup();
+
+    await user.type(prompt, 'cl{Tab}');
+
+    expect(log.lastElementChild?.textContent).toContain('clear clients close');
+  });
+
+  it('lists the same candidates once, however often Tab is pressed', async () => {
+    const { user, prompt, echoes } = setup();
+
+    await user.type(prompt, 'c{Tab}{Tab}{Tab}');
+
+    expect(echoes()).toEqual(['> home', '> c']);
+  });
+
+  it('lets Tab move focus on when there is nothing to complete', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'xyz');
+
+    await user.tab();
+
+    expect(prompt).not.toHaveFocus();
+  });
+
+  it('leaves keys alone while an input method is composing', () => {
+    const { prompt } = setup();
+    fireEvent.change(prompt, { target: { value: 'ab' } });
+
+    fireEvent.keyDown(prompt, { key: 'Tab', isComposing: true });
+    fireEvent.keyDown(prompt, { key: 'ArrowUp', isComposing: true });
+
+    expect(prompt).toHaveValue('ab');
+  });
+
   describe('on a desktop', () => {
     beforeEach(() => {
       vi.stubGlobal('matchMedia', (query: string) => ({

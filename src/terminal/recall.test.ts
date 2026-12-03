@@ -41,4 +41,15 @@ describe('recall', () => {
     expect(older(emptyRecall, 'typed').text).toBe('typed');
     expect(newer(emptyRecall, 'typed').text).toBe('typed');
   });
+
+  it('keeps edits to a recalled command while walking the history', () => {
+    let recall = typed('about', 'cv');
+    let step = older(recall, '');
+    expect(step.text).toBe('cv');
+    step = older(step.recall, 'cv --d');
+    expect(step.text).toBe('about');
+    step = newer(step.recall, 'about');
+
+    expect(step.text).toBe('cv --d');
+  });
 });

@@ -41,3 +41,13 @@ test('the underscore stops blinking under reduced motion', async ({ page }) => {
 
   await expect(page.locator('.prompt .caret')).toHaveCSS('animation-name', 'none');
 });
+
+test('the underscore shows only while the prompt has focus', async ({ page }) => {
+  await open(page);
+  const caret = page.locator('.prompt .caret');
+  await expect(caret).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Command' }).blur();
+
+  await expect(caret).toBeHidden();
+});

@@ -51,6 +51,17 @@ describe('complete', () => {
     });
   });
 
+  it('treats repeated spaces as one, as the parser does', () => {
+    expect(tab('clients  acme  bi')).toEqual({
+      text: 'clients acme/billing-rebuild',
+      candidates: [],
+    });
+  });
+
+  it('adds a space after cv, so a second Tab can reach --download', () => {
+    expect(tab('cv')).toEqual({ text: 'cv ', candidates: [] });
+  });
+
   it('leaves input alone when nothing matches', () => {
     expect(tab('xyz')).toEqual({ text: 'xyz', candidates: [] });
     expect(tab('services x')).toEqual({ text: 'services x', candidates: [] });
