@@ -1,7 +1,7 @@
 ---
 name: engineering
 order: 1
-summary: "[One line: what this covers and who it is for.]"
+summary: "Hands-on delivery: architecture, code and the pipelines that ship it."
 ---
 
-[Two or three lines: what this service is, and when a team needs it.]
+I work in the code alongside your team: choosing the technology, shaping the architecture, and writing and reviewing production code. I'm most useful when a codebase has grown hard to change, or when a greenfield product needs a sound start and has to move fast.

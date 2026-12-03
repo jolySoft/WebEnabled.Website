@@ -1,7 +1,7 @@
 ---
 name: agile
 order: 2
-summary: "[One line: what this covers and who it is for.]"
+summary: "XP and agile practice sized to the team: BDD, three amigos, pairing."
 ---
 
-[Two or three lines: what this service is, and when a team needs it.]
+Small, mostly invisible process that helps a team deliver: stories refined by the three amigos, behaviour-driven tests in the pipeline, pairing and Kanban. For teams that have agile ceremonies but not the results.
