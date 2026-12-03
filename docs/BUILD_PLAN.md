@@ -17,8 +17,9 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 06 | Terminal shell: scrollback, prompt, `home`, `clear` | done | #9 | #36 |
 | 06b | Help | todo | #35 | |
 | 07 | URLs and history | done | #10 | #37 |
-| 08 | Tabs | in review | #11 | #38 |
-| 09 | Main-terminal screens | todo | #12 | |
+| 08 | Tabs | done | #11 | #38 |
+| 09 | Prose screens: `about`, `contact`, `cv` | in progress | #12 | |
+| 09b | List screens and the CV download | todo | #39 | |
 | 10 | Tab screens | todo | #13 | |
 | 11 | Tappable commands | todo | #14 | |
 | 12 | Prompt keyboard: history, completion, focus | todo | #15 | |
@@ -119,9 +120,13 @@ Split out of slice 06 to keep it reviewable. `help` prints the command table fro
 - Printing commands run from another tab switch to tab 1. Switching tabs replaces the URL.
 - Tab bar as `<nav>` with `aria-current="page"`, horizontal scroll on overflow.
 
-### 09. Main-terminal screens (§7)
+### 09. Prose screens (§7, §9)
 
-`about`, `services`, `clients`, `contact`, `cv`, `writing` (empty state), matched against the reference HTML and PNGs. External links are plain `<a>`. `cv --download` serves `/cv.pdf` when the file exists. Empty states when content is missing.
+Markdown rendered to HTML at build time (ADR 0005). `about` (title, body with accent `#`/`##` headings, the "next" row), `contact` (label and link rows; external links are plain `<a>`) and `cv` (summary), matched against the reference HTML and PNGs. Empty states when the content is missing. Split from the original slice 09 to keep it reviewable.
+
+### 09b. List screens and the CV download (§7, §11)
+
+`services`, `clients` and `writing` (empty state) lists, with their intro lines from content. `cv --download` serves `/cv.pdf` when the file exists. Empty states when content is missing.
 
 ### 10. Tab screens (§7)
 
@@ -141,7 +146,7 @@ Breakpoint at 860 px: 48 px top bar with wordmark and `[n]` counter, full-screen
 
 ### 14. Prerendering and 404 (§2, §4)
 
-An ADR (0005; 0003 records hands-off merging and 0004 the URL layer) choosing the prerender approach. Every route prerendered to static HTML containing its content; unknown paths produce a `404.html` page (the file Cloudflare Pages serves automatically for unmatched paths); deep links work on a plain static host. E2e check that each route's HTML contains its content with JavaScript disabled.
+An ADR (0006; 0003 records hands-off merging, 0004 the URL layer and 0005 Markdown) choosing the prerender approach. Every route prerendered to static HTML containing its content; unknown paths produce a `404.html` page (the file Cloudflare Pages serves automatically for unmatched paths); deep links work on a plain static host. E2e check that each route's HTML contains its content with JavaScript disabled.
 
 ### 15. Done-means audit (§14)
 
