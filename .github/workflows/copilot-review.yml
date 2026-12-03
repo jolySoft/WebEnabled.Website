@@ -26,7 +26,7 @@ jobs:
   request:
     name: Copilot review of head
     # Fork PRs are skipped: under pull_request_target they would run with the token.
-    # Dependabot PRs are small dependency bumps, reviewed by CI.
+    # Dependabot PRs are skipped: their runs get no access to the token. The owner approves them.
     # Edits that do not change the base (title, body) are skipped, except when re-run by hand.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
