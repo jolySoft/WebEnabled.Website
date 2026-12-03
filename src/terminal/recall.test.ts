@@ -7,8 +7,9 @@ describe('recall', () => {
   it('walks back through commands with older, and forward with newer', () => {
     let recall = typed('about', 'cv', 'contact');
     const steps: string[] = [];
+    // The prompt passes whatever it is showing: first the draft, then each recalled entry.
     for (let i = 0; i < 4; i++) {
-      const step = older(recall, 'draft');
+      const step = older(recall, steps.at(-1) ?? 'draft');
       recall = step.recall;
       steps.push(step.text);
     }
@@ -43,7 +44,7 @@ describe('recall', () => {
   });
 
   it('keeps edits to a recalled command while walking the history', () => {
-    let recall = typed('about', 'cv');
+    const recall = typed('about', 'cv');
     let step = older(recall, '');
     expect(step.text).toBe('cv');
     step = older(step.recall, 'cv --d');

@@ -22,7 +22,7 @@ const names = [
   'tab',
   'writing',
 ];
-const withArgument = new Set(['clients', 'services', 'tab', 'writing']);
+const withArgument = new Set(['clients', 'cv', 'services', 'tab', 'writing']);
 
 function commonPrefix(words: string[]): string {
   const [first = '', ...rest] = words;
@@ -43,15 +43,19 @@ function completeFrom(options: string[], typed: string, toText: (option: string)
 
 /** Tab completion (SPEC §5): the command name first, then its argument from the known slugs. */
 export function complete(input: string, known: Known): Completion {
-  const text = input.trimStart().toLowerCase();
+  // Repeated spaces count as one, as in the parser.
+  const text = input.trimStart().toLowerCase().replace(/\s+/g, ' ');
   const space = text.indexOf(' ');
   const unchanged = { text: input, candidates: [] };
 
   if (space < 0) {
     const done = completeFrom(names, text, (name) => name);
     if (!done) return unchanged;
-    const [only] = done.candidates.length === 0 ? [done.text] : [];
-    return only && withArgument.has(only) ? { ...done, text: `${only} ` } : done;
+    // A single command that takes an argument gets its space, ready for the next Tab.
+    if (done.candidates.length === 0 && withArgument.has(done.text)) {
+      return { ...done, text: `${done.text} ` };
+    }
+    return done;
   }
 
   const name = text.slice(0, space);

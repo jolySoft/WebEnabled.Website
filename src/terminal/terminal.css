@@ -336,6 +336,7 @@
 }
 
 .caret {
+  display: none;
   position: absolute;
   top: 50%;
   left: 0;
@@ -344,6 +345,11 @@
   pointer-events: none;
   transform: translateY(-50%);
   animation: blink 1s steps(1) infinite;
+}
+
+/* Only while the prompt has focus: otherwise it would claim focus it hasn't got. */
+.prompt-field:focus-within .caret {
+  display: block;
 }
 
 @keyframes blink {

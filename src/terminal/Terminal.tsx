@@ -29,19 +29,22 @@ export function Terminal({ content }: { content: Content }) {
   const log = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
   const promptHandle = useRef<PromptHandle>(null);
+  const listedFor = useRef<string | undefined>(undefined);
   // Focus (SPEC §5): on desktop the prompt keeps it, from load and after a mouse
   // tap. A keyboard tap carries on at the prompt only if its button was replaced.
   // Touch leaves focus alone, so a phone's keyboard stays closed, and touch taps
   // run at once, without the typing animation.
   const refocus = useRef<'always' | 'if lost' | undefined>(undefined);
+  // Set when the tapped command runs, so nothing else can use it up.
+  const focusAfterRun = useRef<'always' | 'if lost' | undefined>(undefined);
   const tap = useCallback((command: string, via: Via) => {
     refocus.current =
       via === 'keyboard' ? 'if lost' : via === 'mouse' && isDesktop() ? 'always' : undefined;
     promptHandle.current?.type(command, via !== 'touch' && shouldAnimate());
   }, []);
   useEffect(() => {
-    const when = refocus.current;
-    refocus.current = undefined;
+    const when = focusAfterRun.current;
+    focusAfterRun.current = undefined;
     if (when === 'always' || (when === 'if lost' && document.activeElement === document.body)) {
       prompt.current?.focus();
     }
@@ -128,10 +131,20 @@ export function Terminal({ content }: { content: Content }) {
             </div>
           </div>
           <Prompt
-            onRun={(input) => take(runCommand(shell, input, known, canGoBack()))}
+            onRun={(input) => {
+              listedFor.current = undefined;
+              focusAfterRun.current = refocus.current;
+              refocus.current = undefined;
+              take(runCommand(shell, input, known, canGoBack()));
+            }}
             onComplete={(input) => {
               const { text, candidates } = complete(input, known);
-              if (candidates.length > 0) take(listCandidates(shell, input, candidates));
+              if (candidates.length === 0) return text === input ? undefined : text;
+              // List the candidates once for this input, not on every Tab.
+              if (listedFor.current !== input) {
+                listedFor.current = input;
+                take(listCandidates(shell, input, candidates));
+              }
               return text;
             }}
             inputRef={prompt}

@@ -1,14 +1,20 @@
 /**
  * The prompt's command history for this visit (SPEC §5). `index` is the entry
- * shown; `entries.length` means the visitor's own draft.
+ * shown, and `entries.length` is the visitor's own draft. Edits to any entry are
+ * kept while walking the history, as readline does, until a command runs.
  */
 export interface Recall {
   entries: string[];
   index: number;
-  draft: string;
+  edits: Record<number, string>;
 }
 
-export const emptyRecall: Recall = { entries: [], index: 0, draft: '' };
+export interface RecallStep {
+  recall: Recall;
+  text: string;
+}
+
+export const emptyRecall: Recall = { entries: [], index: 0, edits: {} };
 
 /** Remembers a command that ran, unless blank or a repeat of the last one. */
 export function remember(recall: Recall, input: string): Recall {
@@ -17,21 +23,23 @@ export function remember(recall: Recall, input: string): Recall {
     command === '' || command === recall.entries.at(-1)
       ? recall.entries
       : [...recall.entries, command];
-  return { entries, index: entries.length, draft: '' };
+  return { entries, index: entries.length, edits: {} };
 }
 
-/** ↑: the previous command, keeping what was being typed as the draft. */
-export function older(recall: Recall, current: string): { recall: Recall; text: string } {
+/** Shows entry `to`, keeping `current` as the edit of the entry being left. */
+function move(recall: Recall, current: string, to: number): RecallStep {
+  const edits = { ...recall.edits, [recall.index]: current };
+  return { recall: { ...recall, index: to, edits }, text: edits[to] ?? recall.entries[to] ?? '' };
+}
+
+/** ↑: the previous command. */
+export function older(recall: Recall, current: string): RecallStep {
   if (recall.entries.length === 0) return { recall, text: current };
-  const draft = recall.index === recall.entries.length ? current : recall.draft;
-  const index = Math.max(0, recall.index - 1);
-  return { recall: { ...recall, index, draft }, text: recall.entries[index] ?? current };
+  return move(recall, current, Math.max(0, recall.index - 1));
 }
 
 /** ↓: the next command, and past the newest, the draft. */
-export function newer(recall: Recall, current: string): { recall: Recall; text: string } {
+export function newer(recall: Recall, current: string): RecallStep {
   if (recall.index >= recall.entries.length) return { recall, text: current };
-  const index = recall.index + 1;
-  const text = index === recall.entries.length ? recall.draft : (recall.entries[index] ?? current);
-  return { recall: { ...recall, index }, text };
+  return move(recall, current, recall.index + 1);
 }

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import banner from '../../design_assets/logo/banner.txt?raw';
 import type { Content } from '../content/types.ts';
 import { commandText } from '../commands/parseCommand.ts';
@@ -59,7 +60,10 @@ export function Output({ command, content }: { command: Printed; content: Conten
     return (
       <p className="next">
         {command.list.map((candidate) => (
-          <CommandButton key={candidate} command={candidate} />
+          <Fragment key={candidate}>
+            {' '}
+            <CommandButton command={candidate} />
+          </Fragment>
         ))}
       </p>
     );
