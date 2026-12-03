@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/09-prose-screens`
 Issue: #12
-PR: #
+PR: #40
 Spec sections: §7 (screens), §9 (heading prefixes), §11 (content); `reference/html/about.html`, `reference/html/contact-cv-error.html`; ADR 0005
 
 ## Goal
