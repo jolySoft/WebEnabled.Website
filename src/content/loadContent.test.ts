@@ -76,7 +76,7 @@ describe('loadContent', () => {
       name: 'agile',
       order: 1,
       summary: 'agile summary',
-      body: 'agile body',
+      html: '<p>agile body</p>\n',
     });
     expect(content.clients).toEqual([
       {
@@ -87,7 +87,7 @@ describe('loadContent', () => {
         role: 'Lead',
         order: 1,
         logo: undefined,
-        body: 'About Acme Media.',
+        html: '<p>About Acme Media.</p>\n',
         projects: [
           {
             slug: 'billing-rebuild',
@@ -97,7 +97,6 @@ describe('loadContent', () => {
             role: 'Lead',
             order: 1,
             services: ['agile'],
-            body: '',
             sections: {},
           },
         ],
@@ -109,7 +108,7 @@ describe('loadContent', () => {
         title: 'On teams',
         date: '2026-02-03',
         summary: 'On teams summary',
-        body: 'On teams text',
+        html: '<p>On teams text</p>\n',
       },
     ]);
   });
@@ -170,12 +169,13 @@ describe('loadContent', () => {
     });
     const [full, partial] = content.clients[0]?.projects ?? [];
 
+    // Each section is rendered to HTML for the case study.
     expect(full?.sections).toEqual({
-      problem: 'Slow releases.',
-      whatIDid: '- Pipelines\n- Coaching',
-      outcome: 'Weekly releases.',
+      problem: '<p>Slow releases.</p>\n',
+      whatIDid: '<ul>\n<li>Pipelines</li>\n<li>Coaching</li>\n</ul>\n',
+      outcome: '<p>Weekly releases.</p>\n',
     });
-    expect(partial?.sections).toEqual({ outcome: 'Done.' });
+    expect(partial?.sections).toEqual({ outcome: '<p>Done.</p>\n' });
   });
 
   it("reads a client's logo from its folder", () => {
@@ -316,8 +316,8 @@ describe('loadContent edge cases', () => {
     });
 
     expect(content.clients[0]?.projects[0]?.sections).toEqual({
-      problem: 'Slow.\n\n```\n## the outcome\n```',
-      outcome: 'Fast.',
+      problem: '<p>Slow.</p>\n<pre><code>## the outcome\n</code></pre>\n',
+      outcome: '<p>Fast.</p>\n',
     });
   });
 });
@@ -332,8 +332,8 @@ describe('loadContent and Windows line endings', () => {
     });
 
     expect(content.clients[0]?.projects[0]?.sections).toEqual({
-      problem: 'Slow.',
-      outcome: 'Fast.',
+      problem: '<p>Slow.</p>\n',
+      outcome: '<p>Fast.</p>\n',
     });
   });
 });
@@ -413,5 +413,89 @@ describe('loadContent next commands', () => {
 
   it('reads next only for about', () => {
     expect(loadContent({ 'cv.md': '---\ntitle: cv\nnext: [about]\n---\n' }).cv?.next).toEqual([]);
+  });
+});
+
+describe('loadContent project sections, strictly', () => {
+  const load = (body: string) =>
+    loadContent({
+      ...services,
+      'clients/acme/index.md': client('Acme', 1),
+      'clients/acme/projects/x.md': project('X', 1, { body }),
+    });
+
+  it('reports text that would not be shown: before the first heading or under another heading', () => {
+    expect(() => load('Intro.\n\n## the problem\n\nSlow.\n\n## Approach\n\nThings.\n')).toThrow(
+      /clients\/acme\/projects\/x\.md: text before the first section is not shown[\s\S]*clients\/acme\/projects\/x\.md: "Approach" is not a section/,
+    );
+  });
+
+  it('reports a section heading used twice', () => {
+    expect(() => load('## the problem\n\nOne.\n\n## the problem\n\nTwo.\n')).toThrow(
+      'clients/acme/projects/x.md: "the problem" appears twice',
+    );
+  });
+
+  it('recognises section headings indented by up to three spaces', () => {
+    expect(
+      load('## the problem\n\nSlow.\n\n   ## the outcome\n\nFast.\n').clients[0]?.projects[0]
+        ?.sections,
+    ).toEqual({
+      problem: '<p>Slow.</p>\n',
+      outcome: '<p>Fast.</p>\n',
+    });
+  });
+
+  it('keeps the indentation of a section that starts with an indented code block', () => {
+    expect(load('## what I did\n\n    npm run build\n').clients[0]?.projects[0]?.sections).toEqual({
+      whatIDid: '<pre><code>npm run build\n</code></pre>\n',
+    });
+  });
+
+  it('resolves reference links defined anywhere in the body, including before the sections', () => {
+    const sections = load(
+      '[r]: https://example.com/r\n\n## the problem\n\nSee [the report][r] and [docs][d].\n\n## the outcome\n\nDone.\n\n[d]: https://example.com/d\n',
+    ).clients[0]?.projects[0]?.sections;
+
+    expect(sections?.problem).toBe(
+      '<p>See <a href="https://example.com/r">the report</a> and <a href="https://example.com/d">docs</a>.</p>\n',
+    );
+    expect(sections?.outcome).toBe('<p>Done.</p>\n');
+  });
+
+  it('accepts a reference definition whose title is on the next line', () => {
+    const sections = load(
+      '[r]: https://example.com/r\n    "Report"\n\n## the problem\n\nSee [it][r].\n',
+    ).clients[0]?.projects[0]?.sections;
+
+    expect(sections?.problem).toBe(
+      '<p>See <a href="https://example.com/r" title="Report">it</a>.</p>\n',
+    );
+  });
+
+  it('keeps definition-like text inside a paragraph', () => {
+    const sections = load('## the problem\n\nUse the flag\n[option]: https://example.com\n')
+      .clients[0]?.projects[0]?.sections;
+
+    expect(sections?.problem).toBe(
+      '<p>Use the flag\n[option]: <a href="https://example.com">https://example.com</a></p>\n',
+    );
+  });
+
+  it('puts headings inside a section below the section heading', () => {
+    expect(load('## what I did\n\n# Phase 1\n\nWork.\n').clients[0]?.projects[0]?.sections).toEqual(
+      {
+        whatIDid: '<h4>Phase 1</h4>\n<p>Work.</p>\n',
+      },
+    );
+  });
+
+  it('only closes a code fence with a matching fence, allowing indented fences', () => {
+    const body =
+      '## the problem\n\n````md\n~~~\n## the outcome\n```\n````\n\n  ```\n## the outcome\n  ```\n';
+
+    const sections = load(body).clients[0]?.projects[0]?.sections;
+
+    expect(Object.keys(sections ?? {})).toEqual(['problem']);
   });
 });

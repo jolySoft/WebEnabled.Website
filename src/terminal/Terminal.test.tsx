@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Client } from '../content/types.ts';
+import type { Client, Project } from '../content/types.ts';
 import { contentWith } from '../test/content.ts';
 import { Terminal } from './Terminal.tsx';
 
@@ -13,12 +13,12 @@ const acme: Client = {
   role: 'Lead',
   order: 1,
   logo: undefined,
-  body: '',
+  html: '',
   projects: [],
 };
 const globex: Client = { ...acme, slug: 'globex', name: 'Globex' };
 
-const article = { slug: 'acme', title: 'On Acme', date: '2026-01-01', summary: '', body: '' };
+const article = { slug: 'acme', title: 'On Acme', date: '2026-01-01', summary: '', html: '' };
 
 const content = contentWith({
   about: {
@@ -296,7 +296,7 @@ describe('Terminal tabs', () => {
     await user.type(prompt, 'clients acme{Enter}');
 
     expect(tabs()).toEqual(['1 home', '2 acme *']);
-    expect(tabView()).toBe('> clients acmeclients acme: not available yet.');
+    expect(tabView()).toMatch(/^> clients acme/);
     expect(window.location.pathname).toBe('/clients/acme');
     expect(log).not.toBeVisible();
     expect(log.querySelectorAll('.echo')).toHaveLength(1);
@@ -370,7 +370,7 @@ describe('Terminal tabs', () => {
 
     expect(tabs()).toEqual(['1 home', '2 acme *']);
     expect(echoes()).toEqual(['> home']);
-    expect(tabView()).toBe('> clients acmeclients acme: not available yet.');
+    expect(tabView()).toMatch(/^> clients acme/);
   });
 
   it('follows browser back to a tab URL and to tab 1', async () => {
@@ -547,5 +547,139 @@ describe('Terminal prose screens', () => {
     await user.type(prompt, `${command}{Enter}`);
 
     expect(lastOutput()).toBe(`> ${command}${command}: nothing here yet.`);
+  });
+});
+
+describe('Terminal tab screens', () => {
+  const project = (
+    fields: Partial<Project> & Pick<Project, 'slug' | 'client' | 'title'>,
+  ): Project => ({
+    year: '2024',
+    role: 'Lead',
+    order: 1,
+    services: ['agile'],
+    sections: {},
+    ...fields,
+  });
+  const billing = project({
+    slug: 'billing-rebuild',
+    client: 'acme',
+    title: 'Billing rebuild',
+    services: ['agile', 'engineering'],
+    sections: {
+      problem: '<p>Slow releases.</p>\n',
+      whatIDid: '<p>Pipelines.</p>\n',
+      outcome: '<p>Weekly releases.</p>\n',
+    },
+  });
+  const site = project({
+    slug: 'website',
+    client: 'acme',
+    title: 'Website',
+    order: 2,
+    year: '2025',
+  });
+  const platform = project({ slug: 'platform', client: 'globex', title: 'Platform', year: '2023' });
+  const caseStudies = contentWith({
+    services: [
+      { slug: 'agile', name: 'agile', order: 1, summary: '', html: '<p>Fixture agile.</p>\n' },
+      { slug: 'engineering', name: 'engineering', order: 2, summary: '', html: '' },
+      { slug: 'culture', name: 'culture', order: 3, summary: '', html: '' },
+    ],
+    clients: [
+      { ...acme, logo: ' /\\\n/__\\', html: '<p>Fixture Acme.</p>\n', projects: [billing, site] },
+      { ...globex, projects: [platform] },
+      { ...acme, slug: 'initech', name: 'Initech' },
+    ],
+    articles: [
+      { ...article, slug: 'on-teams', title: 'On teams', html: '<p>Fixture article.</p>\n' },
+    ],
+  });
+
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  async function open(command: string) {
+    const { user, prompt } = setup(caseStudies);
+    await user.type(prompt, `${command}{Enter}`);
+    return screen.getByRole('region', { name: /^tab 2/ });
+  }
+  const rows = (list: HTMLElement) =>
+    within(list)
+      .getAllByRole('listitem')
+      .map((row) => [...row.children].map((cell) => cell.textContent));
+
+  it('shows a service and the projects tagged with it across clients', async () => {
+    const tab = await open('services agile');
+
+    expect(within(tab).getByRole('heading', { level: 2, name: 'agile' })).toBeInTheDocument();
+    expect(within(tab).getByText('Fixture agile.')).toBeInTheDocument();
+    expect(rows(within(tab).getByRole('list', { name: 'projects tagged agile' }))).toEqual([
+      ['1', 'Billing rebuild', 'Acme', '2024'],
+      ['2', 'Website', 'Acme', '2025'],
+      ['3', 'Platform', 'Globex', '2023'],
+    ]);
+  });
+
+  it('says when no projects are tagged with a service', async () => {
+    const tab = await open('services culture');
+
+    expect(within(tab).getByText('No projects tagged culture yet.')).toBeInTheDocument();
+  });
+
+  it('shows a client: title, details, body, logo and projects', async () => {
+    const tab = await open('clients acme');
+
+    expect(within(tab).getByRole('heading', { level: 2, name: 'Acme' })).toBeInTheDocument();
+    expect(within(tab).getByText('Media · 2024 · Lead')).toBeInTheDocument();
+    expect(within(tab).getByText('Fixture Acme.')).toBeInTheDocument();
+    expect(within(tab).getByRole('img', { name: 'Acme logo' })).toHaveTextContent('/__');
+    expect(rows(within(tab).getByRole('list', { name: 'projects' }))).toEqual([
+      ['1', 'Billing rebuild', 'agile, engineering', '2024'],
+      ['2', 'Website', 'agile', '2025'],
+    ]);
+  });
+
+  it('leaves empty details out of the details line', async () => {
+    const { user, prompt } = setup(
+      contentWith({ clients: [{ ...acme, role: '', projects: [{ ...site, role: '' }] }] }),
+    );
+    await user.type(prompt, 'clients acme/website{Enter}');
+
+    expect(screen.getByText('Acme · agile · 2025')).toBeInTheDocument();
+  });
+
+  it('says when a client has no projects listed', async () => {
+    const tab = await open('clients initech');
+
+    expect(within(tab).getByText('No projects listed yet.')).toBeInTheDocument();
+    expect(within(tab).queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('shows a project as a case study, with more from the client', async () => {
+    const tab = await open('clients acme/billing-rebuild');
+
+    expect(
+      within(tab).getByRole('heading', { level: 2, name: 'Billing rebuild' }),
+    ).toBeInTheDocument();
+    expect(within(tab).getByText('Acme · agile, engineering · 2024 · Lead')).toBeInTheDocument();
+    expect(
+      within(tab)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['the problem', 'what I did', 'the outcome']);
+    expect(within(tab).getByText('Weekly releases.')).toBeInTheDocument();
+    expect(rows(within(tab).getByRole('list', { name: 'more from Acme' }))).toEqual([
+      ['1', 'Website', 'agile', '2025'],
+    ]);
+  });
+
+  it('shows an article in the project layout', async () => {
+    const tab = await open('writing on-teams');
+
+    expect(within(tab).getByRole('heading', { level: 2, name: 'On teams' })).toBeInTheDocument();
+    expect(within(tab).getByText('2026-01-01')).toBeInTheDocument();
+    expect(within(tab).getByText('Fixture article.')).toBeInTheDocument();
   });
 });

@@ -74,7 +74,8 @@
 
 .scrollback,
 .entry,
-.blocks {
+.blocks,
+.case {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -188,7 +189,7 @@
   line-height: var(--line-height-title);
 }
 
-:is(.title, .prose h2, .prose h3)::before {
+:is(.title, .prose h2, .prose h3, .case h3)::before {
   color: var(--color-accent);
 }
 
@@ -197,7 +198,8 @@
   content: '# ';
 }
 
-.prose h3::before {
+.prose h3::before,
+.case h3::before {
   content: '## ';
 }
 
@@ -237,6 +239,63 @@
 
 .links dd {
   margin: 0;
+}
+
+.links dd,
+/* Tab screens (reference/html/service.html, client.html, project.html). */
+.heading-group,
+.rows-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.rows-block {
+  gap: var(--space-2);
+}
+
+/* Only the screen's own parts: prose inside keeps its spacing. */
+.heading-group > :is(h3, p),
+.rows-block > p,
+.case > p,
+.logo {
+  margin: 0;
+}
+
+.client-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.client-head .heading-group {
+  flex: 999 1 420px;
+  min-width: 0;
+}
+
+.logo {
+  flex: 0 0 auto;
+  color: var(--color-accent);
+  font: inherit;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) minmax(0, 28ch) minmax(0, 8ch);
+  column-gap: 2ch;
+  align-items: center;
+  min-height: var(--row-height-list);
+}
+
+.rows li > span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

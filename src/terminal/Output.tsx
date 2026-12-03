@@ -1,7 +1,9 @@
 import banner from '../../design_assets/logo/banner.txt?raw';
 import type { Content } from '../content/types.ts';
 import { commandText } from '../commands/parseCommand.ts';
+import { resolve } from '../commands/routes.ts';
 import { ContactLinks, Empty, PageBody, TitledPage } from './screens.tsx';
+import { ArticleScreen, ClientScreen, ProjectScreen, ServiceScreen } from './tabScreens.tsx';
 import type { Printed } from './session.ts';
 
 /** What one command prints. Each screen that is built adds a case here. */
@@ -20,6 +22,20 @@ export function Output({ command, content }: { command: Printed; content: Conten
         );
       case 'cv':
         return content.cv ? <PageBody page={content.cv} /> : <Empty command="cv" />;
+      case 'service':
+      case 'client':
+      case 'project':
+      case 'article': {
+        // A tab screen: its content, or an empty state if it has gone.
+        const found = resolve(command.route, content);
+        if (found?.kind === 'service')
+          return <ServiceScreen service={found.service} content={content} />;
+        if (found?.kind === 'client') return <ClientScreen client={found.client} />;
+        if (found?.kind === 'project')
+          return <ProjectScreen project={found.project} client={found.client} />;
+        if (found?.kind === 'article') return <ArticleScreen article={found.article} />;
+        return <Empty command={commandText(command)} />;
+      }
     }
   }
   if (command.kind === 'unknown') {

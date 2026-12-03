@@ -1,4 +1,4 @@
-import { marked } from 'marked';
+import { marked, type Token, type TokensList } from 'marked';
 import { parseCommand } from '../commands/parseCommand.ts';
 import { parseFrontMatter, type Parsed } from './frontMatter.ts';
 import type {
@@ -113,47 +113,57 @@ interface Entry {
   html: string;
 }
 
-/** Markdown to HTML at build time (ADR 0005). The content is the owner's, so it is trusted. */
+/** Moves every heading down `shift` levels, to at most h6. */
+const shiftHeadings = (html: string, shift: number) =>
+  html.replace(
+    /<(\/?)h([1-6])\b/g,
+    (_, slash: string, level: string) => `<${slash}h${Math.min(6, Number(level) + shift)}`,
+  );
+
 /**
  * Markdown to HTML at build time (ADR 0005). Headings move down a level: the
- * page has one h1 and each screen's title is an h2. The content is the owner's,
- * so it is trusted.
+ * page has one h1 and each screen's title is an h2, so a body's # is an h2.
+ * The content is the owner's, so it is trusted.
  */
-const toHtml = (markdown: string) =>
-  marked
-    .parse(markdown, { async: false })
-    .replace(
-      /<(\/?)h([1-5])\b/g,
-      (_, slash: string, level: string) => `<${slash}h${Number(level) + 1}`,
-    );
+const toHtml = (markdown: string) => shiftHeadings(marked.parse(markdown, { async: false }), 1);
 
 const sectionKeys: Record<string, keyof ProjectSections> = {
   'the problem': 'problem',
   'what i did': 'whatIDid',
   'the outcome': 'outcome',
 };
+const sectionNames = Object.keys(sectionKeys).join(', ');
 
-function projectSections(body: string): ProjectSections {
+/**
+ * Splits a project body into its three sections (content/README.md), each as
+ * HTML with its headings below the section's h3. It uses marked's own lexer, so
+ * code blocks, indentation and link definitions follow Markdown, and links may
+ * refer to a definition anywhere in the body. Text that would not be shown,
+ * before the first section or under another heading, is reported.
+ */
+function projectSections(body: string, problem: (message: string) => void): ProjectSections {
+  const tokens = marked.lexer(body);
+  const groups: { heading?: string; tokens: Token[] }[] = [{ tokens: [] }];
+  for (const token of tokens) {
+    if (token.type === 'heading' && token.depth === 2)
+      groups.push({ heading: token.text, tokens: [] });
+    else groups.at(-1)?.tokens.push(token);
+  }
+
   const sections: ProjectSections = {};
-  let key: keyof ProjectSections | undefined;
-  let lines: string[] = [];
-  let fenced = false;
-  const flush = () => {
-    if (key) sections[key] = lines.join('\n').trim();
-  };
-  for (const line of body.split(/\r?\n/)) {
-    if (/^(```|~~~)/.test(line)) fenced = !fenced;
-    // A level-2 heading outside code, with optional closing hashes.
-    const heading = fenced ? null : /^## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
-    if (heading) {
-      flush();
-      key = sectionKeys[(heading[1] ?? '').toLowerCase()];
-      lines = [];
+  for (const { heading, tokens: group } of groups) {
+    const shown = group.some((token) => token.type !== 'space' && token.type !== 'def');
+    const key = heading === undefined ? undefined : sectionKeys[heading.toLowerCase()];
+    if (!key) {
+      if (shown && heading === undefined) problem('text before the first section is not shown');
+      else if (shown) problem(`"${heading}" is not a section (${sectionNames})`);
+    } else if (sections[key] !== undefined) {
+      problem(`"${heading}" appears twice`);
     } else {
-      lines.push(line);
+      const list = Object.assign(group, { links: tokens.links }) as TokensList;
+      sections[key] = shiftHeadings(marked.parser(list), 3);
     }
   }
-  flush();
   return sections;
 }
 
@@ -263,12 +273,12 @@ export function loadContent(files: ContentFiles): Content {
     })),
   };
 
-  const services = collect(/^services\/([^/]+)\.md$/, ({ fields, body }, [slug = '']): Service => {
+  const services = collect(/^services\/([^/]+)\.md$/, ({ fields, html }, [slug = '']): Service => {
     const name = fields.text('name');
     if (name && name !== slug) {
       fields.problem(`"name" is "${name}" but must match the file name, "${slug}"`);
     }
-    return { slug, name, order: fields.number('order'), summary: fields.text('summary'), body };
+    return { slug, name, order: fields.number('order'), summary: fields.text('summary'), html };
   });
 
   const known = services.map((s) => s.slug);
@@ -289,15 +299,14 @@ export function loadContent(files: ContentFiles): Content {
         role: fields.text('role'),
         order: fields.number('order'),
         services: projectServices,
-        body,
-        sections: projectSections(body),
+        sections: projectSections(body, (message) => fields.problem(message)),
       };
     },
   );
 
   const clients = collect(
     /^clients\/([^/]+)\/index\.md$/,
-    ({ fields, body }, [slug = '']): Client => {
+    ({ fields, html }, [slug = '']): Client => {
       const logoFile = fields.optionalText('logo');
       const logo = logoFile && files[`clients/${slug}/${logoFile}`];
       if (logoFile && logo === undefined) {
@@ -311,16 +320,16 @@ export function loadContent(files: ContentFiles): Content {
         role: fields.text('role'),
         order: fields.number('order'),
         logo: logo?.trimEnd(),
-        body,
+        html,
         projects: projects.filter((p) => p.client === slug).sort(byOrder),
       };
     },
   );
 
-  const articles = collect(/^writing\/([^/]+)\.md$/, ({ fields, body }, [slug = '']): Article => {
+  const articles = collect(/^writing\/([^/]+)\.md$/, ({ fields, html }, [slug = '']): Article => {
     const date = fields.text('date');
     if (date && !isDate(date)) fields.problem(`"date" must be YYYY-MM-DD, not "${date}"`);
-    return { slug, title: fields.text('title'), date, summary: fields.text('summary'), body };
+    return { slug, title: fields.text('title'), date, summary: fields.text('summary'), html };
   });
 
   // about's "next" names commands; a typo would show a command that doesn't run.
