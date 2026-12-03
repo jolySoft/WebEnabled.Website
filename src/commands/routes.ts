@@ -34,7 +34,14 @@ export function routeToCommand(route: Route): string {
   return path === '/' ? 'home' : path.slice(1).replace('/', ' ');
 }
 
-const lists = ['about', 'services', 'clients', 'writing', 'contact', 'cv'] as const;
+/** Screens whose path is a single word. */
+const listScreens = ['about', 'services', 'clients', 'writing', 'contact', 'cv'] as const;
+type ListScreen = (typeof listScreens)[number];
+const isListScreen = (word: string): word is ListScreen =>
+  (listScreens as readonly string[]).includes(word);
+
+/** Screens that open in a tab rather than printing in the main terminal. */
+const tabScreens: readonly Route['screen'][] = ['service', 'client', 'project', 'article'];
 
 export function pathToRoute(path: string, known: Known): Route | undefined {
   if (!path.startsWith('/')) return undefined;
@@ -44,7 +51,7 @@ export function pathToRoute(path: string, known: Known): Route | undefined {
   if (rest.length > 0) return undefined;
 
   if (second === undefined) {
-    return lists.find((screen) => screen === first) && { screen: first as (typeof lists)[number] };
+    return isListScreen(first) ? { screen: first } : undefined;
   }
   if (first === 'services' && third === undefined && known.services.includes(second)) {
     return { screen: 'service', name: second };
@@ -64,5 +71,5 @@ export function pathToRoute(path: string, known: Known): Route | undefined {
 
 /** Lists print in the main terminal; a single item opens in a tab (SPEC §3, §4). */
 export function placement(route: Route): 'main' | 'tab' {
-  return ['service', 'client', 'project', 'article'].includes(route.screen) ? 'tab' : 'main';
+  return tabScreens.includes(route.screen) ? 'tab' : 'main';
 }
