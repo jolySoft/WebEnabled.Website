@@ -409,15 +409,15 @@ describe('Terminal tabs, history and focus', () => {
     }
   });
 
-  it("announces a tab's screen", async () => {
-    const { user, prompt } = setup();
+  it("announces a tab's screen by inserting it into a live region that was already there", async () => {
+    const { user, prompt, view } = setup();
+    const live = view.container.querySelector('.tab-view');
+    expect(live).toHaveAttribute('aria-live', 'polite');
 
     await user.type(prompt, 'clients acme{Enter}');
 
-    expect(screen.getByRole('region', { name: 'tab 2, acme' })).toHaveAttribute(
-      'aria-live',
-      'polite',
-    );
+    expect(view.container.querySelector('.tab-view')).toBe(live);
+    expect(live).toContainElement(screen.getByRole('region', { name: 'tab 2, acme' }));
   });
 
   it('shows the latest output again when tab 1 is focused', async () => {
