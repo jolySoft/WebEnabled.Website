@@ -39,6 +39,22 @@ test.describe('base styles', () => {
     await expect(body).toHaveCSS('line-height', '24px');
   });
 
+  test('headings use the title and body sizes from the tokens', async ({ page }) => {
+    // The page has no level-2 heading until the screens arrive (slice 09), so add one.
+    await page.evaluate(() => {
+      const h2 = document.createElement('h2');
+      h2.textContent = 'probe';
+      document.body.append(h2);
+    });
+
+    const h1 = page.getByRole('heading', { level: 1 });
+    await expect(h1).toHaveCSS('font-size', '24px');
+    await expect(h1).toHaveCSS('line-height', '32px');
+    const h2 = page.getByRole('heading', { level: 2 });
+    await expect(h2).toHaveCSS('font-size', '15px');
+    await expect(h2).toHaveCSS('line-height', '24px');
+  });
+
   test('a control focused from the keyboard shows the accent focus ring', async ({ page }) => {
     // The page has no controls until the terminal arrives (slice 06), so add one.
     await page.evaluate(() => {
