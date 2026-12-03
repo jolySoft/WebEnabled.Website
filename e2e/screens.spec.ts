@@ -16,7 +16,7 @@ test('about: an accent # title, ## headings and a next row', async ({ page }) =>
   expect(await before(title)).toEqual({ content: '"# "', color: accent });
   const heading = page.getByRole('heading', { level: 2, name: 'how I work' });
   expect(await before(heading)).toEqual({ content: '"## "', color: accent });
-  await expect(page.getByText(/^next/)).toContainText('services');
+  await expect(page.locator('.next')).toHaveText('next services clients contact cv');
 });
 
 test('an echo sits 8 px above its output', async ({ page }) => {
