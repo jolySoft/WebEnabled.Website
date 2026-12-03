@@ -1,0 +1,52 @@
+# Requests a Copilot code review on every PR to main. See "Copilot code review" in docs/CI.md.
+#
+# Why this exists: main-ruleset's automatic Copilot review is requested in the PR author's name
+# and needs the author to have Copilot. Claude's PRs are authored by jolysoft-claude, which has
+# none, so the ruleset alone never reviews them. This workflow requests the review with
+# GH_PR_TOKEN, a fine-grained token owned by the repo owner (this repo only, Pull requests: write).
+name: Copilot review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: copilot-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# The job uses GH_PR_TOKEN, not GITHUB_TOKEN, so it needs no workflow permissions.
+permissions: {}
+
+jobs:
+  request:
+    name: Request Copilot review
+    # Fork PRs get no secrets. Dependabot PRs are small dependency bumps, reviewed by CI.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Checks out nothing and runs no PR code: it only calls the GitHub API.
+      - name: Request a review of the current head
+        env:
+          GH_TOKEN: ${{ secrets.GH_PR_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::GH_PR_TOKEN is not set, so Copilot cannot be asked to review this PR."
+            exit 1
+          fi
+          requested=$(gh api -X POST "repos/$REPO/pulls/$PR/requested_reviewers" \
+            -f 'reviewers[]=copilot-pull-request-reviewer[bot]' \
+            --jq '[.requested_reviewers[].login] | join(",")')
+          echo "Requested reviewers now: ${requested:-none}"
+          # GitHub accepts a request it cannot honour and silently drops it, so check it stuck.
+          if ! grep -qi copilot <<<"$requested"; then
+            echo "::error::Copilot was not added as a reviewer. Check GH_PR_TOKEN's owner has Copilot code review."
+            exit 1
+          fi
+          echo "Copilot review requested for PR #$PR." >> "$GITHUB_STEP_SUMMARY"
