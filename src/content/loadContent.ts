@@ -111,7 +111,7 @@ function projectSections(body: string): ProjectSections {
   const flush = () => {
     if (key) sections[key] = lines.join('\n').trim();
   };
-  for (const line of body.split('\n')) {
+  for (const line of body.split(/\r?\n/)) {
     if (/^(```|~~~)/.test(line)) fenced = !fenced;
     // A level-2 heading outside code, with optional closing hashes.
     const heading = fenced ? null : /^## +(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
