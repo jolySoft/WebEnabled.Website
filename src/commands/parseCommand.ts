@@ -27,8 +27,9 @@ export function parseCommand(input: string, known: Known): Command {
 
   // Compare the canonical form too, so a typo in `clients acme billing-rebuild` still matches.
   const canonical = pathToCommand(commandToPath(text));
-  // `tab <n>` has no fixed list of commands, so `tab 1` stands in for it.
-  const candidates = [...allCommands(known), 'tab 1'];
+  // `tab <n>` has no fixed list, so offer it with the number typed (or 1).
+  const typedNumber = Number(/\d+/.exec(text)?.[0]);
+  const candidates = [...allCommands(known), `tab ${typedNumber >= 1 ? typedNumber : 1}`];
   return {
     kind: 'unknown',
     input: input.trim(),
