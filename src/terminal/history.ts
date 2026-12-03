@@ -57,7 +57,18 @@ export function useUrl(known: Known, onLand: (path: string) => void) {
     [known],
   );
 
+  /** Swaps the current entry's URL for `path`, as switching tabs does. */
+  const replace = useCallback(
+    (path: string) => {
+      if (path === current.current) return;
+      window.history.replaceState({ depth: historyDepth() }, '', path);
+      current.current = path;
+      document.title = titleFor(pathToRoute(path, known));
+    },
+    [known],
+  );
+
   const canGoBack = useCallback(() => historyDepth() > 0, []);
 
-  return { navigate, canGoBack };
+  return { navigate, replace, canGoBack };
 }

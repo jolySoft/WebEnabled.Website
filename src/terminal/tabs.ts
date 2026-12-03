@@ -58,6 +58,20 @@ export function activePath(state: TabState): string {
   return state.active === 1 ? state.mainPath : (state.tabs[state.active - 2]?.path ?? '/');
 }
 
-export function closeTab(state: TabState, _n: number): TabState {
-  return state;
+/** Closes tab `n`; the active tab stays focused, or its left neighbour if it was `n`. */
+export function closeTab(state: TabState, n: number): TabState {
+  if (n === state.active) return closeActive(state);
+  if (n < 2 || n > state.tabs.length + 1) return state;
+  const tabs = state.tabs.filter((_, i) => i !== n - 2);
+  return { ...state, tabs, active: n < state.active ? state.active - 1 : state.active };
+}
+
+/** The tab for a screen opened by typing `input` (or by its URL). */
+export function tabFor(route: Route, input: string): Tab {
+  return {
+    path: routeToPath(route),
+    label: tabLabel(route),
+    input,
+    command: { kind: 'show', route },
+  };
 }

@@ -33,7 +33,8 @@ function setup() {
   const user = userEvent.setup();
   const view = render(<Terminal content={content} />);
   const prompt = screen.getByRole('textbox', { name: 'Command' });
-  const log = screen.getByRole('log');
+  // The main scrollback is hidden while another tab is active.
+  const log = screen.getByRole('log', { hidden: true });
   const echoes = () => [...log.querySelectorAll('.echo')].map((e) => e.textContent);
   const lastOutput = () => log.lastElementChild?.textContent ?? '';
   return { user, view, prompt, log, echoes, lastOutput };

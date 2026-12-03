@@ -8,6 +8,7 @@
 
 .tabbar {
   display: flex;
+  overflow-x: auto;
   flex-shrink: 0;
   gap: var(--space-1);
   min-height: var(--tabbar-height);
@@ -26,11 +27,36 @@
   cursor: pointer;
 }
 
-/* Inverse video marks the active tab (SPEC §9). */
-.tab[aria-current='page'] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+.tab-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+}
+
+.tab,
+.tab-close {
+  color: var(--color-text-muted);
   font-weight: var(--font-weight-bold);
+}
+
+/* Inverse video marks the active tab (SPEC §9). */
+.tab-group.current {
+  background: var(--color-accent);
+}
+
+.tab-group.current .tab,
+.tab-group.current .tab-close {
+  color: var(--color-on-accent);
+}
+
+.tab-close {
+  width: var(--row-height-tap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .main {
