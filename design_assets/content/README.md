@@ -29,7 +29,7 @@ Services take `name` (the word shown in lists, matching the file name), `order` 
 
 Clients take `name` (as it should be displayed), `sector`, `years` (free text such as "2023 to 2025"), `role` (your role there), and `order`. Set `logo: logo.txt` to show an ASCII logo from the same folder; leave it out to show the name only. A client logo should be at most 30 columns wide and 6 rows tall. The body is the two or three line introduction.
 
-Projects take `title`, `year`, `role`, `order`, and `services`, a list of one or more of `engineering`, `agile`, `training` and `culture`. The services list is what makes a project appear on that service's screen. The body uses three second-level headings, `## the problem`, `## what I did` and `## the outcome`; any of them can be omitted.
+Projects take `title`, `year`, `role`, `order`, and `services`, a list of one or more of `engineering`, `agile`, `training` and `culture`. The services list is what makes a project appear on that service's screen. The body uses three second-level headings, `## the problem`, `## what I did` and `## the outcome`; any of them can be omitted. Everything goes under one of them: text before the first, or under any other `##` heading, fails the build, so nothing is silently left off the site. Use `###` or lower for headings inside a section.
 
 Articles take `title`, `date` (YYYY-MM-DD) and `summary`. The body is free Markdown.
 
