@@ -56,7 +56,7 @@ Tick the acceptance criteria in the feature doc and add design notes and follow-
 
 Tell the user: the PR URL, a three-line summary, the preview URL, how to verify locally, and anything deferred.
 
-Then, until the PR is merged: fix CI failures, and fix or answer every Copilot comment. Reply on each thread and resolve it, except where Copilot and you still disagree after two rounds; leave that thread open and comment for the owner. Never merge by hand. Before hands-off merging is set up, the owner merges; tell the user they can type `/steward` to have Claude watch the PR meanwhile.
+Then, until the PR is merged: check the **Copilot review** workflow requested a review of the current head (see "Review" in `docs/WORKFLOW.md`), fix CI failures, and fix or answer every Copilot comment. A reason for not changing something also goes in the PR description, because Copilot cannot see thread replies. Copilot has approved only when its submitted review on the current head is `APPROVED`. Reply on each thread and resolve it, except where Copilot and you still disagree after two rounds; leave that thread open and comment for the owner. Never merge by hand. Before hands-off merging is set up, the owner merges; tell the user they can type `/steward` to have Claude watch the PR meanwhile.
 
 After the merge, check the production deploy and smoke check on `main` (`gh run list --branch main --limit 1`). If they passed, the slice is done. If they failed, move the card back to In progress and report it; fixing `main` comes before any new ticket.
 

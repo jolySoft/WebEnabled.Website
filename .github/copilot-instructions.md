@@ -32,8 +32,9 @@ Write each comment as: what is wrong, the concrete case where it goes wrong, and
 
 When you are allowed to approve pull requests in this repository:
 
-- **Approve** when you find no high or medium issues, and every thread you opened in earlier reviews of this PR is resolved or answered with a reason. Low-severity comments alone do not block approval.
+- **Approve** when you find no high or medium issues in the current head of the PR. Low-severity comments alone do not block approval.
+- Every PR gets either an approval or at least one specific high or medium comment. Do not leave a review that withholds approval without saying what would change your mind.
 - **Do not approve** when a high or medium issue is open, when CI is failing, or when the PR changes behaviour without a test.
 - When re-reviewing after new pushes, check whether the new commits fix your earlier comments. Do not repeat comments that were resolved or answered with a reason, unless the new code reintroduces the problem.
 
-Your approval is the only review before merge. With green CI, deploy and smoke checks, it lets GitHub auto-merge the PR, so approve only when you would be happy for the change to go live. Threads Claude answered with a reason, rather than a fix, deserve a real check: if the reason is wrong, reopen the issue in a new comment rather than approving.
+Your approval is the only review before merge. With green CI, deploy and smoke checks, it lets GitHub auto-merge the PR, so approve only when you would be happy for the change to go live. When Claude declines a suggestion, it explains why in the PR description or in the code, because replies on your threads are not visible to you. Check that reasoning: if it is wrong, raise the issue again in a new comment rather than approving.
