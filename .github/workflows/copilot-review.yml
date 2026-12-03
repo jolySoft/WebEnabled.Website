@@ -41,15 +41,25 @@ jobs:
             echo "::error::GH_PR_TOKEN is not set, so Copilot cannot be asked to review this PR."
             exit 1
           fi
-          gh pr edit "$PR" --repo "$REPO" --add-reviewer @copilot
-          # GitHub can accept a reviewer request it cannot honour and silently drop it, so check
-          # that Copilot is now requested, or has already reviewed this head commit.
-          requested=$(gh pr view "$PR" --repo "$REPO" --json reviewRequests \
-            --jq '[.reviewRequests[] | .login // .slug // .name // empty] | join(",")')
-          reviewed=$(gh api "repos/$REPO/pulls/$PR/reviews" \
-            --jq "[.[] | select(.commit_id == \"$HEAD_SHA\") | .user.login] | join(\",\")")
-          echo "Requested reviewers: ${requested:-none}. Reviews of $HEAD_SHA: ${reviewed:-none}."
-          if ! grep -qi copilot <<<"$requested,$reviewed"; then
+          # Adds Copilot as a reviewer. GitHub records the request in the timeline but does not list
+          # bots in requested_reviewers, so the response cannot confirm it.
+          gh api -X POST "repos/$REPO/pulls/$PR/requested_reviewers" \
+            -f 'reviewers[]=copilot-pull-request-reviewer[bot]' > /dev/null
+          # Confirm from the timeline: Copilot has reviewed this head commit, or its latest review
+          # request is newer than its latest review (so a review is on its way). A request is
+          # ignored while one is already pending, so the pending request may predate this run.
+          gh api --paginate "repos/$REPO/issues/$PR/timeline?per_page=100" > timeline.json
+          verdict=$(jq -rs --arg head "$HEAD_SHA" '
+            add
+            | ([.[] | select(.event == "reviewed" and (.user.login | test("copilot"; "i")))]) as $reviews
+            | ([.[] | select(.event == "review_requested" and ((.requested_reviewer.login // "") | test("copilot"; "i")))
+                | .created_at] | max) as $requested
+            | ([$reviews[] | .submitted_at] | max) as $reviewed
+            | if any($reviews[]; .commit_id == $head) then "reviewed"
+              elif $requested != null and ($reviewed == null or $requested > $reviewed) then "pending"
+              else "missing" end' timeline.json)
+          echo "Copilot review of $HEAD_SHA: $verdict"
+          if [ "$verdict" = missing ]; then
             echo "::error::Copilot was not added as a reviewer. Check GH_PR_TOKEN is valid and its owner has Copilot code review."
             exit 1
           fi
