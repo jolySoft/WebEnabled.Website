@@ -207,3 +207,42 @@ describe('Terminal and the URL', () => {
     expect(window.location.pathname).toBe('/');
   });
 });
+
+describe('Terminal and unusual URLs', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('normalises a deep link to its canonical URL, so typing it again pushes nothing', async () => {
+    window.history.replaceState(null, '', '/About/');
+    const { user, prompt } = setup();
+    expect(window.location.pathname).toBe('/about');
+    const length = window.history.length;
+
+    await user.type(prompt, 'about{Enter}');
+
+    expect(window.history.length).toBe(length);
+  });
+
+  it('ignores a history move that only changes the hash', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'about{Enter}');
+    window.history.pushState(null, '', '/about#x');
+
+    window.history.back();
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(echoes()).toEqual(['> home', '> about']);
+  });
+
+  it('can go back past entries the site did not push itself', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'about{Enter}');
+    window.history.pushState(null, '', '/about#x');
+
+    await user.type(prompt, 'back{Enter}');
+
+    await waitFor(() => expect(echoes().at(-1)).toBe('> back'));
+    expect(screen.queryByText('back: nothing to go back to.')).not.toBeInTheDocument();
+  });
+});
