@@ -51,6 +51,20 @@ function closest(inputs: string[], commands: string[]): string | undefined {
   return best?.command;
 }
 
-export function commandText(_command: Command): string {
-  return '';
+/** The canonical way to type a command, as `help` and `allCommands` write it. */
+export function commandText(command: Command): string {
+  switch (command.kind) {
+    case 'show':
+      return routeToCommand(command.route);
+    case 'download':
+      return 'cv --download';
+    case 'tab':
+      return `tab ${command.n}`;
+    case 'unknown':
+      return command.input;
+    case 'empty':
+      return '';
+    default:
+      return command.kind;
+  }
 }
