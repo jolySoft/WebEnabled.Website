@@ -1,0 +1,29 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// E2E_BASE_URL points the tests at a deployed site (a Cloudflare preview or
+// production). Without it, they run against `vite preview` of the local build.
+const deployedUrl = process.env.E2E_BASE_URL;
+const port = 4173;
+
+export default defineConfig({
+  testDir: 'e2e',
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'on-failure' }]],
+  use: {
+    baseURL: deployedUrl ?? `http://localhost:${port}`,
+    trace: 'retain-on-failure',
+  },
+  // Chromium only for now; slice 13 adds WebKit and a phone viewport.
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: deployedUrl
+    ? undefined
+    : {
+        // Serves the production build in dist/, so `npm run build` must run first.
+        command: `npm run preview -- --port ${port} --strictPort`,
+        url: `http://localhost:${port}`,
+        reuseExistingServer: !process.env.CI,
+      },
+});
