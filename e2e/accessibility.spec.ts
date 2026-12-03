@@ -18,3 +18,15 @@ for (const route of routes) {
     ).toEqual([]);
   });
 }
+
+test('a short window, where the screen scrolls, has no serious or critical violations', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 400 });
+  await open(page);
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+
+  expect(blocking.map((v) => `${v.id} (${v.impact})`)).toEqual([]);
+});
