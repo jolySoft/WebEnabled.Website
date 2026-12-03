@@ -192,7 +192,8 @@ jobs:
         run: |
           # Without a URL the tests would quietly fall back to a local build.
           : "${E2E_BASE_URL:?no deployment URL to test}"
-          npx playwright test e2e/smoke.spec.ts
+          # styles.spec.ts also checks the deployed site loads nothing from another origin.
+          npx playwright test e2e/smoke.spec.ts e2e/styles.spec.ts
       - name: Upload the Playwright report and traces
         if: failure()
         uses: actions/upload-artifact@v7
