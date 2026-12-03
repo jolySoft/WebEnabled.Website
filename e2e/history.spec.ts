@@ -1,13 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './helpers.ts';
+import { open, type } from './helpers.ts';
 
 const echoes = (page: Page) => page.locator('.echo');
-
-async function type(page: Page, command: string) {
-  const prompt = page.getByRole('textbox', { name: 'Command' });
-  await prompt.fill(command);
-  await prompt.press('Enter');
-}
 
 test('a deep link loads its command directly, with its title', async ({ page }) => {
   await open(page, '/about');

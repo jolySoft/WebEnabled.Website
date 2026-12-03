@@ -5,3 +5,10 @@ export async function open(page: Page, route = '/') {
   await page.goto(route);
   await expect(page.locator('#root')).not.toBeEmpty();
 }
+
+/** Types a command at the prompt and runs it. */
+export async function type(page: Page, command: string) {
+  const prompt = page.getByRole('textbox', { name: 'Command' });
+  await prompt.fill(command);
+  await prompt.press('Enter');
+}
