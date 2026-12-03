@@ -1,7 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type Ref } from 'react';
 
 /** The one prompt (SPEC §5). Its own state, so typing doesn't re-render the scrollback. */
-export function Prompt({ onRun }: { onRun: (input: string) => void }) {
+export function Prompt({
+  onRun,
+  inputRef,
+}: {
+  onRun: (input: string) => void;
+  inputRef?: Ref<HTMLInputElement>;
+}) {
   const [input, setInput] = useState('');
 
   function submit(event: FormEvent) {
@@ -18,6 +24,7 @@ export function Prompt({ onRun }: { onRun: (input: string) => void }) {
       </label>
       <input
         id="prompt-input"
+        ref={inputRef}
         type="text"
         value={input}
         onChange={(event) => setInput(event.target.value)}

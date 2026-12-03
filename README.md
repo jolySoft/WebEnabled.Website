@@ -63,7 +63,7 @@ src/test/setup.ts    test setup (jest-dom matchers, cleanup)
 src/styles/          global styles; imports the tokens and fonts from design_assets/
 src/content/         content models and the loader for design_assets/content/
 src/commands/        the command parser: commands, routes and URL paths
-src/terminal/        the terminal shell: session state, scrollback, prompt and output
+src/terminal/        the terminal: shell and tab state, URL handling, scrollback, tabs, prompt and output
 vite-plugins/        build-time plugins (content: reads design_assets/content/ as virtual:content)
 scripts/             CI helper scripts (installing Playwright's browser)
 e2e/                 Playwright end-to-end and accessibility tests

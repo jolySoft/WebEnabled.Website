@@ -1,10 +1,28 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { Client } from '../content/types.ts';
 import { contentWith } from '../test/content.ts';
 import { Terminal } from './Terminal.tsx';
 
+const acme: Client = {
+  slug: 'acme',
+  name: 'Acme',
+  sector: 'Media',
+  years: '2024',
+  role: 'Lead',
+  order: 1,
+  logo: undefined,
+  body: '',
+  projects: [],
+};
+const globex: Client = { ...acme, slug: 'globex', name: 'Globex' };
+
+const article = { slug: 'acme', title: 'On Acme', date: '2026-01-01', summary: '', body: '' };
+
 const content = contentWith({
+  clients: [acme, globex],
+  articles: [article],
   home: {
     tagline: 'Fixture tagline.',
     commands: [
@@ -18,7 +36,8 @@ function setup() {
   const user = userEvent.setup();
   const view = render(<Terminal content={content} />);
   const prompt = screen.getByRole('textbox', { name: 'Command' });
-  const log = screen.getByRole('log');
+  // The main scrollback is hidden while another tab is active.
+  const log = screen.getByRole('log', { hidden: true });
   const echoes = () => [...log.querySelectorAll('.echo')].map((e) => e.textContent);
   const lastOutput = () => log.lastElementChild?.textContent ?? '';
   return { user, view, prompt, log, echoes, lastOutput };
@@ -244,5 +263,215 @@ describe('Terminal and unusual URLs', () => {
 
     await waitFor(() => expect(echoes().at(-1)).toBe('> back'));
     expect(screen.queryByText('back: nothing to go back to.')).not.toBeInTheDocument();
+  });
+});
+
+describe('Terminal tabs', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  const tabs = () =>
+    within(screen.getByRole('navigation', { name: 'Open tabs' }))
+      .getAllByRole('button')
+      .filter((b) => !b.getAttribute('aria-label'))
+      .map((b) => `${b.textContent}${b.getAttribute('aria-current') ? ' *' : ''}`);
+  const tabView = () => screen.getByRole('region', { name: /^tab \d+/ }).textContent;
+
+  it('opens a tab for a tab command, with its echo and screen, keeping the main scrollback', async () => {
+    const { user, prompt, log } = setup();
+
+    await user.type(prompt, 'clients acme{Enter}');
+
+    expect(tabs()).toEqual(['1 home', '2 acme *']);
+    expect(tabView()).toBe('> clients acmeclients acme: not available yet.');
+    expect(window.location.pathname).toBe('/clients/acme');
+    expect(log).not.toBeVisible();
+    expect(log.querySelectorAll('.echo')).toHaveLength(1);
+  });
+
+  it('focuses the tab already open instead of opening another', async () => {
+    const { user, prompt } = setup();
+
+    await user.type(prompt, 'clients acme{Enter}clients globex{Enter}clients ACME{Enter}');
+
+    expect(tabs()).toEqual(['1 home', '2 acme *', '3 globex']);
+  });
+
+  it('switches to tab 1 to print', async () => {
+    const { user, prompt, log, echoes } = setup();
+
+    await user.type(prompt, 'clients acme{Enter}about{Enter}');
+
+    expect(tabs()).toEqual(['1 home *', '2 acme']);
+    expect(log).toBeVisible();
+    expect(echoes()).toEqual(['> home', '> about']);
+    expect(window.location.pathname).toBe('/about');
+  });
+
+  it('focuses a tab by clicking it or with tab <n>, replacing the URL', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+    const length = window.history.length;
+
+    await user.click(screen.getByRole('button', { name: '1 home' }));
+    expect(tabs()).toEqual(['1 home *', '2 acme']);
+    expect(window.location.pathname).toBe('/');
+
+    await user.type(prompt, 'tab 2{Enter}');
+    expect(tabs()).toEqual(['1 home', '2 acme *']);
+    expect(window.location.pathname).toBe('/clients/acme');
+    expect(window.history.length).toBe(length);
+  });
+
+  it('says when there is no such tab', async () => {
+    const { user, prompt, lastOutput } = setup();
+
+    await user.type(prompt, 'tab 3{Enter}');
+
+    expect(lastOutput()).toBe('> tab 3tab 3: no such tab.');
+  });
+
+  it('closes a tab with close or its button, focusing the left neighbour', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}clients globex{Enter}close{Enter}');
+    expect(tabs()).toEqual(['1 home', '2 acme *']);
+    expect(window.location.pathname).toBe('/clients/acme');
+
+    await user.click(screen.getByRole('button', { name: 'Close tab 2' }));
+    expect(tabs()).toEqual(['1 home *']);
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it('does nothing for close on tab 1', async () => {
+    const { user, prompt, echoes } = setup();
+
+    await user.type(prompt, 'close{Enter}');
+
+    expect(echoes()).toEqual(['> home']);
+    expect(tabs()).toEqual(['1 home *']);
+  });
+
+  it('opens the tab on a fresh load of a tab URL, over the home screen', () => {
+    window.history.replaceState(null, '', '/clients/acme');
+    const { echoes } = setup();
+
+    expect(tabs()).toEqual(['1 home', '2 acme *']);
+    expect(echoes()).toEqual(['> home']);
+    expect(tabView()).toBe('> clients acmeclients acme: not available yet.');
+  });
+
+  it('follows browser back to a tab URL and to tab 1', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'clients acme{Enter}about{Enter}');
+
+    window.history.back();
+    await waitFor(() => expect(tabs()).toEqual(['1 home', '2 acme *']));
+
+    window.history.back();
+    await waitFor(() => expect(tabs()).toEqual(['1 home *', '2 acme']));
+    expect(echoes()).toEqual(['> home', '> about', '> home']);
+  });
+});
+
+describe('Terminal tabs, history and focus', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('goes back even when switching tabs left two entries with the same URL', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'clients acme{Enter}abuot{Enter}');
+    expect(window.location.pathname).toBe('/');
+
+    window.history.back();
+
+    await waitFor(() => expect(echoes().at(-1)).toBe('> home'));
+    expect(echoes()).toEqual(['> home', '> abuot', '> home']);
+  });
+
+  it('gives tabs with the same label their own identity', async () => {
+    const errors: unknown[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => errors.push(args);
+    try {
+      const { user, prompt } = setup();
+      await user.type(prompt, 'clients acme{Enter}writing acme{Enter}');
+      await user.click(screen.getByRole('button', { name: 'Close tab 2' }));
+
+      expect(screen.getByRole('button', { name: '2 acme' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(errors.filter((e) => String(e).includes('same key'))).toEqual([]);
+    } finally {
+      console.error = original;
+    }
+  });
+
+  it("announces a tab's screen by inserting it into a live region that was already there", async () => {
+    const { user, prompt, view } = setup();
+    const live = view.container.querySelector('.tab-view');
+    expect(live).toHaveAttribute('aria-live', 'polite');
+
+    await user.type(prompt, 'clients acme{Enter}');
+
+    expect(view.container.querySelector('.tab-view')).toBe(live);
+    expect(live).toContainElement(screen.getByRole('region', { name: 'tab 2, acme' }));
+  });
+
+  it('announces output printed from another tab, where the log was hidden until now', async () => {
+    const { user, prompt } = setup();
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('');
+
+    await user.type(prompt, 'clients acme{Enter}about{Enter}');
+
+    expect(status).toHaveTextContent('about about: not available yet.');
+  });
+
+  it('announces a labelled image by its name, not its characters', async () => {
+    const { user, prompt } = setup();
+
+    await user.type(prompt, 'clients acme{Enter}home{Enter}');
+
+    const said = screen.getByRole('status').textContent ?? '';
+    expect(said).toContain('Web3nabled');
+    expect(said).not.toContain('█');
+  });
+
+  it('shows the latest output again when tab 1 is focused', async () => {
+    const scrolls: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolls.push(this);
+    };
+    try {
+      const { user, prompt, log } = setup();
+      await user.type(prompt, 'clients acme{Enter}');
+      scrolls.length = 0;
+
+      await user.click(screen.getByRole('button', { name: '1 home' }));
+
+      expect(scrolls).toEqual([log.lastElementChild]);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it('puts focus in the prompt after closing a tab with its button', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+
+    await user.click(screen.getByRole('button', { name: 'Close tab 2' }));
+
+    expect(prompt).toHaveFocus();
+  });
+
+  it('does not echo back into the hidden main terminal', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'clients acme{Enter}back{Enter}');
+
+    await waitFor(() => expect(echoes()).toEqual(['> home', '> home']));
   });
 });
