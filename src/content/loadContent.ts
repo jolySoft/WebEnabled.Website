@@ -140,8 +140,10 @@ export function loadContent(files: ContentFiles): Content {
   const paths = Object.keys(files)
     .filter((path) => !path.split('/').some((part) => part.startsWith('_')))
     .sort();
-  const matching = (pattern: RegExp) =>
-    paths.flatMap((path) => {
+
+  /** Builds one item per file matching `pattern`, skipping drafts and unreadable files. */
+  function collect<T>(pattern: RegExp, build: (entry: Entry, slugs: string[]) => T): T[] {
+    return paths.flatMap((path) => {
       const match = pattern.exec(path);
       if (!match) return [];
       const slugs = match.slice(1) as string[];
@@ -152,8 +154,10 @@ export function loadContent(files: ContentFiles): Content {
           `${path}: "${own}" must be lowercase words joined by hyphens, like acme-media`,
         );
       }
-      return [{ path, slugs }];
+      const entry = read(path);
+      return entry ? [build(entry, slugs)] : [];
     });
+  }
 
   const page = (path: string): Page | undefined => {
     const entry = read(path);
@@ -174,68 +178,48 @@ export function loadContent(files: ContentFiles): Content {
     })),
   };
 
-  const services: Service[] = matching(/^services\/([^/]+)\.md$/).flatMap(({ path, slugs }) => {
-    const entry = read(path);
-    if (!entry) return [];
-    const { fields, body } = entry;
-    const [slug = ''] = slugs;
+  const services = collect(/^services\/([^/]+)\.md$/, ({ fields, body }, [slug = '']): Service => {
     const name = fields.text('name');
     if (name && name !== slug) {
       fields.problem(`"name" is "${name}" but must match the file name, "${slug}"`);
     }
-    return [
-      {
-        slug,
-        name,
-        order: fields.number('order'),
-        summary: fields.text('summary'),
-        body,
-      },
-    ];
+    return { slug, name, order: fields.number('order'), summary: fields.text('summary'), body };
   });
 
-  const projects: Project[] = matching(/^clients\/([^/]+)\/projects\/([^/]+)\.md$/).flatMap(
-    ({ path, slugs }) => {
-      const entry = read(path);
-      if (!entry) return [];
-      const { fields, body } = entry;
-      const [client = '', slug = ''] = slugs;
+  const known = services.map((s) => s.slug);
+  const projects = collect(
+    /^clients\/([^/]+)\/projects\/([^/]+)\.md$/,
+    ({ fields, body }, [client = '', slug = '']): Project => {
       const index = `clients/${client}/index.md`;
       // A draft client's index.md is still in files; its projects are dropped with it.
       if (!(index in files)) fields.problem(`client "${client}" has no ${index}`);
       const projectServices = fields.textList('services');
-      const known = services.map((s) => s.slug);
       for (const name of projectServices.filter((n) => !known.includes(n))) {
         fields.problem(`unknown service "${name}" (known: ${known.join(', ')})`);
       }
-      return [
-        {
-          slug,
-          client,
-          title: fields.text('title'),
-          year: fields.text('year'),
-          role: fields.text('role'),
-          order: fields.number('order'),
-          services: projectServices,
-          body,
-          sections: projectSections(body),
-        },
-      ];
+      return {
+        slug,
+        client,
+        title: fields.text('title'),
+        year: fields.text('year'),
+        role: fields.text('role'),
+        order: fields.number('order'),
+        services: projectServices,
+        body,
+        sections: projectSections(body),
+      };
     },
   );
 
-  const clients: Client[] = matching(/^clients\/([^/]+)\/index\.md$/).flatMap(({ path, slugs }) => {
-    const entry = read(path);
-    if (!entry) return [];
-    const { fields, body } = entry;
-    const [slug = ''] = slugs;
-    const logoFile = fields.optionalText('logo');
-    const logo = logoFile && files[`clients/${slug}/${logoFile}`];
-    if (logoFile && logo === undefined) {
-      fields.problem(`logo file "${logoFile}" not found in clients/${slug}/`);
-    }
-    return [
-      {
+  const clients = collect(
+    /^clients\/([^/]+)\/index\.md$/,
+    ({ fields, body }, [slug = '']): Client => {
+      const logoFile = fields.optionalText('logo');
+      const logo = logoFile && files[`clients/${slug}/${logoFile}`];
+      if (logoFile && logo === undefined) {
+        fields.problem(`logo file "${logoFile}" not found in clients/${slug}/`);
+      }
+      return {
         slug,
         name: fields.text('name'),
         sector: fields.text('sector'),
@@ -245,26 +229,14 @@ export function loadContent(files: ContentFiles): Content {
         logo: logo?.replace(/\s+$/, ''),
         body,
         projects: projects.filter((p) => p.client === slug).sort(byOrder),
-      },
-    ];
-  });
+      };
+    },
+  );
 
-  const articles: Article[] = matching(/^writing\/([^/]+)\.md$/).flatMap(({ path, slugs }) => {
-    const entry = read(path);
-    if (!entry) return [];
-    const { fields, body } = entry;
-    const [slug = ''] = slugs;
+  const articles = collect(/^writing\/([^/]+)\.md$/, ({ fields, body }, [slug = '']): Article => {
     const date = fields.text('date');
     if (date && !datePattern.test(date)) fields.problem(`"date" must be YYYY-MM-DD, not "${date}"`);
-    return [
-      {
-        slug,
-        title: fields.text('title'),
-        date,
-        summary: fields.text('summary'),
-        body,
-      },
-    ];
+    return { slug, title: fields.text('title'), date, summary: fields.text('summary'), body };
   });
 
   if (problems.length > 0) throw new ContentError(problems);
