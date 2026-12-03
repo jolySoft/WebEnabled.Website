@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Content } from '../content/types.ts';
-import { knownSlugs, pathToRoute, placement, routeToCommand, routeToPath } from './routes.ts';
+import {
+  allRoutes,
+  knownSlugs,
+  pathToRoute,
+  placement,
+  routeToCommand,
+  routeToPath,
+} from './routes.ts';
 import type { Known, Route } from './types.ts';
 
 const known: Known = {
@@ -74,5 +81,16 @@ describe('knownSlugs', () => {
       clients: { acme: ['billing-rebuild'] },
       articles: ['on-teams'],
     });
+  });
+});
+
+describe('allRoutes', () => {
+  it('lists every screen the known slugs allow, each mapping to a path and back', () => {
+    const routes = allRoutes(known);
+
+    expect(routes).toEqual(expect.arrayContaining(table.map(([route]) => route)));
+    // The table names one service and one client; `engineering` and `globex` are the other two.
+    expect(routes).toHaveLength(table.length + 2);
+    for (const route of routes) expect(pathToRoute(routeToPath(route), known)).toEqual(route);
   });
 });

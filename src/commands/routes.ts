@@ -28,10 +28,39 @@ export function routeToPath(route: Route): string {
   }
 }
 
-/** The command is the path without its leading slash, with the first slash as a space. */
-export function routeToCommand(route: Route): string {
-  const path = routeToPath(route);
+/**
+ * A command is its path without the leading slash, with the first slash as a
+ * space; `home` is `/` (SPEC §4). Typed spaces may stand in for every slash.
+ */
+export function commandToPath(command: string): string {
+  return command === 'home' ? '/' : `/${command.replaceAll(' ', '/')}`;
+}
+
+export function pathToCommand(path: string): string {
   return path === '/' ? 'home' : path.slice(1).replace('/', ' ');
+}
+
+export function routeToCommand(route: Route): string {
+  return pathToCommand(routeToPath(route));
+}
+
+/** Every screen the known slugs allow, in the order of the SPEC §4 table. */
+export function allRoutes(known: Known): Route[] {
+  return [
+    { screen: 'home' },
+    { screen: 'about' },
+    { screen: 'services' },
+    ...known.services.map((name): Route => ({ screen: 'service', name })),
+    { screen: 'clients' },
+    ...Object.entries(known.clients).flatMap(([client, projects]): Route[] => [
+      { screen: 'client', client },
+      ...projects.map((project): Route => ({ screen: 'project', client, project })),
+    ]),
+    { screen: 'writing' },
+    ...known.articles.map((slug): Route => ({ screen: 'article', slug })),
+    { screen: 'contact' },
+    { screen: 'cv' },
+  ];
 }
 
 /** Screens whose path is a single word. */
@@ -39,9 +68,6 @@ const listScreens = ['about', 'services', 'clients', 'writing', 'contact', 'cv']
 type ListScreen = (typeof listScreens)[number];
 const isListScreen = (word: string): word is ListScreen =>
   (listScreens as readonly string[]).includes(word);
-
-/** Screens that open in a tab rather than printing in the main terminal. */
-const tabScreens: readonly Route['screen'][] = ['service', 'client', 'project', 'article'];
 
 export function pathToRoute(path: string, known: Known): Route | undefined {
   if (!path.startsWith('/')) return undefined;
@@ -69,7 +95,7 @@ export function pathToRoute(path: string, known: Known): Route | undefined {
   return undefined;
 }
 
-/** Lists print in the main terminal; a single item opens in a tab (SPEC §3, §4). */
+/** One-word paths print in the main terminal; deeper ones open a tab (SPEC §3, §4). */
 export function placement(route: Route): 'main' | 'tab' {
-  return tabScreens.includes(route.screen) ? 'tab' : 'main';
+  return routeToPath(route).split('/').length > 2 ? 'tab' : 'main';
 }
