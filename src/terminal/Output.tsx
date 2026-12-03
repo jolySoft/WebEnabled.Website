@@ -1,11 +1,27 @@
 import banner from '../../design_assets/logo/banner.txt?raw';
 import type { Content } from '../content/types.ts';
 import { commandText } from '../commands/parseCommand.ts';
+import { ContactLinks, Empty, PageBody, TitledPage } from './screens.tsx';
 import type { Printed } from './session.ts';
 
 /** What one command prints. Each screen that is built adds a case here. */
 export function Output({ command, content }: { command: Printed; content: Content }) {
-  if (command.kind === 'show' && command.route.screen === 'home') return <Home content={content} />;
+  if (command.kind === 'show') {
+    switch (command.route.screen) {
+      case 'home':
+        return <Home content={content} />;
+      case 'about':
+        return content.about ? <TitledPage page={content.about} /> : <Empty command="about" />;
+      case 'contact':
+        return content.contact?.links.length ? (
+          <ContactLinks contact={content.contact} />
+        ) : (
+          <Empty command="contact" />
+        );
+      case 'cv':
+        return content.cv ? <PageBody page={content.cv} /> : <Empty command="cv" />;
+    }
+  }
   if (command.kind === 'unknown') {
     return (
       <p className="message">
@@ -31,7 +47,7 @@ export function Output({ command, content }: { command: Printed; content: Conten
 
 function Home({ content: { home } }: { content: Content }) {
   return (
-    <>
+    <div className="blocks spaced">
       {/* One element for the whole logo, so it reads as "Web3nabled" (SPEC §10, §12). */}
       <div className="banner" role="img" aria-label="Web3nabled">
         {banner.trimEnd()}
@@ -48,6 +64,6 @@ function Home({ content: { home } }: { content: Content }) {
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

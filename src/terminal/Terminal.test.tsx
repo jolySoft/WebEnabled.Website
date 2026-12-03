@@ -21,6 +21,18 @@ const globex: Client = { ...acme, slug: 'globex', name: 'Globex' };
 const article = { slug: 'acme', title: 'On Acme', date: '2026-01-01', summary: '', body: '' };
 
 const content = contentWith({
+  about: {
+    title: 'about',
+    html: '<p>Fixture bio.</p>\n<h3>how I work</h3>\n<p>Fixture way.</p>\n',
+    next: ['services', 'cv', 'cv'],
+  },
+  cv: { title: 'cv', html: '<p>Fixture CV summary.</p>\n', next: [] },
+  contact: {
+    links: [
+      { label: 'email', text: 'me@example.com', href: 'mailto:me@example.com' },
+      { label: 'linkedin', text: 'linkedin.com/in/me', href: 'https://www.linkedin.com/in/me' },
+    ],
+  },
   clients: [acme, globex],
   articles: [article],
   home: {
@@ -32,14 +44,14 @@ const content = contentWith({
   },
 });
 
-function setup() {
+function setup(withContent = content) {
   const user = userEvent.setup();
-  const view = render(<Terminal content={content} />);
+  const view = render(<Terminal content={withContent} />);
   const prompt = screen.getByRole('textbox', { name: 'Command' });
   // The main scrollback is hidden while another tab is active.
   const log = screen.getByRole('log', { hidden: true });
   const echoes = () => [...log.querySelectorAll('.echo')].map((e) => e.textContent);
-  const lastOutput = () => log.lastElementChild?.textContent ?? '';
+  const lastOutput = () => (log.lastElementChild?.textContent ?? '').trim();
   return { user, view, prompt, log, echoes, lastOutput };
 }
 
@@ -117,9 +129,9 @@ describe('Terminal running commands', () => {
   it('says when a command is not available yet', async () => {
     const { user, prompt, lastOutput } = setup();
 
-    await user.type(prompt, 'About{Enter}');
+    await user.type(prompt, 'Help{Enter}');
 
-    expect(lastOutput()).toBe('> Aboutabout: not available yet.');
+    expect(lastOutput()).toBe('> Helphelp: not available yet.');
   });
 
   it('clears the scrollback', async () => {
@@ -165,12 +177,12 @@ describe('Terminal and the URL', () => {
   });
 
   it('starts from the URL as if its command had been typed, with its title', () => {
-    window.history.replaceState(null, '', '/about');
+    window.history.replaceState(null, '', '/services');
     const { echoes, lastOutput } = setup();
 
-    expect(echoes()).toEqual(['> about']);
-    expect(lastOutput()).toBe('> aboutabout: not available yet.');
-    expect(document.title).toBe('about · Web3nabled');
+    expect(echoes()).toEqual(['> services']);
+    expect(lastOutput()).toBe('> servicesservices: not available yet.');
+    expect(document.title).toBe('services · Web3nabled');
   });
 
   it('pushes the URL of a command that has one, once, and retitles the page', async () => {
@@ -425,9 +437,9 @@ describe('Terminal tabs, history and focus', () => {
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent('');
 
-    await user.type(prompt, 'clients acme{Enter}about{Enter}');
+    await user.type(prompt, 'clients acme{Enter}help{Enter}');
 
-    expect(status).toHaveTextContent('about about: not available yet.');
+    expect(status).toHaveTextContent('help help: not available yet.');
   });
 
   it('announces a labelled image by its name, not its characters', async () => {
@@ -473,5 +485,67 @@ describe('Terminal tabs, history and focus', () => {
     await user.type(prompt, 'clients acme{Enter}back{Enter}');
 
     await waitFor(() => expect(echoes()).toEqual(['> home', '> home']));
+  });
+});
+
+describe('Terminal prose screens', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('prints about: its title, formatted body and next commands', async () => {
+    const { user, prompt, log } = setup();
+
+    await user.type(prompt, 'about{Enter}');
+
+    const entry = log.lastElementChild as HTMLElement;
+    // One h1 for the page; screen titles are h2, and their sections h3.
+    expect(within(entry).getByRole('heading', { level: 2, name: 'about' })).toBeInTheDocument();
+    expect(within(entry).getByText('Fixture bio.')).toBeInTheDocument();
+    expect(
+      within(entry).getByRole('heading', { level: 3, name: 'how I work' }),
+    ).toBeInTheDocument();
+    expect(within(entry).getByText('next').parentElement).toHaveTextContent('next services cv cv');
+  });
+
+  it('prints contact as labelled links', async () => {
+    const { user, prompt, log } = setup();
+
+    await user.type(prompt, 'contact{Enter}');
+
+    const entry = log.lastElementChild as HTMLElement;
+    expect(within(entry).getByRole('link', { name: 'me@example.com' })).toHaveAttribute(
+      'href',
+      'mailto:me@example.com',
+    );
+    expect(within(entry).getByText('linkedin')).toBeInTheDocument();
+    expect(within(entry).getByRole('link', { name: 'linkedin.com/in/me' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/me',
+    );
+  });
+
+  it('prints the cv summary', async () => {
+    const { user, prompt, lastOutput } = setup();
+
+    await user.type(prompt, 'cv{Enter}');
+
+    expect(lastOutput()).toBe('> cvFixture CV summary.');
+  });
+
+  it('says contact has nothing yet when it lists no links', async () => {
+    const { user, prompt, lastOutput } = setup(contentWith({ contact: { links: [] } }));
+
+    await user.type(prompt, 'contact{Enter}');
+
+    expect(lastOutput()).toBe('> contactcontact: nothing here yet.');
+  });
+
+  it.each(['about', 'contact', 'cv'])('says when %s has no content yet', async (command) => {
+    const { user, prompt, lastOutput } = setup(contentWith());
+
+    await user.type(prompt, `${command}{Enter}`);
+
+    expect(lastOutput()).toBe(`> ${command}${command}: nothing here yet.`);
   });
 });

@@ -73,16 +73,41 @@
 }
 
 .scrollback,
-.entry {
+.entry,
+.blocks {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
 }
 
+/* An echo sits 8 px above short output (reference/html/contact-cv-error.html);
+   screens with their own blocks, home and about, sit 24 px below it. */
+.entry {
+  gap: var(--space-2);
+}
+
+.spaced {
+  margin-top: var(--space-4);
+}
+
+/* A title and the start of its page sit close (reference/html/about.html). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.page .next {
+  margin-top: var(--space-4);
+}
+
 .echo,
 .message,
 .tagline,
-.muted {
+.muted,
+.title,
+.next,
+.links {
   margin: 0;
 }
 
@@ -153,4 +178,66 @@
   color: var(--color-text);
   font: inherit;
   caret-color: var(--color-accent);
+}
+
+/* A screen's title looks like the reference's h1, though it is an h2: the
+   page has one h1. Headings carry a # prefix in the accent colour (SPEC §9);
+   prose headings sit a level down, so ## in Markdown is an h3. */
+.title {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+}
+
+:is(.title, .prose h2, .prose h3)::before {
+  color: var(--color-accent);
+}
+
+.title::before,
+.prose h2::before {
+  content: '# ';
+}
+
+.prose h3::before {
+  content: '## ';
+}
+
+.prose {
+  max-width: var(--prose-max-width);
+}
+
+.prose > * {
+  margin: 0;
+}
+
+.prose > * + * {
+  margin-top: var(--space-2);
+}
+
+.prose > * + :is(h2, h3, h4) {
+  margin-top: var(--space-5);
+}
+
+.prose > :is(h2, h3, h4) + * {
+  margin-top: var(--space-1);
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 2ch;
+}
+
+.links div {
+  display: grid;
+  grid-template-columns: 12ch minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--row-height-command);
+}
+
+.links dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
