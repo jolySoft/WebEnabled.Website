@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import { parseCommand } from '../commands/parseCommand.ts';
 import { parseFrontMatter, type Parsed } from './frontMatter.ts';
 import type {
   Article,
@@ -92,8 +93,11 @@ class Fields {
     return [];
   }
 
+  /** A list of names that may be missing or empty. */
   optionalTextList(key: string): string[] {
-    return this.data[key] == null ? [] : this.textList(key);
+    const value = this.data[key];
+    if (value == null || (Array.isArray(value) && value.length === 0)) return [];
+    return this.textList(key);
   }
 
   optionalList(key: string): Fields[] {
@@ -105,10 +109,23 @@ class Fields {
 interface Entry {
   fields: Fields;
   body: string;
+  /** The body as HTML, rendered once here for every model that shows it. */
+  html: string;
 }
 
 /** Markdown to HTML at build time (ADR 0005). The content is the owner's, so it is trusted. */
-const toHtml = (markdown: string) => marked.parse(markdown, { async: false });
+/**
+ * Markdown to HTML at build time (ADR 0005). Headings move down a level: the
+ * page has one h1 and each screen's title is an h2. The content is the owner's,
+ * so it is trusted.
+ */
+const toHtml = (markdown: string) =>
+  marked
+    .parse(markdown, { async: false })
+    .replace(
+      /<(\/?)h([1-5])\b/g,
+      (_, slash: string, level: string) => `<${slash}h${Number(level) + 1}`,
+    );
 
 const sectionKeys: Record<string, keyof ProjectSections> = {
   'the problem': 'problem',
@@ -183,7 +200,8 @@ export function loadContent(files: ContentFiles): Content {
     if (!(path in files)) return undefined;
     const parsed = parse(path);
     if (!parsed || parsed.data.draft === true) return undefined;
-    return { fields: new Fields(path, parsed.data, problems), body: parsed.body };
+    const { data, body } = parsed;
+    return { fields: new Fields(path, data, problems), body, html: toHtml(body) };
   }
 
   // Excluded like an underscore: a draft client's index.md hides its whole folder.
@@ -218,9 +236,9 @@ export function loadContent(files: ContentFiles): Content {
     return (
       entry && {
         title: entry.fields.text('title'),
-        body: entry.body,
-        html: toHtml(entry.body),
-        next: entry.fields.optionalTextList('next'),
+        html: entry.html,
+        // Only about has a "next" row (reference/html/about.html).
+        next: path === 'about.md' ? entry.fields.optionalTextList('next') : [],
       }
     );
   };
@@ -304,6 +322,18 @@ export function loadContent(files: ContentFiles): Content {
     if (date && !isDate(date)) fields.problem(`"date" must be YYYY-MM-DD, not "${date}"`);
     return { slug, title: fields.text('title'), date, summary: fields.text('summary'), body };
   });
+
+  // about's "next" names commands; a typo would show a command that doesn't run.
+  const slugs = {
+    services: services.map((s) => s.slug),
+    clients: Object.fromEntries(clients.map((c) => [c.slug, c.projects.map((p) => p.slug)])),
+    articles: articles.map((a) => a.slug),
+  };
+  for (const command of about?.next ?? []) {
+    if (parseCommand(command, slugs).kind === 'unknown') {
+      problems.push(`about.md: "${command}" in next is not a command`);
+    }
+  }
 
   if (problems.length > 0) throw new ContentError(problems);
 

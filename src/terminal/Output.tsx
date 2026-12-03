@@ -1,7 +1,7 @@
 import banner from '../../design_assets/logo/banner.txt?raw';
 import type { Content } from '../content/types.ts';
 import { commandText } from '../commands/parseCommand.ts';
-import { About, ContactLinks, Cv } from './screens.tsx';
+import { ContactLinks, Empty, PageBody, TitledPage } from './screens.tsx';
 import type { Printed } from './session.ts';
 
 /** What one command prints. Each screen that is built adds a case here. */
@@ -11,11 +11,15 @@ export function Output({ command, content }: { command: Printed; content: Conten
       case 'home':
         return <Home content={content} />;
       case 'about':
-        return <About about={content.about} />;
+        return content.about ? <TitledPage page={content.about} /> : <Empty command="about" />;
       case 'contact':
-        return <ContactLinks contact={content.contact} />;
+        return content.contact?.links.length ? (
+          <ContactLinks contact={content.contact} />
+        ) : (
+          <Empty command="contact" />
+        );
       case 'cv':
-        return <Cv cv={content.cv} />;
+        return content.cv ? <PageBody page={content.cv} /> : <Empty command="cv" />;
     }
   }
   if (command.kind === 'unknown') {
@@ -43,7 +47,7 @@ export function Output({ command, content }: { command: Printed; content: Conten
 
 function Home({ content: { home } }: { content: Content }) {
   return (
-    <div className="blocks">
+    <div className="blocks spaced">
       {/* One element for the whole logo, so it reads as "Web3nabled" (SPEC §10, §12). */}
       <div className="banner" role="img" aria-label="Web3nabled">
         {banner.trimEnd()}

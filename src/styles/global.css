@@ -52,3 +52,9 @@ h1 {
 [hidden] {
   display: none !important;
 }
+
+/* External links are ordinary links, in the accent colour (SPEC §6). */
+a {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-bold);
+}

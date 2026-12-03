@@ -6,22 +6,23 @@ function Prose({ html }: { html: string }) {
   return <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** What a screen prints when its content file is missing (SPEC §11). */
+/** What a screen prints when its content is missing (SPEC §11). */
 export function Empty({ command }: { command: string }) {
   return <p className="muted">{command}: nothing here yet.</p>;
 }
 
-export function About({ about }: { about: Page | undefined }) {
-  if (!about) return <Empty command="about" />;
+/** A page with its title, as about shows it (reference/html/about.html). */
+export function TitledPage({ page }: { page: Page }) {
   return (
-    <div className="blocks">
-      <h1 className="title">{about.title}</h1>
-      <Prose html={about.html} />
-      {about.next.length > 0 && (
+    <div className="page spaced">
+      <h2 className="title">{page.title}</h2>
+      <Prose html={page.html} />
+      {page.next.length > 0 && (
         <p className="next">
           <span className="muted">next</span>
-          {about.next.map((command) => (
-            <Fragment key={command}>
+          {page.next.map((command, i) => (
+            // Position, not command: a command may be listed twice.
+            <Fragment key={i}>
               {' '}
               <span className="command">{command}</span>
             </Fragment>
@@ -32,12 +33,16 @@ export function About({ about }: { about: Page | undefined }) {
   );
 }
 
-export function ContactLinks({ contact }: { contact: Contact | undefined }) {
-  if (!contact) return <Empty command="contact" />;
+/** A page's body alone, as cv shows it (reference/html/contact-cv-error.html). */
+export function PageBody({ page }: { page: Page }) {
+  return <Prose html={page.html} />;
+}
+
+export function ContactLinks({ contact }: { contact: Contact }) {
   return (
     <dl className="links">
-      {contact.links.map(({ label, text, href }) => (
-        <div key={label}>
+      {contact.links.map(({ label, text, href }, i) => (
+        <div key={i}>
           <dt className="muted">{label}</dt>
           <dd>
             <a href={href}>{text}</a>
@@ -46,8 +51,4 @@ export function ContactLinks({ contact }: { contact: Contact | undefined }) {
       ))}
     </dl>
   );
-}
-
-export function Cv({ cv }: { cv: Page | undefined }) {
-  return cv ? <Prose html={cv.html} /> : <Empty command="cv" />;
 }

@@ -14,7 +14,6 @@ export interface Home {
 /** A screen that is a title and Markdown text: about, cv. */
 export interface Page {
   title: string;
-  body: string;
   /** The body rendered to HTML at build time (ADR 0005). */
   html: string;
   /** Commands suggested after the page, such as about's "next" row. */
