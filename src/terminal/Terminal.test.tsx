@@ -430,6 +430,16 @@ describe('Terminal tabs, history and focus', () => {
     expect(status).toHaveTextContent('> aboutabout: not available yet.');
   });
 
+  it('announces a labelled image by its name, not its characters', async () => {
+    const { user, prompt } = setup();
+
+    await user.type(prompt, 'clients acme{Enter}home{Enter}');
+
+    const said = screen.getByRole('status').textContent ?? '';
+    expect(said).toContain('Web3nabled');
+    expect(said).not.toContain('█');
+  });
+
   it('shows the latest output again when tab 1 is focused', async () => {
     const scrolls: Element[] = [];
     const original = Element.prototype.scrollIntoView;
