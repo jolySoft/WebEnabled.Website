@@ -19,28 +19,32 @@ on:
     # edited covers a PR retargeted to main; the job skips other edits (title, body).
     types: [opened, reopened, synchronize, ready_for_review, edited]
 
-concurrency:
-  group: copilot-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 # The job uses GH_PR_TOKEN, not GITHUB_TOKEN, so it needs no workflow permissions.
 permissions: {}
 
 jobs:
   request:
-    name: Request Copilot review
+    name: Copilot review of head
     # Fork PRs are skipped: under pull_request_target they would run with the token.
     # Dependabot PRs are small dependency bumps, reviewed by CI.
+    # Edits that do not change the base (title, body) are skipped, except when re-run by hand.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
-      (github.event.action != 'edited' || github.event.changes.base != null)
+      (github.event.action != 'edited' || github.event.changes.base != null ||
+       github.run_attempt > 1)
+    # On the job, not the workflow, so a skipped run (a body edit) never cancels a real one.
+    # A new push cancels the run for the older head.
+    concurrency:
+      group: copilot-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     environment: copilot-review
-    timeout-minutes: 5
+    # Copilot usually takes about 10 minutes.
+    timeout-minutes: 30
     steps:
       # Checks out nothing and runs no PR code: it only calls the GitHub API.
-      - name: Request a review of the current head
+      - name: Request a review and wait for one of the current head
         env:
           GH_TOKEN: ${{ secrets.GH_PR_TOKEN }}
           REPO: ${{ github.repository }}
@@ -52,26 +56,40 @@ jobs:
             echo "::error::GH_PR_TOKEN is not set, so Copilot cannot be asked to review this PR."
             exit 1
           fi
-          # Adds Copilot as a reviewer. GitHub records the request in the timeline but does not list
-          # bots in requested_reviewers, so the response cannot confirm it.
-          gh api -X POST "repos/$REPO/pulls/$PR/requested_reviewers" \
-            -f 'reviewers[]=copilot-pull-request-reviewer[bot]' > /dev/null
-          # Confirm from the timeline: Copilot has reviewed this head commit, or its latest review
-          # request is newer than its latest review (so a review is on its way). A request is
-          # ignored while one is already pending, so the pending request may predate this run.
-          gh api --paginate "repos/$REPO/issues/$PR/timeline?per_page=100" > timeline.json
-          verdict=$(jq -rs --arg head "$HEAD_SHA" '
-            add
-            | ([.[] | select(.event == "reviewed" and (.user.login | test("copilot"; "i")))]) as $reviews
-            | ([.[] | select(.event == "review_requested" and ((.requested_reviewer.login // "") | test("copilot"; "i")))
-                | .created_at] | max) as $requested
-            | ([$reviews[] | .submitted_at] | max) as $reviewed
-            | if any($reviews[]; .commit_id == $head) then "reviewed"
-              elif $requested != null and ($reviewed == null or $requested > $reviewed) then "pending"
-              else "missing" end' timeline.json)
-          echo "Copilot review of $HEAD_SHA: $verdict"
-          if [ "$verdict" = missing ]; then
-            echo "::error::Copilot was not added as a reviewer. Check GH_PR_TOKEN is valid and its owner has Copilot code review."
-            exit 1
-          fi
-          echo "Copilot review requested for PR #$PR." >> "$GITHUB_STEP_SUMMARY"
+          started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+          request() {
+            gh api -X POST "repos/$REPO/pulls/$PR/requested_reviewers" \
+              -f 'reviewers[]=copilot-pull-request-reviewer[bot]' > /dev/null
+            echo "Requested a Copilot review at $(date -u +%H:%M:%S)."
+          }
+
+          # Copilot reviews submitted since this run started: "<commit sha> <submitted at>" per line.
+          # GitHub does not list bots in requested_reviewers and can silently drop a request, so
+          # only a submitted review proves anything.
+          reviews_since_start() {
+            gh api --paginate "repos/$REPO/pulls/$PR/reviews?per_page=100" \
+              --jq ".[] | select((.user.login | test(\"copilot\"; \"i\")) and .submitted_at >= \"$started\")
+                    | \"\(.commit_id) \(.submitted_at)\""
+          }
+
+          request
+          handled=""
+          for _ in $(seq 1 50); do
+            sleep 30
+            reviews=$(reviews_since_start)
+            if grep -q "^$HEAD_SHA " <<<"$reviews"; then
+              echo "Copilot reviewed $HEAD_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            # A review of an older head means the request was taken by work already in progress.
+            # Ask again once per stale review.
+            latest=$(tail -n 1 <<<"$reviews")
+            if [ -n "$latest" ] && [ "$latest" != "$handled" ]; then
+              echo "Copilot reviewed an older commit (${latest%% *}); asking again for $HEAD_SHA."
+              handled=$latest
+              request
+            fi
+          done
+          echo "::error::No Copilot review of $HEAD_SHA within 25 minutes. Check GH_PR_TOKEN is valid and its owner has Copilot code review."
+          exit 1

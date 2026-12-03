@@ -132,7 +132,7 @@ New slices (for example the deployment slices) get a section in `docs/BUILD_PLAN
 
 ## Review
 
-GitHub Copilot reviews every PR, following `.github/copilot-instructions.md`, and approves when it finds nothing high or medium. Claude's PRs get their review from the **Copilot review** workflow, because the ruleset only requests one for authors with Copilot (see "Copilot code review" in `docs/CI.md`). If that workflow's run on the latest push failed or no Copilot review of the head commit arrives within about 15 minutes, Claude reports it rather than waiting indefinitely.
+GitHub Copilot reviews every PR, following `.github/copilot-instructions.md`, and approves when it finds nothing high or medium. Claude's PRs get their review from the **Copilot review** workflow, because the ruleset only requests one for authors with Copilot (see "Copilot code review" in `docs/CI.md`). Its job, **Copilot review of head**, passes only once Copilot has reviewed the current head commit. If it fails, Claude reports it rather than waiting indefinitely.
 
 For each Copilot comment, Claude either fixes it in a new commit (test-first if behaviour changes) or replies with the reason for not changing it. In both cases Claude replies on the thread and resolves it. Copilot cannot see thread replies, so a reason for not changing something also goes in the PR description or the code, where the next review sees it. Each push triggers a fresh review; after a round with replies only and no push, Claude re-runs the latest **Copilot review** workflow run to get one. Approval means a submitted `APPROVED` review on the current head commit, nothing else. Once hands-off merging is set up, that approval plus green gates merges the PR (see `docs/CI.md`). Until then the owner merges.
 
