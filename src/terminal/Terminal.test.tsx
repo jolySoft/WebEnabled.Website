@@ -928,6 +928,17 @@ describe('Terminal prompt keyboard', () => {
     expect(echoes()).toEqual(['> home', '> c']);
   });
 
+  it('moves focus on with Tab once the candidates are listed and nothing can advance', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'c{Tab}');
+    expect(prompt).toHaveFocus();
+
+    await user.tab();
+
+    expect(prompt).not.toHaveFocus();
+    expect(echoes()).toEqual(['> home', '> c']);
+  });
+
   it('lets Tab move focus on when there is nothing to complete', async () => {
     const { user, prompt } = setup();
     await user.type(prompt, 'xyz');
@@ -955,6 +966,15 @@ describe('Terminal prompt keyboard', () => {
     });
     afterEach(() => {
       vi.unstubAllGlobals();
+    });
+
+    it('focuses the prompt after a mouse tap that changes nothing', async () => {
+      const { user, prompt } = setup();
+      await user.type(prompt, 'cl{Tab}');
+
+      await user.click(screen.getByRole('button', { name: 'close' }));
+
+      await waitFor(() => expect(prompt).toHaveFocus());
     });
 
     it('focuses the prompt on load, and again after a mouse tap', async () => {
