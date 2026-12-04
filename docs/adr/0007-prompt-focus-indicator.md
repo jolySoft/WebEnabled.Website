@@ -11,7 +11,9 @@ WCAG 2.4.7 needs focus to be visible, not drawn as an outline. The prompt alread
 
 ## Decision
 
-- The prompt input has no outline when focused. Its accent caret, shown only while it has focus, is its focus indicator.
+- The prompt input has no visible outline when focused. Its accent caret, shown only while it has focus, is its focus indicator.
+- Selected text in the prompt is in inverse video (accent background), so focus stays plain when the caret is hidden by a selection, as after tabbing into a prompt holding text.
+- The outline is transparent rather than removed, so forced-colors modes (Windows High Contrast) still paint a ring.
 - Every other control keeps the SPEC §12 ring.
 
 ## Consequences
@@ -19,3 +21,4 @@ WCAG 2.4.7 needs focus to be visible, not drawn as an outline. The prompt alread
 - The prompt looks like a terminal prompt, as in the references.
 - Under reduced motion the `_` still shows while focused; it just doesn't blink.
 - The exception is the prompt alone; a new text input would need its own decision.
+- SPEC §12 names the exception and points here.

@@ -195,9 +195,16 @@
 }
 
 /* No focus box on the prompt: its accent caret, shown only while it has focus,
-   is its focus indicator (ADR 0007). Every other control keeps the ring. */
+   is its focus indicator (ADR 0007), with selected text in inverse video.
+   Every other control keeps the ring. The outline is transparent rather than
+   none, so forced-colors modes still paint it. */
 .prompt input:focus-visible {
-  outline: none;
+  outline-color: transparent;
+}
+
+.prompt input::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 /* A screen's title looks like the reference's h1, though it is an h2: the
