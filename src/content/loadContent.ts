@@ -9,6 +9,8 @@ import type {
   Content,
   Help,
   Home,
+  ListCopy,
+  Lists,
   Page,
   Project,
   ProjectSections,
@@ -93,6 +95,16 @@ class Fields {
     }
     this.missing(key, 'a list');
     return [];
+  }
+
+  /** A mapping, read with its own Fields. */
+  mapping(key: string): Fields {
+    const value = this.data[key];
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      return new Fields(`${this.path} ${key}`, value as Record<string, unknown>, this.problems);
+    }
+    this.missing(key, 'a mapping');
+    return new Fields(`${this.path} ${key}`, {}, []);
   }
 
   /** A mapping of names to text, such as help.md's command descriptions; bad entries are named. */
@@ -267,6 +279,8 @@ export function loadContent(files: ContentFiles): Content {
         html: entry.html,
         // Only about has a "next" row (reference/html/about.html).
         next: path === 'about.md' ? entry.fields.optionalTextList('next') : [],
+        // Only cv has a download row (reference/html/contact-cv-error.html).
+        download: path === 'cv.md' ? entry.fields.optionalText('download') : undefined,
       }
     );
   };
@@ -296,6 +310,21 @@ export function loadContent(files: ContentFiles): Content {
     }
     help = { shows, keys: fields.text('keys'), html: helpEntry.html };
   }
+
+  // lists.md: the lines around the services, clients and writing lists.
+  const listCopy = (list: Fields): ListCopy => ({
+    intro: list.text('intro'),
+    footnote: list.text('footnote'),
+    empty: list.text('empty'),
+  });
+  const listsFields = read('lists.md')?.fields;
+  const clientsCopy = listsFields?.mapping('clients');
+  const lists: Lists | undefined = listsFields &&
+    clientsCopy && {
+      services: listCopy(listsFields.mapping('services')),
+      clients: { ...listCopy(clientsCopy), projects: clientsCopy.text('projects') },
+      writing: listCopy(listsFields.mapping('writing')),
+    };
 
   const contactEntry = read('contact.md');
   const contact: Contact | undefined = contactEntry && {
@@ -382,6 +411,8 @@ export function loadContent(files: ContentFiles): Content {
 
   return {
     help,
+    lists,
+    cvPdf: 'cv.pdf' in files,
     home,
     about,
     cv,

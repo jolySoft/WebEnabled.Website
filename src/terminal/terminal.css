@@ -265,6 +265,7 @@
 /* Only the screen's own parts: prose inside keeps its spacing. */
 .heading-group > :is(h3, p),
 .rows-block > p,
+.list-screen > p,
 .case > p,
 .logo {
   margin: 0;
@@ -303,6 +304,39 @@
   column-gap: 2ch;
   align-items: center;
   min-height: var(--row-height-list);
+}
+
+/* List screens (reference/html/services-list.html, clients-list.html). */
+.rows.services-list .row {
+  grid-template-columns: 12ch minmax(0, 1fr);
+}
+
+.services-list .row-title {
+  color: var(--color-accent);
+}
+
+.services-list .row-detail {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.rows.counted .row {
+  grid-template-columns: 2ch minmax(0, 28ch) minmax(0, 20ch) minmax(0, 14ch) minmax(0, 12ch);
+}
+
+/* An article's date is ten characters. */
+.rows.dated .row {
+  grid-template-columns: 2ch minmax(0, 1fr) minmax(0, 28ch) minmax(0, 10ch);
+}
+
+.list-screen .rows-block > p {
+  max-width: 72ch;
+}
+
+/* Footnotes under a list or table are small, as in the references. */
+.footnote,
+.help .prose {
+  font-size: var(--font-size-small);
 }
 
 .rows .row > span:not(.visually-hidden) {
@@ -481,7 +515,6 @@
 /* The footnote is muted and smaller, as in the reference. */
 .help .prose {
   color: var(--color-text-muted);
-  font-size: var(--font-size-small);
 }
 
 .help-table th {
@@ -594,5 +627,22 @@
 
   .row-year {
     grid-area: year;
+  }
+
+  /* Lists: a client's project count gives way; a service's line goes under its name. */
+  .rows.counted .row,
+  .rows.dated .row {
+    grid-template-columns: 2ch minmax(0, 1fr) auto;
+  }
+
+  .row-count {
+    display: none;
+  }
+
+  .rows.services-list .row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'title'
+      'detail';
   }
 }

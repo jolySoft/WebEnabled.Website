@@ -15,11 +15,11 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 04 | Content loading | done | #7 | #32 |
 | 05 | Command parser | done | #8 | #34 |
 | 06 | Terminal shell: scrollback, prompt, `home`, `clear` | done | #9 | #36 |
-| 06b | Help | in review | #35 | #47 |
+| 06b | Help | done | #35 | #47 |
 | 07 | URLs and history | done | #10 | #37 |
 | 08 | Tabs | done | #11 | #38 |
 | 09 | Prose screens: `about`, `contact`, `cv` | done | #12 | #40 |
-| 09b | List screens and the CV download | todo | #39 | |
+| 09b | List screens and the CV download | in review | #39 | #48 |
 | 10 | Tab screens | done | #13 | #41 |
 | 11 | Tappable commands | done | #14 | #42 |
 | 12 | Prompt keyboard: history, completion, focus | done | #15 | #43 |

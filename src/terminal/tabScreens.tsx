@@ -3,35 +3,62 @@ import type { Article, Client, Content, Project, Service } from '../content/type
 import { CommandButton } from './CommandButton.tsx';
 import { Prose } from './screens.tsx';
 
-interface Row {
+export interface Row {
   key: string;
   /** What tapping the row runs. */
   command: string;
   title: string;
   detail: string;
-  year: string;
+  /** A client's project count, in its own column (reference/html/clients-list.html). */
+  count?: string;
+  year?: string;
 }
 
-/** A labelled, numbered list of projects (the reference's project rows). */
-function Rows({ label, rows }: { label: string; rows: Row[] }) {
+/**
+ * A labelled list of rows (the reference's project rows), numbered unless
+ * `numbered` is false. The label is shown above the list unless `hideLabel` is
+ * set, when it only names the list. `className` picks a list's own columns.
+ */
+export function Rows({
+  label,
+  rows,
+  hideLabel = false,
+  numbered = true,
+  className,
+}: {
+  label: string;
+  rows: Row[];
+  hideLabel?: boolean;
+  numbered?: boolean;
+  className?: string;
+}) {
   const id = useId();
   return (
     <div className="rows-block">
-      <p className="muted" id={id}>
-        {label}
-      </p>
-      <ol className="rows" aria-labelledby={id}>
+      {!hideLabel && (
+        <p className="muted" id={id}>
+          {label}
+        </p>
+      )}
+      <ol
+        className={className ? `rows ${className}` : 'rows'}
+        aria-labelledby={hideLabel ? undefined : id}
+        aria-label={hideLabel ? label : undefined}
+      >
         {rows.map((row, i) => (
           <li key={row.key}>
             <CommandButton command={row.command} className="row">
               {/* Hidden separators give the row a readable name: "1, Title, Acme, 2024". */}
-              <span className="row-number accent strong">{i + 1}</span>
-              <span className="visually-hidden">, </span>
-              <span className="row-title strong">{row.title}</span>
-              <span className="visually-hidden">, </span>
-              <span className="row-detail muted">{row.detail}</span>
-              <span className="visually-hidden">, </span>
-              <span className="row-year muted">{row.year}</span>
+              {joined(
+                [
+                  numbered && <span className="row-number accent strong">{i + 1}</span>,
+                  <span className="row-title strong">{row.title}</span>,
+                  <span className="row-detail muted">{row.detail}</span>,
+                  row.count !== undefined && <span className="row-count muted">{row.count}</span>,
+                  row.year !== undefined && <span className="row-year muted">{row.year}</span>,
+                ],
+                <span className="visually-hidden">, </span>,
+              )}
             </CommandButton>
           </li>
         ))}
@@ -50,7 +77,7 @@ const row = (project: Project, detail = project.services.join(', ')): Row => ({
 });
 
 /** `nodes` with `separator` between them, leaving out empty ones. */
-function joined(nodes: ReactNode[], separator: string) {
+function joined(nodes: ReactNode[], separator: ReactNode) {
   return nodes
     .filter((node) => node !== '' && node != null && node !== false)
     .map((node, i) => (

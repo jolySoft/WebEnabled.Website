@@ -131,12 +131,12 @@ describe('Terminal running commands', () => {
     expect(lastOutput()).toBe('> xyzzy! Unknown command: xyzzy. Type help for the full list.');
   });
 
-  it('says when a command is not available yet', async () => {
+  it('says when a list has nothing in it', async () => {
     const { user, prompt, lastOutput } = setup();
 
     await user.type(prompt, 'Services{Enter}');
 
-    expect(lastOutput()).toBe('> Servicesservices: not available yet.');
+    expect(lastOutput()).toBe('> Servicesservices: nothing here yet.');
   });
 
   it('clears the scrollback', async () => {
@@ -186,7 +186,7 @@ describe('Terminal and the URL', () => {
     const { echoes, lastOutput } = setup();
 
     expect(echoes()).toEqual(['> services']);
-    expect(lastOutput()).toBe('> servicesservices: not available yet.');
+    expect(lastOutput()).toBe('> servicesservices: nothing here yet.');
     expect(document.title).toBe('services · Web3nabled');
   });
 
@@ -444,7 +444,7 @@ describe('Terminal tabs, history and focus', () => {
 
     await user.type(prompt, 'clients acme{Enter}services{Enter}');
 
-    expect(status).toHaveTextContent('services services: not available yet.');
+    expect(status).toHaveTextContent('services services: nothing here yet.');
   });
 
   it('announces a labelled image by its name, not its characters', async () => {
@@ -1165,8 +1165,7 @@ describe('Terminal help', () => {
     expect(
       within(entry).queryByRole('button', { name: 'services <name>' }),
     ).not.toBeInTheDocument();
-    // The download arrives with slice 09b; until then it isn't offered as an action.
-    expect(within(entry).queryByRole('button', { name: 'cv --download' })).not.toBeInTheDocument();
+    expect(within(entry).getByRole('button', { name: 'cv --download' })).toBeInTheDocument();
     await user.click(within(entry).getByRole('button', { name: 'about' }));
 
     expect(window.location.pathname).toBe('/about');
@@ -1178,5 +1177,173 @@ describe('Terminal help', () => {
     await user.type(prompt, 'help{Enter}');
 
     expect(lastOutput()).toBe('> helphelp: nothing here yet.');
+  });
+});
+
+describe('Terminal list screens', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  const copy = (name: string) => ({
+    intro: `{count} ${name}. Tap one.`,
+    footnote: `Fixture ${name} footnote.`,
+    empty: `No ${name} yet.`,
+  });
+  const lists = {
+    services: copy('services'),
+    clients: {
+      ...copy('clients'),
+      intro: '{count client|clients}. Tap one.',
+      projects: '{count project|projects}',
+    },
+    writing: copy('writing'),
+  };
+  const service = (slug: string, order: number) => ({
+    slug,
+    name: slug,
+    order,
+    summary: `Fixture ${slug} summary`,
+    html: '',
+  });
+  const job = (slug: string): Project => ({
+    slug,
+    client: 'acme',
+    title: slug,
+    year: '2024',
+    role: '',
+    order: 1,
+    services: [],
+    sections: {},
+  });
+  const listed = contentWith({
+    lists,
+    services: [service('engineering', 1), service('agile', 2)],
+    clients: [
+      { ...acme, years: '2023 to 2024', projects: [job('one'), job('two')] },
+      { ...globex, sector: 'Retail', projects: [job('three')] },
+    ],
+    articles: [{ ...article, summary: 'Fixture article summary' }],
+  });
+
+  async function run(command: string, withContent = listed) {
+    const { user, prompt, log } = setup(withContent);
+    await user.type(prompt, `${command}{Enter}`);
+    return { user, entry: log.lastElementChild as HTMLElement };
+  }
+
+  it('lists the services with the intro and footnote, each tappable', async () => {
+    const { user, entry } = await run('services');
+
+    expect(within(entry).getByText('2 services. Tap one.')).toBeInTheDocument();
+    expect(
+      within(entry)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['engineering, Fixture engineering summary', 'agile, Fixture agile summary']);
+    expect(within(entry).getByText('Fixture services footnote.')).toBeInTheDocument();
+    await user.click(within(entry).getByRole('button', { name: /^agile/ }));
+
+    expect(screen.getByRole('region', { name: 'tab 2, services/agile' })).toBeInTheDocument();
+  });
+
+  it('lists the clients as numbered rows: name, sector, projects and years', async () => {
+    const { user, entry } = await run('clients');
+
+    expect(within(entry).getByRole('list', { name: '2 clients. Tap one.' })).toBeInTheDocument();
+    expect(
+      within(entry)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['1, Acme, Media, 2 projects, 2023 to 2024', '2, Globex, Retail, 1 project, 2024']);
+    expect(within(entry).getByText('Fixture clients footnote.')).toBeInTheDocument();
+    await user.click(within(entry).getByRole('button', { name: /^2, ?Globex/ }));
+
+    expect(screen.getByRole('region', { name: 'tab 2, globex' })).toBeInTheDocument();
+  });
+
+  it('lists the articles the same way: title, summary and date', async () => {
+    const { entry } = await run('writing');
+
+    expect(within(entry).getByRole('list', { name: '1 writing. Tap one.' })).toBeInTheDocument();
+    expect(within(entry).getByRole('button').textContent).toBe(
+      '1, On Acme, Fixture article summary, 2026-01-01',
+    );
+  });
+
+  it('picks the singular or plural word for the count', async () => {
+    const { entry } = await run('clients', {
+      ...listed,
+      clients: [{ ...acme, projects: [job('one')] }],
+    });
+
+    expect(within(entry).getByRole('list', { name: '1 client. Tap one.' })).toBeInTheDocument();
+    expect(within(entry).getByRole('button').textContent).toBe('1, Acme, Media, 1 project, 2024');
+  });
+
+  it("prints a list's empty line when it has nothing in it", async () => {
+    const { entry } = await run('writing', contentWith({ lists }));
+
+    expect(entry).toHaveTextContent(/^> writingNo writing yet\.$/);
+  });
+
+  it('lists without an intro or footnote when lists.md is missing', async () => {
+    const { entry } = await run('clients', { ...listed, lists: undefined });
+
+    expect(within(entry).getByRole('list', { name: 'clients' })).toBeInTheDocument();
+    // Without lists.md the project count is the number alone.
+    expect(
+      within(entry)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['1, Acme, Media, 2, 2023 to 2024', '2, Globex, Retail, 1, 2024']);
+    expect(entry.querySelectorAll('p:not(.echo)')).toHaveLength(0);
+  });
+});
+
+describe('Terminal CV download', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('downloads cv.pdf once, and prints a link to it', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const { user, prompt, log } = setup(contentWith({ cvPdf: true }));
+
+    await user.type(prompt, 'cv --download{Enter}');
+    const link = within(log.lastElementChild as HTMLElement).getByRole('link', { name: 'cv.pdf' });
+
+    expect(link).toHaveAttribute('href', '/cv.pdf');
+    expect(link).toHaveAttribute('download');
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(click.mock.contexts[0]).toBe(link);
+    await user.type(prompt, 'about{Enter}');
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers the download on the cv screen, with cv.md's line, only when there is a cv.pdf", async () => {
+    const cv = { title: 'cv', html: '<p>Summary.</p>\n', next: [], download: 'Get the PDF' };
+    const { user, prompt, log, view } = setup(contentWith({ cv, cvPdf: true }));
+    await user.type(prompt, 'cv{Enter}');
+    const entry = log.lastElementChild as HTMLElement;
+
+    expect(within(entry).getByRole('button', { name: 'cv --download' })).toBeInTheDocument();
+    expect(entry).toHaveTextContent(/cv --download Get the PDF$/);
+    view.unmount();
+
+    const without = setup(contentWith({ cv }));
+    await without.user.type(without.prompt, 'cv{Enter}');
+    const plain = without.log.lastElementChild as HTMLElement;
+    expect(within(plain).queryByRole('button', { name: 'cv --download' })).not.toBeInTheDocument();
+  });
+
+  it('prints an empty state when there is no cv.pdf', async () => {
+    const { user, prompt, lastOutput } = setup(contentWith());
+
+    await user.type(prompt, 'cv --download{Enter}');
+
+    expect(lastOutput()).toBe('> cv --downloadcv --download: nothing here yet.');
   });
 });

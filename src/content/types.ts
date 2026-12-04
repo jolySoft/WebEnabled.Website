@@ -18,6 +18,8 @@ export interface Page {
   html: string;
   /** Commands suggested after the page, such as about's "next" row. */
   next: string[];
+  /** cv.md's line beside `cv --download`, shown when there is a cv.pdf. */
+  download?: string | undefined;
 }
 
 export interface ContactLink {
@@ -91,6 +93,21 @@ export interface Help {
   html: string;
 }
 
+/** lists.md: the lines around one list; `{count}` stands for the number of items. */
+export interface ListCopy {
+  intro: string;
+  footnote: string;
+  /** Shown instead of the list when it has nothing in it. */
+  empty: string;
+}
+
+export interface Lists {
+  services: ListCopy;
+  /** `projects` words a client's project count, such as `{count project|projects}`. */
+  clients: ListCopy & { projects: string };
+  writing: ListCopy;
+}
+
 /** Missing single-file screens are undefined, so screens can show an empty state. */
 export interface Content {
   home: Home | undefined;
@@ -98,6 +115,9 @@ export interface Content {
   cv: Page | undefined;
   contact: Contact | undefined;
   help: Help | undefined;
+  lists: Lists | undefined;
+  /** Whether cv.pdf is in the content folder, for `cv --download`. */
+  cvPdf: boolean;
   services: Service[];
   clients: Client[];
   articles: Article[];

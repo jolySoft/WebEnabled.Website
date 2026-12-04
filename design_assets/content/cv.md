@@ -1,5 +1,6 @@
 ---
 title: cv
+download: Download the PDF
 ---
 
 Software engineer and technical leader with more than twenty years of experience, mostly on .NET, the web and Azure.

@@ -8,6 +8,8 @@ export function contentWith(fields: Partial<Content> = {}): Content {
     cv: undefined,
     contact: undefined,
     help: undefined,
+    lists: undefined,
+    cvPdf: false,
     services: [],
     clients: [],
     articles: [],

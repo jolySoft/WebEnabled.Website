@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { describe, expect, it } from 'vitest';
@@ -14,16 +17,19 @@ const call = (plugin: Plugin, hook: 'buildStart' | 'resolveId' | 'load', ...args
   (plugin[hook] as Hook).call(context, ...args);
 
 describe('readContentFiles', () => {
-  it('reads the Markdown and text files under a folder, keyed by relative path', async () => {
+  it('reads the Markdown and text files under a folder, keyed by relative path, and notes cv.pdf', async () => {
     const files = await readContentFiles(fixture('valid'));
 
     expect(Object.keys(files).sort()).toEqual([
       'clients/_example/index.md',
       'clients/acme/index.md',
       'clients/acme/logo.txt',
+      'cv.pdf',
       'home.md',
       'services/agile.md',
     ]);
+    // The PDF is only noted: its bytes go to the build, not into the content.
+    expect(files['cv.pdf']).toBe('');
     expect(files['clients/acme/logo.txt']).toBe('ACME\n');
   });
 
@@ -57,6 +63,76 @@ describe('contentPlugin', () => {
     await call(plugin, 'load', call(plugin, 'resolveId', 'virtual:content'));
 
     expect(watched).toContain(fixture('valid/home.md'));
+  });
+
+  it('copies cv.pdf into the browser build, and not the server build', async () => {
+    const emitted: { fileName: string; source: Uint8Array }[] = [];
+    const build = (consumer: string, dir = fixture('valid')) =>
+      (contentPlugin(dir).generateBundle as Hook).call({
+        environment: { config: { consumer } },
+        emitFile: (file: { fileName: string; source: Uint8Array }) => emitted.push(file),
+      });
+
+    await build('client');
+    await build('server');
+    await build('client', fixture('invalid'));
+
+    expect(emitted.map((file) => file.fileName)).toEqual(['cv.pdf']);
+    expect(Buffer.from(emitted[0]?.source ?? []).toString('latin1')).toMatch(/^%PDF/);
+  });
+
+  it('serves cv.pdf from the content folder in development', async () => {
+    let middleware: ((req: unknown, res: unknown, next: () => void) => unknown) | undefined;
+    (contentPlugin(fixture('valid')).configureServer as Hook).call(context, {
+      middlewares: {
+        use: (path: string, fn: typeof middleware) => path === '/cv.pdf' && (middleware = fn),
+      },
+    });
+    const headers: Record<string, string> = {};
+    let body: Buffer | undefined;
+    await middleware?.(
+      { method: 'GET' },
+      {
+        setHeader: (name: string, value: string) => (headers[name] = value),
+        end: (data: Buffer) => (body = data),
+      },
+      () => {},
+    );
+
+    expect(headers['Content-Type']).toBe('application/pdf');
+    expect(body?.toString('latin1')).toMatch(/^%PDF/);
+  });
+
+  it('passes /cv.pdf on in development when there is no cv.pdf, or the method is not GET', async () => {
+    const serve = (dir: string, method: string) => {
+      let middleware:
+        ((req: unknown, res: unknown, next: (error?: unknown) => void) => unknown) | undefined;
+      (contentPlugin(dir).configureServer as Hook).call(context, {
+        middlewares: { use: (_path: string, fn: typeof middleware) => (middleware = fn) },
+      });
+      return new Promise<unknown[]>((resolve) => {
+        void middleware?.(
+          { method },
+          { setHeader: () => {}, end: () => resolve(['served']) },
+          (...args) => resolve(['next', ...args]),
+        );
+      });
+    };
+
+    expect(await serve(fixture('invalid'), 'GET')).toEqual(['next']);
+    expect(await serve(fixture('valid'), 'POST')).toEqual(['next']);
+    expect(await serve(fixture('valid'), 'HEAD')).toEqual(['served']);
+  });
+
+  it('watches for a cv.pdf that is added later', async () => {
+    watched.length = 0;
+    const dir = await mkdtemp(join(tmpdir(), 'content-'));
+    await writeFile(join(dir, 'home.md'), '---\ntagline: Hi.\n---\n');
+    const plugin = contentPlugin(dir);
+
+    await call(plugin, 'load', call(plugin, 'resolveId', 'virtual:content'));
+
+    expect(watched).toContain(join(dir, 'cv.pdf'));
   });
 
   it('fails the build on invalid content, before anything imports it', async () => {
