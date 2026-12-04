@@ -5,6 +5,7 @@ import { commandText } from '../commands/parseCommand.ts';
 import { CommandButton } from './CommandButton.tsx';
 import { resolve } from '../commands/routes.ts';
 import { ContactLinks, Empty, HelpScreen, PageBody, TitledPage } from './screens.tsx';
+import { ClientsList, Download, ServicesList, WritingList } from './listScreens.tsx';
 import { ArticleScreen, ClientScreen, ProjectScreen, ServiceScreen } from './tabScreens.tsx';
 import type { Printed } from './session.ts';
 
@@ -24,6 +25,12 @@ export function Output({ command, content }: { command: Printed; content: Conten
         );
       case 'cv':
         return content.cv ? <PageBody page={content.cv} /> : <Empty command="cv" />;
+      case 'services':
+        return <ServicesList content={content} />;
+      case 'clients':
+        return <ClientsList content={content} />;
+      case 'writing':
+        return <WritingList content={content} />;
       case 'service':
       case 'client':
       case 'project':
@@ -69,6 +76,13 @@ export function Output({ command, content }: { command: Printed; content: Conten
           </Fragment>
         ))}
       </p>
+    );
+  }
+  if (command.kind === 'download') {
+    return content.cvPdf ? (
+      <Download path={command.path} />
+    ) : (
+      <Empty command={commandText(command)} />
     );
   }
   if (command.kind === 'no-such-tab') {

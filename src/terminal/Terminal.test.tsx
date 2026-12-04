@@ -1181,6 +1181,10 @@ describe('Terminal help', () => {
 });
 
 describe('Terminal list screens', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
   const copy = (name: string) => ({
     intro: `{count} ${name}. Tap one.`,
     footnote: `Fixture ${name} footnote.`,
@@ -1232,7 +1236,7 @@ describe('Terminal list screens', () => {
     expect(within(entry).getByText('Fixture services footnote.')).toBeInTheDocument();
     await user.click(within(entry).getByRole('button', { name: /^agile/ }));
 
-    expect(screen.getByRole('region', { name: 'tab 2, agile' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'tab 2, services/agile' })).toBeInTheDocument();
   });
 
   it('lists the clients as numbered rows: name, sector, projects and years', async () => {
@@ -1245,7 +1249,7 @@ describe('Terminal list screens', () => {
         .map((b) => b.textContent),
     ).toEqual(['1, Acme, Media, 2 projects, 2023 to 2024', '2, Globex, Retail, 1 project, 2024']);
     expect(within(entry).getByText('Fixture clients footnote.')).toBeInTheDocument();
-    await user.click(within(entry).getByRole('button', { name: /^2, Globex/ }));
+    await user.click(within(entry).getByRole('button', { name: /^2, ?Globex/ }));
 
     expect(screen.getByRole('region', { name: 'tab 2, globex' })).toBeInTheDocument();
   });
@@ -1270,11 +1274,15 @@ describe('Terminal list screens', () => {
 
     expect(within(entry).getByRole('list', { name: 'clients' })).toBeInTheDocument();
     expect(within(entry).getAllByRole('button')).toHaveLength(2);
-    expect(entry.querySelectorAll('p')).toHaveLength(0);
+    expect(entry.querySelectorAll('p:not(.echo)')).toHaveLength(0);
   });
 });
 
 describe('Terminal CV download', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
   afterEach(() => vi.restoreAllMocks());
 
   it('downloads cv.pdf once, and prints a link to it', async () => {

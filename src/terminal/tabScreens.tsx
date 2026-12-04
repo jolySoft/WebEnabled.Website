@@ -3,24 +3,44 @@ import type { Article, Client, Content, Project, Service } from '../content/type
 import { CommandButton } from './CommandButton.tsx';
 import { Prose } from './screens.tsx';
 
-interface Row {
+export interface Row {
   key: string;
   /** What tapping the row runs. */
   command: string;
   title: string;
   detail: string;
+  /** A client's project count, in its own column (reference/html/clients-list.html). */
+  count?: string;
   year: string;
 }
 
-/** A labelled, numbered list of projects (the reference's project rows). */
-function Rows({ label, rows }: { label: string; rows: Row[] }) {
+/**
+ * A labelled, numbered list (the reference's project rows). The label is shown
+ * above the list unless `hideLabel` is set, when it only names the list.
+ */
+export function Rows({
+  label,
+  rows,
+  hideLabel = false,
+}: {
+  label: string;
+  rows: Row[];
+  hideLabel?: boolean;
+}) {
   const id = useId();
+  const counted = rows.some((row) => row.count !== undefined);
   return (
     <div className="rows-block">
-      <p className="muted" id={id}>
-        {label}
-      </p>
-      <ol className="rows" aria-labelledby={id}>
+      {!hideLabel && (
+        <p className="muted" id={id}>
+          {label}
+        </p>
+      )}
+      <ol
+        className={counted ? 'rows counted' : 'rows'}
+        aria-labelledby={hideLabel ? undefined : id}
+        aria-label={hideLabel ? label : undefined}
+      >
         {rows.map((row, i) => (
           <li key={row.key}>
             <CommandButton command={row.command} className="row">
@@ -31,6 +51,12 @@ function Rows({ label, rows }: { label: string; rows: Row[] }) {
               <span className="visually-hidden">, </span>
               <span className="row-detail muted">{row.detail}</span>
               <span className="visually-hidden">, </span>
+              {row.count !== undefined && (
+                <>
+                  <span className="row-count muted">{row.count}</span>
+                  <span className="visually-hidden">, </span>
+                </>
+              )}
               <span className="row-year muted">{row.year}</span>
             </CommandButton>
           </li>

@@ -552,7 +552,7 @@ describe('loadContent lists', () => {
   });
 
   it('reports a missing list or field by name', () => {
-    const file = listsFile(list('services') + list('clients').replace(/  empty: .*\n/, ''));
+    const file = listsFile(list('services') + list('clients').replace(/ {2}empty: .*\n/, ''));
 
     expect(() => loadContent({ 'lists.md': file })).toThrow(
       /lists\.md clients: missing "empty"[\s\S]*lists\.md: missing "writing"/,
