@@ -348,6 +348,7 @@ export function loadContent(files: ContentFiles): Content {
   if (problems.length > 0) throw new ContentError(problems);
 
   return {
+    help: undefined,
     home,
     about,
     cv,
