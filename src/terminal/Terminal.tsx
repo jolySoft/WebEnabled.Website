@@ -18,6 +18,7 @@ import {
   startShell,
   type Step,
 } from './shell.ts';
+import { TabList, TopBar } from './PhoneBar.tsx';
 import { TabBar } from './TabBar.tsx';
 import { activeTab } from './tabs.ts';
 import './terminal.css';
@@ -30,6 +31,13 @@ export function Terminal({ content }: { content: Content }) {
   const prompt = useRef<HTMLInputElement>(null);
   const promptHandle = useRef<PromptHandle>(null);
   const listedFor = useRef<string | undefined>(undefined);
+  // The phone's tab list (SPEC §8), and the counter that opened it.
+  const [listOpen, setListOpen] = useState(false);
+  const counter = useRef<HTMLButtonElement>(null);
+  function dismissList() {
+    setListOpen(false);
+    counter.current?.focus();
+  }
   // Focus (SPEC §5): on desktop the prompt keeps it, from load and after a mouse
   // tap. A keyboard tap carries on at the prompt only if its button was replaced.
   // Touch leaves focus alone, so a phone's keyboard stays closed, and touch taps
@@ -106,6 +114,12 @@ export function Terminal({ content }: { content: Content }) {
           prompt.current?.focus();
         }}
       />
+      <TopBar
+        state={view}
+        counterRef={counter}
+        onOpenList={() => setListOpen(true)}
+        onClose={(n) => take(closeTabNumber(shell, n))}
+      />
       <TapContext value={tap}>
         <main className="main">
           <h1 className="visually-hidden">Web3nabled</h1>
@@ -156,6 +170,18 @@ export function Terminal({ content }: { content: Content }) {
           />
         </main>
       </TapContext>
+      {listOpen && (
+        <TabList
+          state={view}
+          onFocus={(n) => {
+            const step = focusTabNumber(shell, n);
+            if (step) take(step);
+            setListOpen(false);
+          }}
+          onClose={(n) => take(closeTabNumber(shell, n))}
+          onDismiss={dismissList}
+        />
+      )}
     </div>
   );
 }

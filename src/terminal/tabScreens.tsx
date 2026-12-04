@@ -25,13 +25,13 @@ function Rows({ label, rows }: { label: string; rows: Row[] }) {
           <li key={row.key}>
             <CommandButton command={row.command} className="row">
               {/* Hidden separators give the row a readable name: "1, Title, Acme, 2024". */}
-              <span className="accent strong">{i + 1}</span>
+              <span className="row-number accent strong">{i + 1}</span>
               <span className="visually-hidden">, </span>
-              <span className="strong">{row.title}</span>
+              <span className="row-title strong">{row.title}</span>
               <span className="visually-hidden">, </span>
-              <span className="muted">{row.detail}</span>
+              <span className="row-detail muted">{row.detail}</span>
               <span className="visually-hidden">, </span>
-              <span className="muted">{row.year}</span>
+              <span className="row-year muted">{row.year}</span>
             </CommandButton>
           </li>
         ))}
