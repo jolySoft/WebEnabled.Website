@@ -6,7 +6,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'design_assets', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'dist-server', 'coverage', 'design_assets', 'playwright-report', 'test-results'] },
   {
     files: ['**/*.{ts,tsx,js}'],
     extends: [js.configs.recommended, ...tseslint.configs.strict, prettier],

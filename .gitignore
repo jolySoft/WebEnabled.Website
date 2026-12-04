@@ -250,3 +250,6 @@ playwright/.cache/
 
 # Claude Code personal settings (local signing key, permissions)
 .claude/settings.local.json
+
+# Prerendering's server build (ADR 0006); never deployed
+dist-server
