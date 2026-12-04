@@ -157,6 +157,28 @@ const shiftHeadings = (html: string, shift: number) =>
  */
 const toHtml = (markdown: string) => shiftHeadings(marked.parse(markdown, { async: false }), 1);
 
+/**
+ * The trust boundary (ADR 0005). Content is inserted as HTML, so a body may not
+ * carry raw HTML, and links (in bodies and contact.md) go only to the web over
+ * https, to email or phone, or to a path on this site.
+ */
+const safeLink = /^(https:|mailto:|tel:|\/(?!\/)|#)/i;
+const linkRule = 'must start https:, mailto: or tel:, or be a path on this site';
+
+function checkLink(href: string, problem: (message: string) => void) {
+  if (!safeLink.test(href)) problem(`link "${href}" ${linkRule}`);
+}
+
+function checkBody(body: string, problem: (message: string) => void) {
+  let html: string | undefined;
+  marked.walkTokens(marked.lexer(body), (token) => {
+    if (token.type === 'html') html ??= token.raw.trim().slice(0, 40);
+    else if (token.type === 'link' || token.type === 'image') checkLink(token.href, problem);
+  });
+  // Once per file, naming the first tag: `<b>` and `</b>` are one mistake.
+  if (html !== undefined) problem(`raw HTML is not allowed in content: "${html}"`);
+}
+
 const sectionKeys: Record<string, keyof ProjectSections> = {
   'the problem': 'problem',
   'what i did': 'whatIDid',
@@ -241,7 +263,9 @@ export function loadContent(files: ContentFiles): Content {
     const parsed = parse(path);
     if (!parsed || parsed.data.draft === true) return undefined;
     const { data, body } = parsed;
-    return { fields: new Fields(path, data, problems), body, html: toHtml(body) };
+    const fields = new Fields(path, data, problems);
+    checkBody(body, (message) => fields.problem(message));
+    return { fields, body, html: toHtml(body) };
   }
 
   // Excluded like an underscore: a draft client's index.md hides its whole folder.
@@ -328,11 +352,11 @@ export function loadContent(files: ContentFiles): Content {
 
   const contactEntry = read('contact.md');
   const contact: Contact | undefined = contactEntry && {
-    links: contactEntry.fields.list('links').map((link) => ({
-      label: link.text('label'),
-      text: link.text('text'),
-      href: link.text('href'),
-    })),
+    links: contactEntry.fields.list('links').map((link) => {
+      const href = link.text('href');
+      if (href) checkLink(href, (message) => link.problem(message));
+      return { label: link.text('label'), text: link.text('text'), href };
+    }),
   };
 
   const services = collect(/^services\/([^/]+)\.md$/, ({ fields, html }, [slug = '']): Service => {
