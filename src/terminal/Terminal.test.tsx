@@ -51,19 +51,21 @@ const tabs = () =>
     (tab) => `${tab.textContent}${tab.getAttribute('aria-current') ? ' *' : ''}`,
   );
 
-/** Records each element scrolled into view (jsdom has no scrollIntoView). */
+const phoneBar = () => document.querySelector('nav.topbar') as HTMLElement;
+
+/** Records each element scrolled into view, and the options (jsdom has no scrollIntoView). */
 function scrollSpy() {
-  const scrolled: Element[] = [];
+  const scrolled = Object.assign([] as Element[], { options: [] as unknown[] });
   const original = Element.prototype.scrollIntoView;
-  Element.prototype.scrollIntoView = function (this: Element) {
+  Element.prototype.scrollIntoView = function (this: Element, options?: unknown) {
     scrolled.push(this);
+    scrolled.options.push(options);
   };
   onTestFinished(() => {
     Element.prototype.scrollIntoView = original;
   });
   return scrolled;
 }
-const phoneBar = () => document.querySelector('nav.topbar') as HTMLElement;
 
 function setup(withContent = content) {
   const user = userEvent.setup();
@@ -167,21 +169,14 @@ describe('Terminal running commands', () => {
 
 describe('Terminal scrolling and landmarks', () => {
   it('does not scroll on first load, then brings each new entry into view from its start', async () => {
-    const scrolls: [Element, unknown][] = [];
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = function (this: Element, options?: unknown) {
-      scrolls.push([this, options]);
-    };
-    try {
-      const { user, prompt, log } = setup();
-      expect(scrolls).toEqual([]);
+    const scrolls = scrollSpy();
+    const { user, prompt, log } = setup();
+    expect([...scrolls]).toEqual([]);
 
-      await user.type(prompt, 'home{Enter}');
+    await user.type(prompt, 'home{Enter}');
 
-      expect(scrolls).toEqual([[log.lastElementChild, { block: 'start' }]]);
-    } finally {
-      Element.prototype.scrollIntoView = original;
-    }
+    expect([...scrolls]).toEqual([log.lastElementChild]);
+    expect(scrolls.options).toEqual([{ block: 'start' }]);
   });
 
   it('keeps the heading and the prompt inside the main landmark', () => {
@@ -356,11 +351,6 @@ describe('Terminal tabs', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  const tabs = () =>
-    within(desktopBar())
-      .getAllByRole('button')
-      .filter((b) => !b.getAttribute('aria-label'))
-      .map((b) => `${b.textContent}${b.getAttribute('aria-current') ? ' *' : ''}`);
   const tabView = () => screen.getByRole('region', { name: /^tab \d+/ }).textContent;
 
   it('opens a tab for a tab command, with its echo and screen, keeping the main scrollback', async () => {
@@ -528,22 +518,14 @@ describe('Terminal tabs, history and focus', () => {
   });
 
   it('shows the latest output again when tab 1 is focused', async () => {
-    const scrolls: Element[] = [];
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = function (this: Element) {
-      scrolls.push(this);
-    };
-    try {
-      const { user, prompt, log } = setup();
-      await user.type(prompt, 'clients acme{Enter}');
-      scrolls.length = 0;
+    const scrolls = scrollSpy();
+    const { user, prompt, log } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+    scrolls.length = 0;
 
-      await user.click(screen.getByRole('button', { name: '1 home' }));
+    await user.click(screen.getByRole('button', { name: '1 home' }));
 
-      expect(scrolls).toEqual([log.lastElementChild]);
-    } finally {
-      Element.prototype.scrollIntoView = original;
-    }
+    expect([...scrolls]).toEqual([log.lastElementChild]);
   });
 
   it('puts focus in the prompt after closing a tab with its button', async () => {

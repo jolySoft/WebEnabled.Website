@@ -127,10 +127,9 @@ export function Terminal({ content, path }: { content: Content; path: string }) 
     const last = session.entries.at(-1)?.id;
     const revisited = session.revisit !== shown.current.revisit ? session.revisit : undefined;
     const changed = last !== shown.current.last || view.active !== shown.current.active;
-    if (view.active === 1 && (revisited || (last !== undefined && changed))) {
-      const entry = revisited
-        ? log.current?.querySelector(`[data-entry="${revisited.id}"]`)
-        : log.current?.lastElementChild;
+    const target = revisited?.id ?? (changed ? last : undefined);
+    if (view.active === 1 && target !== undefined) {
+      const entry = log.current?.querySelector(`[data-entry="${target}"]`);
       entry?.scrollIntoView?.({ block: 'start' });
       // Nothing new was printed, or the log was hidden until this render, so its
       // own live region may not be heard: say the entry in the status region.
