@@ -36,3 +36,5 @@ export const helpRows: HelpRow[] = [
 
 /** Commands that work on every screen and have no URL (SPEC §4). */
 export const builtins = ['help', 'back', 'close', 'clear', 'tab <n>'];
+
+export const helpCommands: string[] = [];

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { helpCommands } from '../commands/help.ts';
 import type { Client, Project } from '../content/types.ts';
 import { contentWith } from '../test/content.ts';
 import { Terminal } from './Terminal.tsx';
@@ -1127,27 +1128,7 @@ describe('Terminal help', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
   });
-  const shows = Object.fromEntries(
-    [
-      'home',
-      'about',
-      'services',
-      'services <name>',
-      'clients',
-      'clients <client>',
-      'clients <client>/<project>',
-      'writing',
-      'writing <slug>',
-      'contact',
-      'cv',
-      'cv --download',
-      'help',
-      'back',
-      'close',
-      'clear',
-      'tab <n>',
-    ].map((command) => [command, `Shows ${command}`]),
-  );
+  const shows = Object.fromEntries(helpCommands.map((command) => [command, `Shows ${command}`]));
   const withHelp = contentWith({
     help: { shows, keys: 'Fixture keys', html: '<p>Fixture footnote.</p>\n' },
   });
@@ -1184,6 +1165,8 @@ describe('Terminal help', () => {
     expect(
       within(entry).queryByRole('button', { name: 'services <name>' }),
     ).not.toBeInTheDocument();
+    // The download arrives with slice 09b; until then it isn't offered as an action.
+    expect(within(entry).queryByRole('button', { name: 'cv --download' })).not.toBeInTheDocument();
     await user.click(within(entry).getByRole('button', { name: 'about' }));
 
     expect(window.location.pathname).toBe('/about');

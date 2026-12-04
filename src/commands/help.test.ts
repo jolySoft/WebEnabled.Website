@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { builtins, helpRows } from './help.ts';
+import { builtins, helpCommands, helpRows } from './help.ts';
+import { builtins as parserBuiltins } from './parseCommand.ts';
 
 describe('helpRows', () => {
   it('lists every screen from the routes, with its URL and where it opens, then the download', () => {
@@ -21,5 +22,12 @@ describe('helpRows', () => {
 
   it('lists the built-ins, which have no URL', () => {
     expect(builtins).toEqual(['help', 'back', 'close', 'clear', 'tab <n>']);
+  });
+});
+
+describe('helpCommands', () => {
+  it("is every row's command, then the built-ins, which include the parser's own", () => {
+    expect(helpCommands).toEqual([...helpRows.map((row) => row.command), ...builtins]);
+    expect(builtins).toEqual([...parserBuiltins, 'tab <n>']);
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { helpCommands } from '../commands/help.ts';
 import { ContentError, loadContent, type ContentFiles } from './loadContent.ts';
 
 // Fixtures are built here, never read from design_assets/content/.
@@ -502,25 +503,7 @@ describe('loadContent project sections, strictly', () => {
 });
 
 describe('loadContent help', () => {
-  const all = [
-    'home',
-    'about',
-    'services',
-    'services <name>',
-    'clients',
-    'clients <client>',
-    'clients <client>/<project>',
-    'writing',
-    'writing <slug>',
-    'contact',
-    'cv',
-    'cv --download',
-    'help',
-    'back',
-    'close',
-    'clear',
-    'tab <n>',
-  ];
+  const all = helpCommands;
   const helpFile = (commands: string[], extra = '') =>
     `---\ncommands:\n${commands.map((c) => `  "${c}": Shows ${c}`).join('\n')}\nkeys: Complete and recall\n${extra}---\n\nA *footnote*.\n`;
 
@@ -530,6 +513,14 @@ describe('loadContent help', () => {
     expect(help?.shows['services <name>']).toBe('Shows services <name>');
     expect(help?.keys).toBe('Complete and recall');
     expect(help?.html).toBe('<p>A <em>footnote</em>.</p>\n');
+  });
+
+  it('names a bad entry, without a false problem for every command', () => {
+    const file = helpFile(all).replace('"home": Shows home', '"home":');
+
+    expect(() => loadContent({ 'help.md': file })).toThrow(
+      /^design_assets\/content\/ has 1 problem\(s\):\n  - help\.md: the description of "home" must be text$/,
+    );
   });
 
   it('reports commands without a description, and descriptions of commands that do not exist', () => {
