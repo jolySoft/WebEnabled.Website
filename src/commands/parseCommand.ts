@@ -11,9 +11,17 @@ export function allCommands(known: Known): string[] {
   return [...allRoutes(known).map(routeToCommand), 'cv --download', ...builtins];
 }
 
-/** Parses one line of input (SPEC §4, §5): trimmed, case-insensitive, slugs checked. */
+/**
+ * Parses one line of input (SPEC §4, §5): trimmed, case-insensitive, slugs
+ * checked. The singular `service` and `client` are read as `services` and
+ * `clients`, the natural thing to type after a list.
+ */
 export function parseCommand(input: string, known: Known): Command {
-  const text = input.trim().replace(/\s+/g, ' ').toLowerCase();
+  const text = input
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+    .replace(/^(service|client)(?= |$)/, '$1s');
   if (text === '') return { kind: 'empty' };
   if (isBuiltin(text)) return { kind: text };
   if (text === 'cv --download') return { kind: 'download', path: '/cv.pdf' };
@@ -33,8 +41,17 @@ export function parseCommand(input: string, known: Known): Command {
   return {
     kind: 'unknown',
     input: input.trim(),
-    suggestion: closest([text, canonical], candidates),
+    suggestion: named(text, known) ?? closest([text, canonical], candidates),
   };
+}
+
+/** A bare service, client (or client/project) or article name: its full command. */
+function named(text: string, known: Known): string | undefined {
+  for (const list of ['services', 'clients', 'writing']) {
+    const route = pathToRoute(commandToPath(`${list} ${text}`), known);
+    if (route) return routeToCommand(route);
+  }
+  return undefined;
 }
 
 /**
