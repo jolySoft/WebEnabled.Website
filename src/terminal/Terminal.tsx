@@ -115,6 +115,13 @@ export function Terminal({ content, path }: { content: Content; path: string }) 
   const { session, view } = shell;
   const tab = activeTab(view);
 
+  // The history entry records the main terminal's entry on screen, however it
+  // got there (a landing may print a cleared screen again), so coming back finds it.
+  const onScreen = view.active === 1 ? session.current : undefined;
+  useEffect(() => {
+    if (onScreen !== undefined) replace(view.mainPath, onScreen);
+  }, [replace, onScreen, view.mainPath]);
+
   // Bring a new entry into view from its echo, an entry browser history came back
   // to, and the latest output when tab 1 is focused again. Not on first load,
   // which starts at the top.
