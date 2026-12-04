@@ -125,7 +125,7 @@ All copy lives in `content/` as Markdown with YAML front matter; `content/README
 
 ## 12. Accessibility
 
-Use real `<button>`, `<a>` and `<input>` elements. The scrollback is a `role="log"` region with `aria-live="polite"` so that command output is announced. The tab bar is a `<nav>` with the active tab marked `aria-current="page"`. The banner is a single element with `role="img"` and `aria-label="Web3nabled"`. Focus is always visible: a 2 px accent outline with a 2 px offset. All text colours in the tokens meet 4.5:1 on the ground colour. Nothing depends on hover.
+Use real `<button>`, `<a>` and `<input>` elements. The scrollback is a `role="log"` region with `aria-live="polite"` so that command output is announced. The tab bar is a `<nav>` with the active tab marked `aria-current="page"`. The banner is a single element with `role="img"` and `aria-label="Web3nabled"`. Focus is always visible: a 2 px accent outline with a 2 px offset. The prompt is the one exception: its accent caret, shown only while it has focus, is its indicator, with selected text in inverse video (agreed with Jol on 4 December 2026; ADR 0007). All text colours in the tokens meet 4.5:1 on the ground colour. Nothing depends on hover.
 
 ## 13. Not decided yet
 

@@ -194,6 +194,19 @@
   caret-color: var(--color-accent);
 }
 
+/* No focus box on the prompt: its accent caret, shown only while it has focus,
+   is its focus indicator (ADR 0007), with selected text in inverse video.
+   Every other control keeps the ring. The outline is transparent rather than
+   none, so forced-colors modes still paint it. */
+.prompt input:focus-visible {
+  outline-color: transparent;
+}
+
+.prompt input::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 /* A screen's title looks like the reference's h1, though it is an h2: the
    page has one h1. Headings carry a # prefix in the accent colour (SPEC §9);
    prose headings sit a level down, so ## in Markdown is an h3. */

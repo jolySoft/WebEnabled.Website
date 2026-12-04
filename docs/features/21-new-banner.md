@@ -1,6 +1,6 @@
 # Slice 21: New home banner (design pack v2)
 
-Status: in review
+Status: done
 Branch: `slice/21-new-banner`
 Issue: #55
 PR: #56
