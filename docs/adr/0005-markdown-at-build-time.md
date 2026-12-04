@@ -17,9 +17,10 @@ Options considered:
 - The content loader renders each body to HTML with `marked` at build time, next to the Markdown text. The app inserts that HTML with `dangerouslySetInnerHTML` inside a `.prose` container.
 - Heading prefixes are CSS (`h1::before { content: '# ' }`), so the Markdown stays plain.
 - The content is the owner's own, committed to this repository and reviewed in pull requests, so the HTML is trusted and not sanitised. If content ever comes from anyone else, sanitise it in the loader first.
+- **Enforced at build time (slice 19, 4 December 2026):** a body containing raw HTML (block, inline or a comment) fails the build, as does a link or image, in a body or `contact.md`, that is not `https:`, `mailto:`, `tel:` or a path on this site. Rejecting raw HTML was chosen over sanitising it: owner content doesn't need it, a rule is simpler to explain than a sanitiser's allowlist, and nothing unexpected can reach the page.
 
 ## Consequences
 
 - No Markdown parser in the browser bundle.
-- Raw HTML in a content file reaches the page as written. That is acceptable for owner-written content, and recorded here so it is revisited if that changes.
+- Raw HTML in a content file fails the build, and links are limited to the schemes above, so a slip can't put a script, an event handler or a `javascript:` link on the page. Revisit this before content comes from anyone else, or a CMS is added.
 - `marked` is a build-time dependency of the loader only.

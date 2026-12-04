@@ -42,6 +42,8 @@ Articles take `title`, `date` (YYYY-MM-DD) and `summary`. The body is free Markd
 
 `contact.md` takes a `links` list, each with a `label`, the `text` to display and the `href` to open.
 
+Links, here and in any body, must start `https:`, `mailto:` or `tel:`, or be a path on this site such as `/about`. Bodies are Markdown only: raw HTML (tags or comments) fails the build. Both rules keep anything unsafe off the page (ADR 0005).
+
 ## Getting started
 
 Copy `clients/_example-client` to a folder named for the client, remove the underscore from the project file name too, replace the bracketed text, and delete `draft: true`. Do the same with `writing/_example-article.md` for an article.
