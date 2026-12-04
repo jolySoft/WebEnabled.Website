@@ -3,10 +3,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { outputFile, prerenderPage, type Page } from '../src/prerender.ts';
+import { outputFile, prerenderPage, type Link, type Page } from '../src/prerender.ts';
 
 interface Server {
   paths: () => string[];
+  links: () => Link[];
   page: (path: string) => Page;
 }
 
@@ -26,6 +27,6 @@ const files: [string, string][] = [
 for (const [path, file] of files) {
   const target = fileURLToPath(new URL(file, dist));
   await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, prerenderPage(template, server.page(path)));
+  await writeFile(target, prerenderPage(template, server.page(path), server.links()));
 }
 console.log(`Prerendered ${files.length} pages`);
