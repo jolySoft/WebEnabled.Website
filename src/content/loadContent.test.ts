@@ -578,3 +578,70 @@ describe('loadContent cv.pdf', () => {
     expect(loadContent({}).cvPdf).toBe(false);
   });
 });
+
+describe('loadContent trust boundary', () => {
+  const page = (body: string) => `---\ntitle: about\n---\n\n${body}\n`;
+  const contact = (href: string) =>
+    `---\nlinks:\n  - label: web\n    text: example\n    href: "${href}"\n---\n`;
+  const fails = (files: ContentFiles) => {
+    try {
+      loadContent(files);
+    } catch (error) {
+      return error instanceof ContentError ? error.problems : [String(error)];
+    }
+    return [];
+  };
+
+  it.each(['https://example.com', 'mailto:me@example.com', 'tel:+441234567890', '/about'])(
+    'accepts the contact link %s',
+    (href) => {
+      expect(fails({ 'contact.md': contact(href) })).toEqual([]);
+    },
+  );
+
+  it.each(['javascript:alert(1)', 'http://example.com', 'data:text/html,hi', '//evil.example'])(
+    'rejects the contact link %s, naming the file and link',
+    (href) => {
+      expect(fails({ 'contact.md': contact(href) })).toEqual([
+        `contact.md links[0]: link "${href}" must start https:, mailto: or tel:, or be a path on this site`,
+      ]);
+    },
+  );
+
+  it('holds links and images in bodies to the same rule', () => {
+    const body =
+      '[ok](https://example.com) [here](/clients) [top](#top) [bad](javascript:alert(1)) ![pic](http://example.com/a.png)';
+
+    expect(fails({ 'about.md': page(body) })).toEqual([
+      'about.md: link "javascript:alert(1)" must start https:, mailto: or tel:, or be a path on this site',
+      'about.md: link "http://example.com/a.png" must start https:, mailto: or tel:, or be a path on this site',
+    ]);
+  });
+
+  it.each([
+    ['a block', '<script>alert(1)</script>'],
+    ['inline', 'Hi <img src=x onerror=alert(1)> there'],
+    ['a comment', '<!-- note -->'],
+  ])('rejects raw HTML in a body: %s', (_, body) => {
+    expect(fails({ 'about.md': page(body) })).toEqual([
+      expect.stringMatching(/^about\.md: raw HTML is not allowed in content: "</),
+    ]);
+  });
+
+  it('checks every kind of body: services, clients, projects and articles', () => {
+    const problems = fails({
+      ...services,
+      'services/agile.md': service('agile', 1).replace('agile body', '<b>agile</b>'),
+      'clients/acme/index.md': client('Acme', 1).replace('About Acme.', '[x](javascript:x)'),
+      'clients/acme/projects/site.md': project('Site', 1, { body: '## the problem\n\n<i>x</i>\n' }),
+      'writing/note.md': article('Note', '2026-01-01').replace('Note text', '<u>x</u>'),
+    });
+
+    expect(problems.map((p) => p.split(':')[0]).sort()).toEqual([
+      'clients/acme/index.md',
+      'clients/acme/projects/site.md',
+      'services/agile.md',
+      'writing/note.md',
+    ]);
+  });
+});
