@@ -265,6 +265,59 @@ describe('Terminal and the URL', () => {
     await waitFor(() => expect(scrolled.at(-1)).toBe(log.children[1]));
   });
 
+  it('returns to tab 1 at the entry on screen, not the latest one printed', async () => {
+    const scrolled = scrollSpy();
+    const { user, prompt, log } = setup();
+    await user.type(prompt, 'about{Enter}contact{Enter}back{Enter}');
+    await waitFor(() => expect(window.location.pathname).toBe('/about'));
+    await user.type(prompt, 'services agile{Enter}');
+
+    await user.click(screen.getByRole('button', { name: '1 home' }));
+
+    expect(window.location.pathname).toBe('/about');
+    expect(scrolled.at(-1)).toBe(log.children[1]);
+  });
+
+  it('goes back to the copy printed last when a screen is printed twice in a row', async () => {
+    const scrolled = scrollSpy();
+    const { user, prompt, log } = setup();
+    await user.type(prompt, 'about{Enter}about{Enter}contact{Enter}');
+
+    window.history.back();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/about'));
+    await waitFor(() => expect(scrolled.at(-1)).toBe(log.children[2]));
+  });
+
+  it('keeps the entry on screen through a tab switch, for going back to it later', async () => {
+    const scrolled = scrollSpy();
+    const { user, prompt, log } = setup();
+    await user.type(prompt, 'about{Enter}services agile{Enter}');
+    await user.click(screen.getByRole('button', { name: '1 home' }));
+    await user.type(prompt, 'contact{Enter}about{Enter}');
+
+    window.history.back();
+    await waitFor(() => expect(window.location.pathname).toBe('/contact'));
+    window.history.back();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/about'));
+    await waitFor(() => expect(scrolled.at(-1)).toBe(log.children[1]));
+  });
+
+  it('does not print an unknown URL again after its tab-switch history entry', async () => {
+    window.history.replaceState(null, '', '/nope');
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Close tab 2' }));
+    await user.type(prompt, 'about{Enter}');
+
+    window.history.back();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/nope'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(echoes()).toEqual(['> nope', '> about']);
+  });
+
   it('does not print an unknown URL again when coming back to it', async () => {
     window.history.replaceState(null, '', '/nope');
     const { user, prompt, echoes } = setup();

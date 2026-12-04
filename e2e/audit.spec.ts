@@ -7,6 +7,7 @@ import {
   routeToCommand,
   routeToPath,
 } from '../src/commands/routes.ts';
+import { tabFor } from '../src/terminal/tabs.ts';
 import { readContentFiles } from '../vite-plugins/content.ts';
 import { echoes, expectScreen, open, type } from './helpers.ts';
 
@@ -17,7 +18,8 @@ const content = loadContent(
 const routes = allRoutes(knownSlugs(content)).map((route) => ({
   command: routeToCommand(route),
   path: routeToPath(route),
-  tab: placement(route) === 'tab',
+  // The tab's label, for screens that open in one (SPEC §3).
+  tab: placement(route) === 'tab' ? tabFor(route, routeToCommand(route)).label : undefined,
 }));
 
 test('every route can be typed, and shows its screen at its URL', async ({ page }) => {

@@ -20,13 +20,17 @@ export async function type(page: Page, command: string) {
 export const echoes = (page: Page): Locator => page.locator('[role=log] .echo');
 
 /**
- * Asserts what the terminal shows: a tab's screen, or the main terminal with
- * the entry for `command` in view and no tab over it.
+ * Asserts what the terminal shows: the tab labelled `tab` with its screen, or
+ * the main terminal with the entry for `command` in view and no tab over it.
  */
-export async function expectScreen(page: Page, tab: boolean, command: string) {
+export async function expectScreen(page: Page, tab: string | undefined, command: string) {
   const tabScreen = page.locator('.tab-view > section');
-  if (tab) {
+  if (tab !== undefined) {
     await expect(tabScreen, command).toBeVisible();
+    await expect(tabScreen, command).toHaveAttribute(
+      'aria-label',
+      new RegExp(`^tab \\d+, ${tab}$`),
+    );
     return;
   }
   await expect(tabScreen, command).toHaveCount(0);
