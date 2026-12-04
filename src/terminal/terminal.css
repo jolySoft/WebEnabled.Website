@@ -68,6 +68,10 @@
 }
 
 .screen {
+  /* Positions visually hidden text inside the scroll container. Without it, that
+     text sits relative to the page, below the screen, and makes the page itself
+     scroll: a blank area under the prompt, and scrollIntoView moving the page. */
+  position: relative;
   flex: 1;
   overflow-y: auto;
   padding: var(--space-6) var(--page-padding);
