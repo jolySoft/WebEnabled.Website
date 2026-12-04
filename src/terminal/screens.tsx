@@ -55,9 +55,12 @@ export function ContactLinks({ contact }: { contact: Contact }) {
   );
 }
 
-/** A command in the help table: tappable unless it has a placeholder to fill in. */
-function HelpCommand({ command }: { command: string }) {
-  return command.includes('<') ? command : <CommandButton command={command} />;
+/**
+ * A command in the help table: tappable unless it has a placeholder to fill in,
+ * or is a download (that arrives with slice 09b).
+ */
+function HelpCommand({ command, tappable = true }: { command: string; tappable?: boolean }) {
+  return tappable && !command.includes('<') ? <CommandButton command={command} /> : command;
 }
 
 /** `help`: every command, then the built-ins and keys (reference/html/command-set.html). */
@@ -81,11 +84,13 @@ export function HelpScreen({ help }: { help: Help }) {
           {helpRows.map(({ command, url, where }) => (
             <tr key={command}>
               <td className="strong">
-                <HelpCommand command={command} />
+                <HelpCommand command={command} tappable={where !== 'file'} />
               </td>
               <td>{help.shows[command]}</td>
               <td className="muted wide-only">{url}</td>
-              <td className={where === 'tab' ? 'accent wide-only' : 'wide-only'}>{where}</td>
+              <td className={`${{ tab: 'accent', file: 'muted', inline: '' }[where]} wide-only`}>
+                {where}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -1,3 +1,4 @@
+import { builtins as parserBuiltins } from './parseCommand.ts';
 import { placement, routeToCommand, routeToPath } from './routes.ts';
 import type { Route } from './types.ts';
 
@@ -34,7 +35,8 @@ export const helpRows: HelpRow[] = [
   { command: 'cv --download', url: '/cv.pdf', where: 'file' },
 ];
 
-/** Commands that work on every screen and have no URL (SPEC §4). */
-export const builtins = ['help', 'back', 'close', 'clear', 'tab <n>'];
+/** Commands that work on every screen and have no URL (SPEC §4): the parser's, and `tab <n>`. */
+export const builtins = [...parserBuiltins, 'tab <n>'];
 
-export const helpCommands: string[] = [];
+/** Every command as help writes it: the one list help.md, completion and tests share. */
+export const helpCommands = [...helpRows.map((row) => row.command), ...builtins];

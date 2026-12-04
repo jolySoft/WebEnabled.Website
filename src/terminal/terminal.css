@@ -478,6 +478,12 @@
   white-space: nowrap;
 }
 
+/* The footnote is muted and smaller, as in the reference. */
+.help .prose {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
 .help-table th {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);

@@ -1,3 +1,4 @@
+import { helpCommands } from '../commands/help.ts';
 import type { Known } from '../commands/types.ts';
 
 export interface Completion {
@@ -7,22 +8,11 @@ export interface Completion {
   candidates: string[];
 }
 
-/** Every command name, and which take an argument (SPEC §4). */
-const names = [
-  'about',
-  'back',
-  'clear',
-  'clients',
-  'close',
-  'contact',
-  'cv',
-  'help',
-  'home',
-  'services',
-  'tab',
-  'writing',
-];
-const withArgument = new Set(['clients', 'cv', 'services', 'tab', 'writing']);
+/** Every command name, and which take an argument, from the help table's commands. */
+const names = [...new Set(helpCommands.map((command) => command.split(' ')[0] ?? ''))].sort();
+const withArgument = new Set(
+  helpCommands.filter((command) => command.includes(' ')).map((command) => command.split(' ')[0]),
+);
 
 function commonPrefix(words: string[]): string {
   const [first = '', ...rest] = words;
