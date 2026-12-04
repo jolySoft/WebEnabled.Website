@@ -49,7 +49,7 @@ const phoneBar = () => document.querySelector('nav.topbar') as HTMLElement;
 
 function setup(withContent = content) {
   const user = userEvent.setup();
-  const view = render(<Terminal content={withContent} />);
+  const view = render(<Terminal content={withContent} path={window.location.pathname} />);
   const prompt = screen.getByRole('textbox', { name: 'Command' });
   // The main scrollback is hidden while another tab is active.
   const log = screen.getByRole('log', { hidden: true });
@@ -799,7 +799,7 @@ describe('Terminal tappable commands', () => {
     });
 
     it('types the command into the prompt, then runs it, within 300 ms', async () => {
-      render(<Terminal content={content} />);
+      render(<Terminal content={content} path={window.location.pathname} />);
       const prompt = screen.getByRole('textbox', { name: 'Command' });
       const log = screen.getByRole('log');
 
@@ -814,7 +814,7 @@ describe('Terminal tappable commands', () => {
     });
 
     it('runs a touch tap at once, without typing it', async () => {
-      render(<Terminal content={content} />);
+      render(<Terminal content={content} path={window.location.pathname} />);
       const log = screen.getByRole('log');
       const about = within(log).getByRole('button', { name: 'about' });
 
@@ -825,7 +825,7 @@ describe('Terminal tappable commands', () => {
     });
 
     it('runs the whole command once when Enter is pressed while it types', async () => {
-      render(<Terminal content={content} />);
+      render(<Terminal content={content} path={window.location.pathname} />);
       const prompt = screen.getByRole('textbox', { name: 'Command' });
       const log = screen.getByRole('log');
 
@@ -841,7 +841,7 @@ describe('Terminal tappable commands', () => {
     });
 
     it('stops typing when the visitor types, keeping what they typed', async () => {
-      render(<Terminal content={content} />);
+      render(<Terminal content={content} path={window.location.pathname} />);
       const prompt = screen.getByRole('textbox', { name: 'Command' });
       const log = screen.getByRole('log');
 
@@ -1111,5 +1111,14 @@ describe('Terminal on a phone: focus around the tab list', () => {
     await user.click(within(list).getByRole('button', { name: 'Close tab 3' }));
 
     expect(within(list).getByRole('button', { name: '2 clients/acme' })).toHaveFocus();
+  });
+});
+
+describe('Terminal readiness', () => {
+  it('marks itself ready once it is live in the browser', () => {
+    window.history.replaceState(null, '', '/');
+    setup();
+
+    expect(document.querySelector('.terminal')).toHaveAttribute('data-ready');
   });
 });

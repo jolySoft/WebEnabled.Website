@@ -20,7 +20,7 @@ Date: 2026-12-01
 | End-to-end tests | Playwright, with `@axe-core/playwright` for accessibility | Runs against the production build via `vite preview` |
 | Lint and format | ESLint (flat config, typescript-eslint, react-hooks, jsx-a11y), Prettier | ESLint 9: `eslint-plugin-jsx-a11y` does not support 10 yet. Prettier skips Markdown |
 | Content | Markdown with YAML front matter, parsed at build time | Library chosen in slice 04 |
-| Prerendering | Decided in slice 14 (ADR 0003) | Options: a Vite SSG plugin, or a small custom script using `renderToString` |
+| Prerendering | A custom `renderToString` script (ADR 0006) | Options: a Vite SSG plugin, or a small custom script using `renderToString` |
 | CI and deployment | GitHub Actions; Cloudflare Pages | See `docs/CI.md` and ADR 0002 |
 
 Versions: the latest stable release of each at the time slice 01 scaffolds, recorded in the lockfile.

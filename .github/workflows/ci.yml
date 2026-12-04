@@ -171,6 +171,14 @@ jobs:
             || { echo "::error::$URL returned HTTP $status, expected 200"; exit 1; }
           grep -q '<title>Web3nabled</title>' page.html \
             || { echo "::error::$URL did not serve the Web3nabled HTML shell"; exit 1; }
+          # An unknown path gets the prerendered 404.html with a 404 status (ADR 0006).
+          missing="$URL/no-such-page-$RANDOM"
+          status=$(curl --silent --show-error --location \
+            --write-out '%{http_code}' --output missing.html "$missing")
+          [ "$status" = "404" ] \
+            || { echo "::error::$missing returned HTTP $status, expected 404"; exit 1; }
+          grep -q 'data-path="/"' missing.html \
+            || { echo "::error::$missing did not serve the prerendered 404 page"; exit 1; }
           echo "Smoke check passed for $URL" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post the preview URL on the PR

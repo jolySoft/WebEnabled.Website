@@ -23,7 +23,7 @@ Each gate is a separate step (or job) so a failure names its cause. All must pas
 | 7 | End to end | `npm run test:e2e` | Any failing Playwright test against the built site | 02 |
 | 8 | Accessibility | part of e2e (axe) | Any serious or critical axe violation on a tested route | 02 |
 | 9 | Deploy | `wrangler pages deploy dist` | Upload fails. PRs deploy a preview, `main` deploys production | 01 |
-| 10 | Smoke | `curl` the deployed URL, then `e2e/smoke.spec.ts` and `e2e/styles.spec.ts` in Chromium against it | Not 200, the HTML shell is missing, the page does not render its heading, or its styles, fonts or origins are wrong | 01, browser check 02, styles 03 |
+| 10 | Smoke | `curl` the deployed URL and an unknown path (which must return 404 with the prerendered 404 page), then `e2e/smoke.spec.ts` and `e2e/styles.spec.ts` in Chromium against it | Not 200, the HTML shell is missing, the page does not render its heading, or its styles, fonts or origins are wrong | 01, browser check 02, styles 03 |
 
 Coverage thresholds start at 80% lines and branches for `src/` (excluding entry points and generated files) and may be raised, never lowered without an ADR.
 

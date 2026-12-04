@@ -45,7 +45,7 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the Vite dev server with hot reload |
-| `npm run build` | Type-check and build the production site into `dist/` |
+| `npm run build` | Production build into `dist/`, with every route prerendered to HTML and a `404.html` (ADR 0006) |
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm test` | Vitest in watch mode |
 | `npm run test:ci` | Vitest once, with coverage thresholds (80% lines and branches) |

@@ -23,8 +23,8 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 10 | Tab screens | done | #13 | #41 |
 | 11 | Tappable commands | done | #14 | #42 |
 | 12 | Prompt keyboard: history, completion, focus | done | #15 | #43 |
-| 13 | Phone layout | in review | #16 | #45 |
-| 14 | Prerendering and 404 | todo | #17 | |
+| 13 | Phone layout | done | #16 | #45 |
+| 14 | Prerendering and 404 | in review | #17 | #46 |
 | 15 | Done-means audit | todo | #18 | |
 
 Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a reason). The board's Ready column is the work queue: Claude takes the top Ready ticket. Each slice also has an issue on the [project board](https://github.com/users/jolySoft/projects/3); see "Project board" in `docs/WORKFLOW.md`.
