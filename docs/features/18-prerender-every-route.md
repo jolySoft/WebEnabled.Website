@@ -1,10 +1,10 @@
 # Slice 18: Prerender check for every route
 
-Status: in review
+Status: done
 Branch: `slice/18-prerender-every-route`
 Issue: #51
 PR: #58
-Spec sections: §2, §4 (every route has a URL), §14 (prerendered content); `docs/code-review.md` P2
+Spec sections: §2, §4 (every route has a URL), §14 (prerendered content); `docs/reviews/2026-12-04.md` P2
 
 ## Goal
 

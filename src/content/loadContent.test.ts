@@ -578,3 +578,125 @@ describe('loadContent cv.pdf', () => {
     expect(loadContent({}).cvPdf).toBe(false);
   });
 });
+
+describe('loadContent trust boundary', () => {
+  const page = (body: string) => `---\ntitle: about\n---\n\n${body}\n`;
+  const contact = (href: string) =>
+    `---\nlinks:\n  - label: web\n    text: example\n    href: "${href}"\n---\n`;
+  const fails = (files: ContentFiles) => {
+    try {
+      loadContent(files);
+    } catch (error) {
+      return error instanceof ContentError ? error.problems : [String(error)];
+    }
+    return [];
+  };
+
+  it.each(['https://example.com', 'mailto:me@example.com', 'tel:+441234567890', '/about'])(
+    'accepts the contact link %s',
+    (href) => {
+      expect(fails({ 'contact.md': contact(href) })).toEqual([]);
+    },
+  );
+
+  it.each([
+    'javascript:alert(1)',
+    'http://example.com',
+    'data:text/html,hi',
+    '//evil.example',
+    'https:evil.example',
+    '//site.invalid/path',
+    '///site.invalid/path',
+    'about',
+  ])('rejects the contact link %s, naming the file and link', (href) => {
+    expect(fails({ 'contact.md': contact(href) })).toEqual([
+      `contact.md links[0]: link "${href}" must start https:, mailto: or tel:, or be a path on this site`,
+    ]);
+  });
+
+  // Written as YAML double-quoted strings, where \\ is a backslash and \t a tab.
+  it.each([
+    ['/\\\\evil.example', '/\\evil.example'],
+    ['/\\t/evil.example', '/\t/evil.example'],
+  ])(
+    'rejects the contact link written %j, which browsers read as another site',
+    (written, href) => {
+      expect(fails({ 'contact.md': contact(written) })).toEqual([
+        `contact.md links[0]: link "${href}" must start https:, mailto: or tel:, or be a path on this site`,
+      ]);
+    },
+  );
+
+  it('holds links and images in bodies to the same rule', () => {
+    const body =
+      '[ok](https://example.com) [here](/clients) [top](#top) [bad](javascript:alert(1)) ![pic](http://example.com/a.png)';
+
+    expect(fails({ 'about.md': page(body) })).toEqual([
+      'about.md: link "javascript:alert(1)" must start https:, mailto: or tel:, or be a path on this site',
+      'about.md: link "http://example.com/a.png" must start https:, mailto: or tel:, or be a path on this site',
+    ]);
+  });
+
+  it('refuses character references in a link, which the browser would decode', () => {
+    expect(fails({ 'about.md': page('[x](/&#47;evil.example) [y](/&#x5C;evil.example)') })).toEqual(
+      [
+        'about.md: link "/&#47;evil.example" must start https:, mailto: or tel:, or be a path on this site',
+        'about.md: link "/&#x5C;evil.example" must start https:, mailto: or tel:, or be a path on this site',
+      ],
+    );
+  });
+
+  it('refuses protocol-relative links in bodies too', () => {
+    expect(
+      fails({ 'about.md': page('[x](//site.invalid/path) ![y](///site.invalid/a.png)') }),
+    ).toEqual([
+      'about.md: link "//site.invalid/path" must start https:, mailto: or tel:, or be a path on this site',
+      'about.md: link "///site.invalid/a.png" must start https:, mailto: or tel:, or be a path on this site',
+    ]);
+  });
+
+  it('quotes a bare www. address as written, with how to fix it', () => {
+    expect(fails({ 'about.md': page('See www.example.com for more.') })).toEqual([
+      'about.md: link "www.example.com" must start https:, mailto: or tel:, or be a path on this site (write https://www.example.com)',
+    ]);
+  });
+
+  it('does not check bodies the site never shows', () => {
+    const notes = '---\ntagline: Hi.\n---\n\n<!-- a note to self -->\n';
+
+    expect(fails({ 'home.md': notes })).toEqual([]);
+  });
+
+  it('says how to write a placeholder that reads as a tag', () => {
+    expect(fails({ 'about.md': page('Type clients <client> to see one.') })).toEqual([
+      'about.md: raw HTML is not allowed in content: "<client>" (put a placeholder like <name> in backticks)',
+    ]);
+  });
+
+  it.each([
+    ['a block', '<script>alert(1)</script>'],
+    ['inline', 'Hi <img src=x onerror=alert(1)> there'],
+    ['a comment', '<!-- note -->'],
+  ])('rejects raw HTML in a body: %s', (_, body) => {
+    expect(fails({ 'about.md': page(body) })).toEqual([
+      expect.stringMatching(/^about\.md: raw HTML is not allowed in content: "</),
+    ]);
+  });
+
+  it('checks every kind of body: services, clients, projects and articles', () => {
+    const problems = fails({
+      ...services,
+      'services/agile.md': service('agile', 1).replace('agile body', '<b>agile</b>'),
+      'clients/acme/index.md': client('Acme', 1).replace('About Acme.', '[x](javascript:x)'),
+      'clients/acme/projects/site.md': project('Site', 1, { body: '## the problem\n\n<i>x</i>\n' }),
+      'writing/note.md': article('Note', '2026-01-01').replace('Note text', '<u>x</u>'),
+    });
+
+    expect(problems.map((p) => p.split(':')[0]).sort()).toEqual([
+      'clients/acme/index.md',
+      'clients/acme/projects/site.md',
+      'services/agile.md',
+      'writing/note.md',
+    ]);
+  });
+});

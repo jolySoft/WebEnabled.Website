@@ -157,6 +157,59 @@ const shiftHeadings = (html: string, shift: number) =>
  */
 const toHtml = (markdown: string) => shiftHeadings(marked.parse(markdown, { async: false }), 1);
 
+/**
+ * The trust boundary (ADR 0005). Content is inserted as HTML, so a body may not
+ * carry raw HTML, and links (in bodies and contact.md) go only to the web over
+ * https, to email or phone, or to a path on this site. Links are judged as a
+ * browser reads them: backslashes, control characters and character references
+ * are refused (a browser turns `/\evil` or `/&#47;evil` into `//evil`), and a
+ * path must resolve to this site.
+ */
+const site = 'https://site.invalid';
+function isSafeLink(href: string): boolean {
+  // eslint-disable-next-line no-control-regex
+  if (/[\\\u0000-\u001f\u007f]|&(#|[a-z]+;)/i.test(href)) return false;
+  if (/^(mailto|tel):/i.test(href)) return true;
+  try {
+    const url = new URL(href, `${site}/`);
+    if (/^https:\/\//i.test(href)) return url.protocol === 'https:';
+    // One leading slash: `//host/…` is protocol-relative, another site.
+    return /^(\/(?!\/)|#)/.test(href) && url.origin === site;
+  } catch {
+    return false;
+  }
+}
+
+const linkRule = 'must start https:, mailto: or tel:, or be a path on this site';
+
+function checkLink(href: string, problem: (message: string) => void, written = href) {
+  if (isSafeLink(href)) return;
+  // A bare www. address becomes an http: link: quote what was written, and the fix.
+  const fix = written === href ? '' : ` (write https://${written})`;
+  problem(`link "${written}" ${linkRule}${fix}`);
+}
+
+function checkBody(body: string, problem: (message: string) => void) {
+  let html: string | undefined;
+  marked.walkTokens(marked.lexer(body), (token) => {
+    if (token.type === 'html') html ??= token.raw.trim().slice(0, 40);
+    else if (token.type === 'link' || token.type === 'image') {
+      // A GFM autolink (`www.example.com`) is written without brackets.
+      const autolink = token.type === 'link' && !/^[[!<]/.test(token.raw);
+      checkLink(token.href, problem, autolink ? token.raw : token.href);
+    }
+  });
+  // Once per file, naming the first tag: `<b>` and `</b>` are one mistake.
+  if (html !== undefined) {
+    problem(
+      `raw HTML is not allowed in content: "${html}" (put a placeholder like <name> in backticks)`,
+    );
+  }
+}
+
+/** Files whose body is never shown: only their front matter is used. */
+const unshownBodies = new Set(['home.md', 'lists.md', 'contact.md']);
+
 const sectionKeys: Record<string, keyof ProjectSections> = {
   'the problem': 'problem',
   'what i did': 'whatIDid',
@@ -241,7 +294,9 @@ export function loadContent(files: ContentFiles): Content {
     const parsed = parse(path);
     if (!parsed || parsed.data.draft === true) return undefined;
     const { data, body } = parsed;
-    return { fields: new Fields(path, data, problems), body, html: toHtml(body) };
+    const fields = new Fields(path, data, problems);
+    if (!unshownBodies.has(path)) checkBody(body, (message) => fields.problem(message));
+    return { fields, body, html: toHtml(body) };
   }
 
   // Excluded like an underscore: a draft client's index.md hides its whole folder.
@@ -328,11 +383,11 @@ export function loadContent(files: ContentFiles): Content {
 
   const contactEntry = read('contact.md');
   const contact: Contact | undefined = contactEntry && {
-    links: contactEntry.fields.list('links').map((link) => ({
-      label: link.text('label'),
-      text: link.text('text'),
-      href: link.text('href'),
-    })),
+    links: contactEntry.fields.list('links').map((link) => {
+      const href = link.text('href');
+      if (href) checkLink(href, (message) => link.problem(message));
+      return { label: link.text('label'), text: link.text('text'), href };
+    }),
   };
 
   const services = collect(/^services\/([^/]+)\.md$/, ({ fields, html }, [slug = '']): Service => {
