@@ -46,6 +46,19 @@ export function Terminal({ content }: { content: Content }) {
     setListOpen(false);
     focusNext.current = 'counter';
   }
+  // The list exists only on a phone: widening past the breakpoint closes it, so
+  // the page behind it is never left inert and unreachable.
+  useEffect(() => {
+    if (!listOpen || typeof window.matchMedia !== 'function') return;
+    const phone = window.matchMedia('(max-width: 860px)');
+    const onChange = () => {
+      if (phone.matches) return;
+      setListOpen(false);
+      focusNext.current = 'prompt';
+    };
+    phone.addEventListener('change', onChange);
+    return () => phone.removeEventListener('change', onChange);
+  }, [listOpen]);
   function focusTab(n: number) {
     const step = focusTabNumber(shell, n);
     if (step) take(step);

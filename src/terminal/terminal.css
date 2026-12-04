@@ -469,6 +469,16 @@
     display: flex;
   }
 
+  .tab-close {
+    min-height: var(--row-height-tap);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--row-height-tap);
+  }
+
   /* No logo slot on the phone (SPEC §7, reference/html/client-phone.html). */
   .client-head .logo {
     display: none;
