@@ -26,7 +26,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 13 | Phone layout | done | #16 | #45 |
 | 14 | Prerendering and 404 | done | #17 | #46 |
 | 15 | Done-means audit | done | #18 | #54 |
-| 21 | New home banner (design pack v2) | in review | #55 | |
+| 21 | New home banner (design pack v2) | in review | #55 | #56 |
 
 Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a reason). The board's Ready column is the work queue: Claude takes the top Ready ticket. Each slice also has an issue on the [project board](https://github.com/users/jolySoft/projects/3); see "Project board" in `docs/WORKFLOW.md`.
 

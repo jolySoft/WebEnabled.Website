@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/21-new-banner`
 Issue: #55
-PR: #
+PR: #56
 Spec sections: §2, §8, §10; `design_assets/CHANGELOG.md` (4 December 2026), `design_assets/logo/README.md`, `reference/html/home.html`
 
 ## Goal
