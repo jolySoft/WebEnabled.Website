@@ -45,13 +45,16 @@ export function parseCommand(input: string, known: Known): Command {
   };
 }
 
-/** A bare service, client (or client/project) or article name: its full command. */
+/**
+ * A bare service, client (or client/project) or article name: its full command.
+ * A name more than one list has is left alone, rather than guessing.
+ */
 function named(text: string, known: Known): string | undefined {
-  for (const list of ['services', 'clients', 'writing']) {
+  const matches = ['services', 'clients', 'writing'].flatMap((list) => {
     const route = pathToRoute(commandToPath(`${list} ${text}`), known);
-    if (route) return routeToCommand(route);
-  }
-  return undefined;
+    return route ? [routeToCommand(route)] : [];
+  });
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 /**
