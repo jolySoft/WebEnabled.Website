@@ -59,7 +59,7 @@ test('the counter opens the tab list, with the current tab in inverse video', as
     .locator('nav.topbar')
     .getByRole('button', { name: /^Tabs, 2 open/ })
     .tap();
-  const list = page.getByRole('dialog', { name: 'Open tabs' });
+  const list = page.getByRole('dialog', { name: 'Tab list' });
   await expect(list).toBeVisible();
   const current = list.locator('li.current');
   await expect(current).toHaveCSS('background-color', accent);
@@ -68,4 +68,32 @@ test('the counter opens the tab list, with the current tab in inverse video', as
   await list.getByRole('button', { name: '1 home' }).tap();
   await expect(list).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test('keyboard focus stays inside the open tab list', async ({ page }) => {
+  await open(page, '/services/agile');
+  await page
+    .locator('nav.topbar')
+    .getByRole('button', { name: /^Tabs, / })
+    .click();
+  const list = page.getByRole('dialog', { name: 'Tab list' });
+
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    expect(await list.evaluate((dialog) => dialog.contains(document.activeElement))).toBe(true);
+  }
+});
+
+test('a client has no logo slot on the phone', async ({ page }) => {
+  await open(page, '/clients/euromoney');
+  // Real clients have no logo yet, so add one as the screen would render it.
+  const display = await page.locator('.client-head').evaluate((head) => {
+    const logo = document.createElement('pre');
+    logo.className = 'logo';
+    logo.textContent = 'LOGO';
+    head.append(logo);
+    return getComputedStyle(logo).display;
+  });
+
+  expect(display).toBe('none');
 });

@@ -1037,7 +1037,7 @@ describe('Terminal on a phone: top bar and tab list', () => {
     await user.type(prompt, 'clients acme{Enter}about{Enter}');
 
     await user.click(within(phoneBar()).getByRole('button', { name: 'Tabs, 2 open' }));
-    const list = screen.getByRole('dialog', { name: 'Open tabs' });
+    const list = screen.getByRole('dialog', { name: 'Tab list' });
     expect(within(list).getByRole('button', { name: '1 home' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -1053,12 +1053,63 @@ describe('Terminal on a phone: top bar and tab list', () => {
     const { user, prompt } = setup();
     await user.type(prompt, 'clients acme{Enter}');
     await user.click(within(phoneBar()).getByRole('button', { name: /^Tabs, 2 open/ }));
-    const list = screen.getByRole('dialog', { name: 'Open tabs' });
+    const list = screen.getByRole('dialog', { name: 'Tab list' });
 
     await user.click(within(list).getByRole('button', { name: 'Close tab 2' }));
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
 
     await user.click(within(list).getByRole('button', { name: 'Close the tab list' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('Terminal on a phone: focus around the tab list', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+  const counter = () => within(phoneBar()).getByRole('button', { name: /^Tabs, / });
+
+  it('makes everything behind the open list inert', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+
+    await user.click(counter());
+
+    expect(document.querySelector('main')).toHaveAttribute('inert');
+    expect(desktopBar()).toHaveAttribute('inert');
+    expect(phoneBar()).toHaveAttribute('inert');
+  });
+
+  it('returns focus to the counter after choosing a tab', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}about{Enter}');
+    await user.click(counter());
+
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: '2 clients/acme' }),
+    );
+
+    expect(document.querySelector('main')).not.toHaveAttribute('inert');
+    expect(counter()).toHaveFocus();
+  });
+
+  it("puts focus on the counter after the top bar's close", async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+
+    await user.click(within(phoneBar()).getByRole('button', { name: 'Close tab' }));
+
+    expect(counter()).toHaveFocus();
+  });
+
+  it('keeps focus in the list, on the current tab, after closing one there', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}clients globex{Enter}');
+    await user.click(counter());
+    const list = screen.getByRole('dialog');
+
+    await user.click(within(list).getByRole('button', { name: 'Close tab 3' }));
+
+    expect(within(list).getByRole('button', { name: '2 clients/acme' })).toHaveFocus();
   });
 });
