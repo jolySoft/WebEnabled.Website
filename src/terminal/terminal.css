@@ -409,6 +409,8 @@
 .counter {
   min-width: var(--row-height-tap);
   min-height: var(--topbar-height-narrow);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
   text-align: center;
 }
 
@@ -504,6 +506,10 @@
 
   .spaced {
     margin-top: var(--space-2);
+  }
+
+  .command-list .command {
+    width: 10ch;
   }
 
   .title {
