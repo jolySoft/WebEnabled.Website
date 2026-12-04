@@ -25,7 +25,8 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 12 | Prompt keyboard: history, completion, focus | done | #15 | #43 |
 | 13 | Phone layout | done | #16 | #45 |
 | 14 | Prerendering and 404 | done | #17 | #46 |
-| 15 | Done-means audit | in review | #18 | #54 |
+| 15 | Done-means audit | done | #18 | #54 |
+| 21 | New home banner (design pack v2) | in review | #55 | #56 |
 
 Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a reason). The board's Ready column is the work queue: Claude takes the top Ready ticket. Each slice also has an issue on the [project board](https://github.com/users/jolySoft/projects/3); see "Project board" in `docs/WORKFLOW.md`.
 
@@ -75,7 +76,7 @@ Done when: a fresh clone runs `npm ci && npm run verify && npm run dev` and show
 
 ### 03. Design tokens, fonts and base styles (§9, §10, §12)
 
-- Import `design_assets/tokens/tokens.css`; self-host the two JetBrains Mono NL fonts (no CDN, no subsetting of U+2580 to U+259F).
+- Import `design_assets/tokens/tokens.css`; self-host the two JetBrains Mono NL fonts (no CDN).
 - Global styles: ground colour, 15 px on 24 px type, 2 px accent focus outline with 2 px offset.
 - Tests: computed styles on the root and a focused button (component or e2e); fonts served from the site's own origin (e2e request check).
 
@@ -151,6 +152,11 @@ An ADR (0006; 0003 records hands-off merging, 0004 the URL layer and 0005 Markdo
 ### 15. Done-means audit (§14)
 
 Walk the §14 list: every route by typing, tapping and URL; back, `back` and tabs agree; keyboard-only and touch-only; 390 px and 1440 px; prerendered content; content-only changes. Close gaps with tests.
+
+
+### 21. New home banner (design pack v2) (§2, §8, §10)
+
+Brings in the 4 December design pack (`design_assets/CHANGELOG.md`) and replaces the home banner: 69 × 5 line art in plain keyboard characters, bold, accent, 15 px on 19 px, raw text with every space kept. The whole-pixel-cell rule and block-character notes go, with the tests that assumed them. Numbered 21 because tickets 16 to 20 were raised first; built first at the owner's request.
 
 ## Open questions (from SPEC §13)
 

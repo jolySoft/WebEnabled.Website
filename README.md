@@ -1,4 +1,4 @@
-<p align="center"><img src="design_assets/logo/banner.svg" alt="" width="720"></p>
+<p align="center"><img src="design_assets/logo/banner.svg" alt="" width="621"></p>
 
 # Web3nabled website
 

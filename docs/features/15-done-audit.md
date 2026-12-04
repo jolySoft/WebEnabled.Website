@@ -1,6 +1,6 @@
 # Slice 15: Done-means audit
 
-Status: in review
+Status: done
 Branch: `slice/15-done-audit`
 Issue: #18
 PR: #54

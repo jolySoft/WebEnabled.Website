@@ -1,6 +1,6 @@
 # Web3nabled website: build spec
 
-Status: first cut, agreed with Jol on 1 December 2026. Refinements will follow once real copy is in. Where this spec and a reference screen disagree, the spec wins on behaviour and the reference wins on appearance.
+Status: first cut, agreed with Jol on 1 December 2026. The home banner was replaced on 4 December 2026; see `CHANGELOG.md`. Refinements will follow once real copy is in. Where this spec and a reference screen disagree, the spec wins on behaviour and the reference wins on appearance.
 
 ## 1. What is being built
 
@@ -14,7 +14,7 @@ Jol has specified React. Everything else here is a recommendation; if the repo a
 
 Recommended: Vite, React and TypeScript, with React Router for the URL layer, and content read from the Markdown files in `content/` at build time. Prerender every route to static HTML at build so that each URL returns real content without JavaScript and can be indexed and shared. Hosting has not been decided; prerendered static output keeps every option open and makes deep links work on a plain static host.
 
-Self-host the two font files in `fonts/`. Do not load them from a CDN and do not subset out the block-element range (U+2580 to U+259F), which the banner depends on.
+Self-host the two font files in `fonts/` rather than loading them from a CDN.
 
 ## 3. The shell model
 
@@ -105,7 +105,7 @@ All text in square brackets in the references is placeholder copy.
 
 There is one breakpoint, at 860 px of viewport width.
 
-Above it, the tab bar lists every open tab by number and label, with a close control on each tab except tab 1; if the tabs overflow, the bar scrolls horizontally. The home screen prints the 80-column banner. Content is left aligned with 48 px side padding.
+Above it, the tab bar lists every open tab by number and label, with a close control on each tab except tab 1; if the tabs overflow, the bar scrolls horizontally. The home screen prints the banner. Content is left aligned with 48 px side padding.
 
 At 860 px and below, the tab bar becomes a 48 px top bar. On tab 1 it shows the one-row wordmark at the left and a tab counter such as `[2]` at the right. On any other tab it shows the counter, the tab's path, and a close control. The counter opens the tab list, a full-screen list of open tabs with the current one in inverse video. The home screen omits the banner. Side padding drops to 16 px, every tappable row is at least 44 px tall, and project rows become two lines with the service and year under the title.
 
@@ -117,7 +117,7 @@ There is one typeface, JetBrains Mono NL, in regular and bold, at 15 px on a 24 
 
 ## 10. The logo
 
-`logo/README.md` explains the three versions and when each is used. The banner must be set in JetBrains Mono NL at a font size that is a multiple of 5 px, with a line height that is a whole number of pixels just under 1.32 times the font size (15 px on 19 px, or 20 px on 26 px). Other sizes leave hairline seams between the block characters.
+`logo/README.md` explains the three versions and when each is used. The banner is five rows of plain keyboard characters, 69 columns wide, set in bold in the accent colour at the body size of 15 px on a 19 px line. Keep every space exactly as it is in `logo/banner.txt`, because the drawing depends on the columns lining up.
 
 ## 11. Content
 

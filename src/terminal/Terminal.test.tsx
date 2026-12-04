@@ -5,6 +5,7 @@ import { helpCommands } from '../commands/help.ts';
 import type { Client, Project } from '../content/types.ts';
 import { contentWith } from '../test/content.ts';
 import { Terminal } from './Terminal.tsx';
+import bannerText from '../../design_assets/logo/banner.txt?raw';
 
 const acme: Client = {
   slug: 'acme',
@@ -105,7 +106,9 @@ describe('Terminal home screen', () => {
 
     expect(echoes()).toEqual(['> home']);
     const banner = within(log).getByRole('img', { name: 'Web3nabled' });
-    expect(banner.textContent).toContain('█');
+    // The banner file exactly, every leading space kept (logo/README.md).
+    expect(banner.textContent).toBe(bannerText.trimEnd());
+    expect(banner.textContent?.split('\n').map((row) => row.length)).toEqual([60, 61, 62, 68, 69]);
     expect(within(log).getByText('Fixture tagline.')).toBeInTheDocument();
     expect(within(log).getByText('about')).toBeInTheDocument();
     expect(within(log).getByText('Fixture about line')).toBeInTheDocument();
@@ -607,7 +610,8 @@ describe('Terminal tabs, history and focus', () => {
 
     const said = screen.getByRole('status').textContent ?? '';
     expect(said).toContain('Web3nabled');
-    expect(said).not.toContain('█');
+    // None of the art's rows is read out, only the name.
+    for (const row of bannerText.trimEnd().split('\n')) expect(said).not.toContain(row.trim());
   });
 
   it('shows the latest output again when tab 1 is focused', async () => {

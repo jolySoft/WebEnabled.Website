@@ -137,12 +137,13 @@
   max-width: var(--prose-max-width);
 }
 
-/* Whole-pixel cells keep the block characters seamless (logo/README.md). */
+/* The banner: 69 × 5 line art in keyboard characters, bold (logo/README.md). */
 .banner {
   display: inline-block;
   align-self: flex-start;
   color: var(--color-accent);
   font-size: var(--banner-font-size);
+  font-weight: var(--banner-font-weight);
   line-height: var(--banner-line-height);
   white-space: pre;
 }

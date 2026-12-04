@@ -8,7 +8,8 @@ Start with `SPEC.md`. It describes how the site behaves and points to the other 
 |---|---|
 | `SPEC.md` | The build spec: shell model, commands and routes, responsive rules, accessibility, open questions |
 | `tokens/` | Colour, type, spacing and size values as CSS custom properties and as JSON |
-| `logo/` | The logo as an 80-column text banner, a three-row plain ASCII version, and an SVG of the banner, with usage notes |
+| `logo/` | The logo as a five-row text banner, a three-row plain ASCII version, and an SVG of the banner, with usage notes |
+| `CHANGELOG.md` | What has changed in this folder since the first hand-off |
 | `fonts/` | JetBrains Mono NL regular and bold (WOFF2) and its licence |
 | `content/` | The content model: one Markdown file per screen, with example client, project and article files to copy |
 | `reference/html/` | Static reference pages for each screen, exported from the canvas |
