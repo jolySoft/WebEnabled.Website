@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/12-prompt-keyboard`
 Issue: #15
-PR: #
+PR: #43
 Spec sections: §5 (the prompt)
 
 ## Goal
