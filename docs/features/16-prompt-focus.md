@@ -1,6 +1,6 @@
 # Slice 16: Prompt without the focus box
 
-Status: in review
+Status: done
 Branch: `slice/16-prompt-focus`
 Issue: #49
 PR: #57

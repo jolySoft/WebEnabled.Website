@@ -27,7 +27,8 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 14 | Prerendering and 404 | done | #17 | #46 |
 | 15 | Done-means audit | done | #18 | #54 |
 | 21 | New home banner (design pack v2) | done | #55 | #56 |
-| 16 | Prompt without the focus box | in review | #49 | #57 |
+| 16 | Prompt without the focus box | done | #49 | #57 |
+| 18 | Prerender check for every route | in progress | #51 | |
 
 Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a reason). The board's Ready column is the work queue: Claude takes the top Ready ticket. Each slice also has an issue on the [project board](https://github.com/users/jolySoft/projects/3); see "Project board" in `docs/WORKFLOW.md`.
 
@@ -158,6 +159,10 @@ Walk the §14 list: every route by typing, tapping and URL; back, `back` and tab
 ### 16. Prompt without the focus box (§5, §12)
 
 The prompt loses the orange focus outline; its accent caret (the blinking `_` when empty, the accent text caret when typing), shown only while it has focus, is its focus indicator. Every other control keeps the ring. Raised by the owner after review (#49).
+
+### 18. Prerender check for every route (§2, §4, §14)
+
+The prerender browser tests derive every route from the content instead of a fixed sample: each route's file exists with its canonical title, shows its screen with JavaScript off, and one route of each kind hydrates without errors. From the 4 December code review's P2 (#51).
 
 ### 21. New home banner (design pack v2) (§2, §8, §10)
 
