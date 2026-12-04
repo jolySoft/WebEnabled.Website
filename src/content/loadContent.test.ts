@@ -605,6 +605,8 @@ describe('loadContent trust boundary', () => {
     'data:text/html,hi',
     '//evil.example',
     'https:evil.example',
+    '//site.invalid/path',
+    '///site.invalid/path',
     'about',
   ])('rejects the contact link %s, naming the file and link', (href) => {
     expect(fails({ 'contact.md': contact(href) })).toEqual([
@@ -642,6 +644,15 @@ describe('loadContent trust boundary', () => {
         'about.md: link "/&#x5C;evil.example" must start https:, mailto: or tel:, or be a path on this site',
       ],
     );
+  });
+
+  it('refuses protocol-relative links in bodies too', () => {
+    expect(
+      fails({ 'about.md': page('[x](//site.invalid/path) ![y](///site.invalid/a.png)') }),
+    ).toEqual([
+      'about.md: link "//site.invalid/path" must start https:, mailto: or tel:, or be a path on this site',
+      'about.md: link "///site.invalid/a.png" must start https:, mailto: or tel:, or be a path on this site',
+    ]);
   });
 
   it('quotes a bare www. address as written, with how to fix it', () => {
