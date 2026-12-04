@@ -9,6 +9,8 @@ import type {
   Content,
   Help,
   Home,
+  ListCopy,
+  Lists,
   Page,
   Project,
   ProjectSections,
@@ -93,6 +95,16 @@ class Fields {
     }
     this.missing(key, 'a list');
     return [];
+  }
+
+  /** A mapping, read with its own Fields. */
+  mapping(key: string): Fields {
+    const value = this.data[key];
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      return new Fields(`${this.path} ${key}`, value as Record<string, unknown>, this.problems);
+    }
+    this.missing(key, 'a mapping');
+    return new Fields(`${this.path} ${key}`, {}, []);
   }
 
   /** A mapping of names to text, such as help.md's command descriptions; bad entries are named. */
@@ -297,6 +309,21 @@ export function loadContent(files: ContentFiles): Content {
     help = { shows, keys: fields.text('keys'), html: helpEntry.html };
   }
 
+  const listsEntry = read('lists.md');
+  const listCopy = (key: string): ListCopy => {
+    const list = listsEntry?.fields.mapping(key);
+    return {
+      intro: list?.text('intro') ?? '',
+      footnote: list?.text('footnote') ?? '',
+      empty: list?.text('empty') ?? '',
+    };
+  };
+  const lists: Lists | undefined = listsEntry && {
+    services: listCopy('services'),
+    clients: listCopy('clients'),
+    writing: listCopy('writing'),
+  };
+
   const contactEntry = read('contact.md');
   const contact: Contact | undefined = contactEntry && {
     links: contactEntry.fields.list('links').map((link) => ({
@@ -382,6 +409,8 @@ export function loadContent(files: ContentFiles): Content {
 
   return {
     help,
+    lists,
+    cvPdf: 'cv.pdf' in files,
     home,
     about,
     cv,
