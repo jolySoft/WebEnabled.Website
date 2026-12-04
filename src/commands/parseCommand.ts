@@ -2,7 +2,7 @@ import { editDistance } from './editDistance.ts';
 import { allRoutes, commandToPath, pathToCommand, pathToRoute, routeToCommand } from './routes.ts';
 import type { Command, Known } from './types.ts';
 
-const builtins = ['help', 'back', 'close', 'clear'] as const;
+export const builtins = ['help', 'back', 'close', 'clear'] as const;
 type Builtin = (typeof builtins)[number];
 const isBuiltin = (text: string): text is Builtin => (builtins as readonly string[]).includes(text);
 

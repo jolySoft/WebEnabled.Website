@@ -83,12 +83,21 @@ export interface Article {
   html: string;
 }
 
+/** help.md: what each command shows, the keys line, and a footnote. */
+export interface Help {
+  /** Keyed by the command as the help table writes it, such as `services <name>`. */
+  shows: Record<string, string>;
+  keys: string;
+  html: string;
+}
+
 /** Missing single-file screens are undefined, so screens can show an empty state. */
 export interface Content {
   home: Home | undefined;
   about: Page | undefined;
   cv: Page | undefined;
   contact: Contact | undefined;
+  help: Help | undefined;
   services: Service[];
   clients: Client[];
   articles: Article[];

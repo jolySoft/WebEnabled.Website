@@ -4,7 +4,7 @@ import type { Content } from '../content/types.ts';
 import { commandText } from '../commands/parseCommand.ts';
 import { CommandButton } from './CommandButton.tsx';
 import { resolve } from '../commands/routes.ts';
-import { ContactLinks, Empty, PageBody, TitledPage } from './screens.tsx';
+import { ContactLinks, Empty, HelpScreen, PageBody, TitledPage } from './screens.tsx';
 import { ArticleScreen, ClientScreen, ProjectScreen, ServiceScreen } from './tabScreens.tsx';
 import type { Printed } from './session.ts';
 
@@ -56,6 +56,9 @@ export function Output({ command, content }: { command: Printed; content: Conten
   }
   if (command.kind === 'back') return null;
   if (command.kind === 'no-history') return <p className="muted">back: nothing to go back to.</p>;
+  if (command.kind === 'help') {
+    return content.help ? <HelpScreen help={content.help} /> : <Empty command="help" />;
+  }
   if (command.kind === 'candidates') {
     return (
       <p className="next">

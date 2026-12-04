@@ -137,3 +137,16 @@ test('widening past the breakpoint closes the tab list and frees the page', asyn
   await expect(page.locator('main')).not.toHaveAttribute('inert');
   await expect(page.locator('nav.tabbar')).not.toHaveAttribute('inert');
 });
+
+test('help drops the url and where columns on the phone', async ({ page }) => {
+  await open(page);
+  await page.getByRole('textbox', { name: 'Command' }).fill('help');
+  await page.getByRole('textbox', { name: 'Command' }).press('Enter');
+
+  const table = page.getByRole('table').first();
+  await expect(table.getByRole('columnheader', { name: 'shows' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'url' })).toBeHidden();
+  for (const button of await page.locator('.help-table .command').all()) {
+    expect(await height(button)).toBeGreaterThanOrEqual(44);
+  }
+});

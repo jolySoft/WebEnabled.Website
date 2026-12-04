@@ -1,6 +1,6 @@
 # Slice 14: Prerendering and 404
 
-Status: in review
+Status: done
 Branch: `slice/14-prerendering`
 Issue: #17
 PR: #46
