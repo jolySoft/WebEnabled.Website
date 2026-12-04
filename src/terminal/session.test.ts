@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Known } from '../commands/types.ts';
 import { parseCommand } from '../commands/parseCommand.ts';
-import { apply, forPath, startSession, type Session } from './session.ts';
+import { apply, forPath, revisit, startSession, type Session } from './session.ts';
 
 const known: Known = { services: ['agile'], clients: { acme: ['billing-rebuild'] }, articles: [] };
 const home = { kind: 'show', route: { screen: 'home' } } as const;
@@ -60,5 +60,70 @@ describe('session from a URL', () => {
   ])('starts at %s as if "%s" had been typed', (path, input, command) => {
     expect(startSession(path, known).entries).toEqual([{ id: 0, input, command }]);
     expect(forPath(path, known)).toEqual({ input, command });
+  });
+});
+
+describe('session revisited by browser history', () => {
+  it('brings back the latest entry showing that URL, without printing it again', () => {
+    const session = runAll('about', 'services agile', 'home', 'about');
+
+    const back = revisit(session, '/about', known);
+
+    expect(back.entries).toBe(session.entries);
+    expect(back.revisit?.id).toBe(session.entries.at(-1)?.id);
+    expect(revisit(session, '/', known).revisit?.id).toBe(session.entries.at(-2)?.id);
+  });
+
+  it('marks every revisit afresh, so the view moves each time', () => {
+    const session = runAll('about');
+
+    expect(revisit(session, '/about', known).revisit).not.toBe(
+      revisit(session, '/about', known).revisit,
+    );
+  });
+
+  it("prints the URL's screen when it is no longer in the scrollback", () => {
+    const session = runAll('about', 'clear');
+
+    const back = revisit(session, '/about', known);
+
+    expect(back.entries.map((e) => e.input)).toEqual(['about']);
+    expect(back.revisit).toBeUndefined();
+  });
+
+  it('brings back the very entry the history entry was pushed for, even with a later copy', () => {
+    const session = runAll('about', 'contact', 'about');
+
+    expect(revisit(session, '/about', known, 1).revisit?.id).toBe(1);
+  });
+
+  it('brings back an unknown URL by its entry, without printing it again', () => {
+    const session = run(startSession('/nope', known), 'about', known);
+
+    const back = revisit(session, '/nope', known, 0);
+
+    expect(back.entries).toBe(session.entries);
+    expect(back.revisit?.id).toBe(0);
+  });
+
+  it('prints the screen again when its recorded entry was cleared, rather than jump to another copy', () => {
+    const session = runAll('about', 'clear', 'about');
+
+    const back = revisit(session, '/about', known, 1);
+
+    expect(back.revisit).toBeUndefined();
+    expect(back.entries.map((e) => e.input)).toEqual(['about', 'about']);
+  });
+
+  it('falls back to the URL when no entry was recorded', () => {
+    const session = runAll('about', 'contact');
+
+    expect(revisit(session, '/about', known).revisit?.id).toBe(1);
+  });
+
+  it('matches the canonical URL, so another spelling of it is found', () => {
+    const session = runAll('About');
+
+    expect(revisit(session, '/About/', known).revisit?.id).toBe(1);
   });
 });

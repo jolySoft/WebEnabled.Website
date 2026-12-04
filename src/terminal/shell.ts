@@ -7,7 +7,7 @@ import {
   routeToPath,
 } from '../commands/routes.ts';
 import type { Command, Known } from '../commands/types.ts';
-import { apply, forPath, startSession, type Printed, type Session } from './session.ts';
+import { apply, revisit, startSession, type Printed, type Session } from './session.ts';
 import {
   activePath,
   closeTab,
@@ -27,7 +27,11 @@ export interface Shell {
 
 /** What the URL should do after a step (SPEC §4): commands push, switching tabs replaces. */
 export type UrlChange =
-  { kind: 'push'; path: string } | { kind: 'replace'; path: string } | { kind: 'back' } | undefined;
+  /** `entry` is the scrollback entry the URL shows, for coming back to it. */
+  | { kind: 'push'; path: string; entry?: number }
+  | { kind: 'replace'; path: string; entry?: number }
+  | { kind: 'back' }
+  | undefined;
 
 export interface Step {
   shell: Shell;
@@ -45,14 +49,16 @@ export function startShell(path: string, known: Known): Shell {
   return { session: startSession(canonical, known), view: startTabs(canonical) };
 }
 
-/** Browser back or forward landed on `path`: open its tab, or print it in tab 1. */
-export function land(shell: Shell, path: string, known: Known): Shell {
+/**
+ * Browser back or forward landed on `path`: open its tab, or show it in tab 1,
+ * bringing back its earlier entry rather than printing it again.
+ */
+export function land(shell: Shell, path: string, known: Known, entry?: number): Shell {
   const route = pathToRoute(path, known);
   if (route && placement(route) === 'tab') {
     return { ...shell, view: openTab(shell.view, tabFor(route, routeToCommand(route))) };
   }
-  const { input, command } = forPath(path, known);
-  return { session: apply(shell.session, input, command), view: showMain(shell.view, path) };
+  return { session: revisit(shell.session, path, known, entry), view: showMain(shell.view, path) };
 }
 
 /** Runs typed input. `canGoBack` says whether this visit has history behind it. */
@@ -77,10 +83,8 @@ export function runCommand(shell: Shell, input: string, known: Known, canGoBack:
       return closeTabNumber(shell, shell.view.active);
     case 'back': {
       if (!canGoBack) return print(shell, input, { kind: 'no-history' });
-      // Echo only where it can be seen; the screen it lands on follows on popstate.
-      const session =
-        shell.view.active === 1 ? apply(shell.session, input, command) : shell.session;
-      return { shell: { ...shell, session }, url: { kind: 'back' } };
+      // Exactly the browser's back (SPEC §14): not echoed, the landing follows on popstate.
+      return { shell, url: { kind: 'back' } };
     }
     default:
       return print(shell, input, command);
@@ -106,14 +110,26 @@ export function listCandidates(shell: Shell, input: string, list: string[]): Ste
 
 /** Switching tabs replaces the URL with the new active tab's (SPEC §4). */
 function switchTo(shell: Shell, view: TabState): Step {
-  return { shell: { ...shell, view }, url: { kind: 'replace', path: activePath(view) } };
+  return { shell: { ...shell, view }, url: replaceUrl(shell.session, view) };
+}
+
+/** The URL of the active tab, recording the main terminal's entry on screen on tab 1. */
+function replaceUrl(session: Session, view: TabState): UrlChange {
+  const path = activePath(view);
+  return view.active === 1 && session.current !== undefined
+    ? { kind: 'replace', path, entry: session.current }
+    : { kind: 'replace', path };
 }
 
 /** Prints in the main terminal, switching to tab 1 first (SPEC §3). */
 function print(shell: Shell, input: string, printed: Command | Printed, path?: string): Step {
   const view = showMain(shell.view, path ?? shell.view.mainPath);
+  const session = apply(shell.session, input, printed);
+  const entry = session.current;
   return {
-    shell: { session: apply(shell.session, input, printed), view },
-    url: path ? { kind: 'push', path } : { kind: 'replace', path: view.mainPath },
+    shell: { session, view },
+    url: path
+      ? { kind: 'push', path, ...(entry !== undefined && { entry }) }
+      : replaceUrl(session, view),
   };
 }

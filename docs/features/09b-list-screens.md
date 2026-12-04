@@ -1,6 +1,6 @@
 # Slice 09b: List screens and the CV download
 
-Status: in review
+Status: done
 Branch: `slice/09b-list-screens`
 Issue: #39
 PR: #48

@@ -11,9 +11,17 @@ export function allCommands(known: Known): string[] {
   return [...allRoutes(known).map(routeToCommand), 'cv --download', ...builtins];
 }
 
-/** Parses one line of input (SPEC §4, §5): trimmed, case-insensitive, slugs checked. */
+/**
+ * Parses one line of input (SPEC §4, §5): trimmed, case-insensitive, slugs
+ * checked. The singular `service` and `client` are read as `services` and
+ * `clients`, the natural thing to type after a list.
+ */
 export function parseCommand(input: string, known: Known): Command {
-  const text = input.trim().replace(/\s+/g, ' ').toLowerCase();
+  const text = input
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+    .replace(/^(service|client)(?= |$)/, '$1s');
   if (text === '') return { kind: 'empty' };
   if (isBuiltin(text)) return { kind: text };
   if (text === 'cv --download') return { kind: 'download', path: '/cv.pdf' };
@@ -33,8 +41,22 @@ export function parseCommand(input: string, known: Known): Command {
   return {
     kind: 'unknown',
     input: input.trim(),
-    suggestion: closest([text, canonical], candidates),
+    suggestion: suggest(text, canonical, candidates, known),
   };
+}
+
+/**
+ * A bare service, client (or client/project) or article name suggests its full
+ * command. A name more than one list has is left alone rather than guessed, and
+ * isn't treated as a typo either. Anything else gets the closest command.
+ */
+function suggest(text: string, canonical: string, candidates: string[], known: Known) {
+  const named = ['services', 'clients', 'writing'].flatMap((list) => {
+    const route = pathToRoute(commandToPath(`${list} ${text}`), known);
+    return route ? [routeToCommand(route)] : [];
+  });
+  if (named.length > 0) return named.length === 1 ? named[0] : undefined;
+  return closest([text, canonical], candidates);
 }
 
 /**

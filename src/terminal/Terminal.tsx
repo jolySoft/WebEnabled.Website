@@ -99,37 +99,54 @@ export function Terminal({ content, path }: { content: Content; path: string }) 
   // Browser back and forward land on a URL: a tab URL opens or focuses its tab,
   // anything else prints in the main terminal.
   const onLand = useCallback(
-    (path: string) => setShell((current) => land(current, path, known)),
+    (path: string, entry: number | undefined) =>
+      setShell((current) => land(current, path, known, entry)),
     [known],
   );
   const { navigate, replace, canGoBack } = useUrl(known, path, onLand);
 
   function take({ shell: next, url }: Step) {
     setShell(next);
-    if (url?.kind === 'push') navigate(url.path);
-    else if (url?.kind === 'replace') replace(url.path);
+    if (url?.kind === 'push') navigate(url.path, url.entry);
+    else if (url?.kind === 'replace') replace(url.path, url.entry);
     else if (url?.kind === 'back') window.history.back();
   }
 
   const { session, view } = shell;
   const tab = activeTab(view);
 
-  // Bring a new entry into view from its echo, and the latest output back into
-  // view when tab 1 is focused again. Not on first load, which starts at the top.
-  const shown = useRef({ last: session.entries.at(-1)?.id, active: view.active });
+  // The history entry records the main terminal's entry on screen, however it
+  // got there (a landing may print a cleared screen again), so coming back finds it.
+  const onScreen = view.active === 1 ? session.current : undefined;
+  useEffect(() => {
+    if (onScreen !== undefined) replace(view.mainPath, onScreen);
+  }, [replace, onScreen, view.mainPath]);
+
+  // Bring a new entry into view from its echo, an entry browser history came back
+  // to, and the latest output when tab 1 is focused again. Not on first load,
+  // which starts at the top.
+  const shown = useRef({
+    last: session.entries.at(-1)?.id,
+    active: view.active,
+    revisit: session.revisit,
+  });
   useEffect(() => {
     const last = session.entries.at(-1)?.id;
+    const revisited = session.revisit !== shown.current.revisit ? session.revisit : undefined;
     const changed = last !== shown.current.last || view.active !== shown.current.active;
-    if (view.active === 1 && last !== undefined && changed) {
-      const entry = log.current?.lastElementChild;
+    // Back on tab 1, the entry on screen: the latest printed, or the one revisited.
+    const target = revisited?.id ?? (changed ? session.current : undefined);
+    if (view.active === 1 && target !== undefined) {
+      const entry = log.current?.querySelector(`[data-entry="${target}"]`);
       entry?.scrollIntoView?.({ block: 'start' });
-      // The log was hidden until this render, so its own live region may not be
-      // heard: say the new entry in the status region instead.
-      if (status.current && shown.current.active !== 1 && last !== shown.current.last) {
+      // Nothing new was printed, or the log was hidden until this render, so its
+      // own live region may not be heard: say the entry in the status region.
+      const unheard = shown.current.active !== 1 && last !== shown.current.last;
+      if (status.current && (revisited || unheard)) {
         status.current.textContent = accessibleText(entry);
       }
     }
-    shown.current = { last, active: view.active };
+    shown.current = { last, active: view.active, revisit: session.revisit };
   }, [session, view.active]);
 
   return (
@@ -159,7 +176,7 @@ export function Terminal({ content, path }: { content: Content; path: string }) 
           <div className="screen" tabIndex={0}>
             <div className="scrollback" role="log" aria-live="polite" ref={log} hidden={!!tab}>
               {session.entries.map((entry) => (
-                <div className="entry" key={entry.id}>
+                <div className="entry" key={entry.id} data-entry={entry.id}>
                   <Echo input={entry.input} />
                   <Output command={entry.command} content={content} />
                 </div>
