@@ -519,7 +519,7 @@ describe('loadContent help', () => {
     const file = helpFile(all).replace('"home": Shows home', '"home":');
 
     expect(() => loadContent({ 'help.md': file })).toThrow(
-      /^design_assets\/content\/ has 1 problem\(s\):\n  - help\.md: the description of "home" must be text$/,
+      /^design_assets\/content\/ has 1 problem\(s\):\n {2}- help\.md: the description of "home" must be text$/,
     );
   });
 
