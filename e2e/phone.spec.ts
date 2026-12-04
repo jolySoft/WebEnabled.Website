@@ -17,6 +17,18 @@ test('the phone shows the top bar, not the tab bar or the banner', async ({ page
   await expect(page.getByRole('textbox', { name: 'Command' })).not.toBeFocused();
 });
 
+test('the counter is muted, and the command column narrower, as in the reference', async ({
+  page,
+}) => {
+  await open(page);
+
+  const counter = page.locator('nav.topbar').getByRole('button', { name: 'Tabs, 1 open' });
+  await expect(counter).toHaveCSS('color', 'rgb(154, 161, 168)');
+  await expect(counter).toHaveCSS('font-weight', '400');
+  const command = page.locator('.command-list .command').first();
+  expect(Math.round((await command.boundingBox())?.width ?? 0)).toBe(90);
+});
+
 test('16 px padding, 44 px tap targets and 20 px titles', async ({ page }) => {
   await open(page);
   await expect(page.locator('.screen')).toHaveCSS('padding-left', '16px');
