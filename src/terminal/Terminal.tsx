@@ -37,6 +37,8 @@ export function Terminal({ content }: { content: Content }) {
   const refocus = useRef<'always' | 'if lost' | undefined>(undefined);
   // Set when the tapped command runs, so nothing else can use it up.
   const focusAfterRun = useRef<'always' | 'if lost' | undefined>(undefined);
+  // Counts runs, so focus is handled after every run, even one that changes nothing.
+  const [runs, setRuns] = useState(0);
   const tap = useCallback((command: string, via: Via) => {
     refocus.current =
       via === 'keyboard' ? 'if lost' : via === 'mouse' && isDesktop() ? 'always' : undefined;
@@ -48,7 +50,7 @@ export function Terminal({ content }: { content: Content }) {
     if (when === 'always' || (when === 'if lost' && document.activeElement === document.body)) {
       prompt.current?.focus();
     }
-  }, [shell]);
+  }, [runs]);
   useEffect(() => {
     if (isDesktop()) prompt.current?.focus();
   }, []);
@@ -135,17 +137,19 @@ export function Terminal({ content }: { content: Content }) {
               listedFor.current = undefined;
               focusAfterRun.current = refocus.current;
               refocus.current = undefined;
+              setRuns((count) => count + 1);
               take(runCommand(shell, input, known, canGoBack()));
             }}
             onComplete={(input) => {
               const { text, candidates } = complete(input, known);
-              if (candidates.length === 0) return text === input ? undefined : text;
-              // List the candidates once for this input, not on every Tab.
-              if (listedFor.current !== input) {
-                listedFor.current = input;
+              // List the candidates once for the text they complete; after that, a
+              // Tab that can't advance moves focus on (WCAG 2.1.2).
+              if (candidates.length > 0 && listedFor.current !== text) {
+                listedFor.current = text;
                 take(listCandidates(shell, input, candidates));
+                return text;
               }
-              return text;
+              return text !== input ? text : undefined;
             }}
             inputRef={prompt}
             handle={promptHandle}
