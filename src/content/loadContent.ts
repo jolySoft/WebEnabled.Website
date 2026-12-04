@@ -173,7 +173,8 @@ function isSafeLink(href: string): boolean {
   try {
     const url = new URL(href, `${site}/`);
     if (/^https:\/\//i.test(href)) return url.protocol === 'https:';
-    return /^[/#]/.test(href) && url.origin === site;
+    // One leading slash: `//host/…` is protocol-relative, another site.
+    return /^(\/(?!\/)|#)/.test(href) && url.origin === site;
   } catch {
     return false;
   }
