@@ -44,6 +44,9 @@ const content = contentWith({
   },
 });
 
+const desktopBar = () => document.querySelector('nav.tabbar') as HTMLElement;
+const phoneBar = () => document.querySelector('nav.topbar') as HTMLElement;
+
 function setup(withContent = content) {
   const user = userEvent.setup();
   const view = render(<Terminal content={withContent} />);
@@ -58,7 +61,8 @@ function setup(withContent = content) {
 describe('Terminal layout', () => {
   it('has a tab bar with tab 1, home, marked current', () => {
     setup();
-    const nav = screen.getByRole('navigation', { name: 'Open tabs' });
+    // Both bars are in the DOM; CSS shows one per breakpoint. This is the desktop one.
+    const nav = desktopBar();
 
     expect(within(nav).getByRole('button', { name: '1 home' })).toHaveAttribute(
       'aria-current',
@@ -284,7 +288,7 @@ describe('Terminal tabs', () => {
   });
 
   const tabs = () =>
-    within(screen.getByRole('navigation', { name: 'Open tabs' }))
+    within(desktopBar())
       .getAllByRole('button')
       .filter((b) => !b.getAttribute('aria-label'))
       .map((b) => `${b.textContent}${b.getAttribute('aria-current') ? ' *' : ''}`);
@@ -996,5 +1000,65 @@ describe('Terminal prompt keyboard', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('Terminal on a phone: top bar and tab list', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('shows the wordmark and the tab counter on tab 1', () => {
+    setup();
+
+    expect(within(phoneBar()).getByText('Web3nabled')).toBeInTheDocument();
+    expect(within(phoneBar()).getByRole('button', { name: 'Tabs, 1 open' })).toHaveTextContent(
+      '[1]',
+    );
+  });
+
+  it("shows the counter, the tab's path and a close control on another tab", async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+    const bar = phoneBar();
+
+    expect(
+      within(bar).getByRole('button', { name: 'Tabs, 2 open, showing tab 2' }),
+    ).toHaveTextContent('[2]');
+    expect(within(bar).getByText('clients/acme')).toBeInTheDocument();
+
+    await user.click(within(bar).getByRole('button', { name: 'Close tab' }));
+    expect(within(phoneBar()).getByRole('button', { name: 'Tabs, 1 open' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it('opens the tab list from the counter, and focuses a chosen tab', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}about{Enter}');
+
+    await user.click(within(phoneBar()).getByRole('button', { name: 'Tabs, 2 open' }));
+    const list = screen.getByRole('dialog', { name: 'Open tabs' });
+    expect(within(list).getByRole('button', { name: '1 home' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(list).queryByRole('button', { name: 'Close tab 1' })).not.toBeInTheDocument();
+
+    await user.click(within(list).getByRole('button', { name: '2 clients/acme' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe('/clients/acme');
+  });
+
+  it('closes tabs from the list, and closes the list', async () => {
+    const { user, prompt } = setup();
+    await user.type(prompt, 'clients acme{Enter}');
+    await user.click(within(phoneBar()).getByRole('button', { name: /^Tabs, 2 open/ }));
+    const list = screen.getByRole('dialog', { name: 'Open tabs' });
+
+    await user.click(within(list).getByRole('button', { name: 'Close tab 2' }));
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+
+    await user.click(within(list).getByRole('button', { name: 'Close the tab list' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
