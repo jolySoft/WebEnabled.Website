@@ -13,6 +13,7 @@ Two rules apply everywhere. A file or folder whose name starts with an underscor
 | `contact.md` | Contact links | `contact` |
 | `cv.md` | CV summary | `cv` |
 | `cv.pdf` | The downloadable CV (add this file) | `cv --download` |
+| `lists.md` | The lines around the services, clients and writing lists | `services`, `clients`, `writing` |
 | `services/<name>.md` | One file per service | `services <name>` |
 | `clients/<client>/index.md` | One folder per client | `clients <client>` |
 | `clients/<client>/projects/<project>.md` | One file per project | `clients <client>/<project>` |
@@ -24,6 +25,10 @@ Two rules apply everywhere. A file or folder whose name starts with an underscor
 `about.md` and `cv.md` take a `title` and a Markdown body. The about screen shows its title; the cv screen shows only the body. `about.md` can also take `next`, a list of commands shown after it (`next: [services, clients, contact, cv]`); each must be a command the site knows, or the build fails. Headings in a body get their `#` prefix from the site, so write them as ordinary Markdown headings.
 
 `help.md` takes `commands`, one `command: description` line for every command the help table lists (quote those with `<` or `--`, such as `"services <name>"`), and `keys`, the line describing Tab and the arrow keys. Its body is the footnote under the table. The build fails if a command is missing or isn't a command.
+
+`lists.md` takes `services`, `clients` and `writing`, each with an `intro` (shown above the list), a `footnote` (shown under it) and `empty` (shown instead when there is nothing to list). `{count}` in any of them becomes the number of items, as in `"{count} clients."`. Quote a line that contains `<` or starts with `{`.
+
+`cv.pdf` is served at `/cv.pdf` for `cv --download` when it is in this folder; without it the command says there is nothing there yet.
 
 `home.md` takes `tagline` (the intro line under the banner) and `commands`, the list shown on the home screen, each with the `command` to show and a one-line `description`.
 
