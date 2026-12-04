@@ -1,6 +1,6 @@
 # Slice 06b: Help
 
-Status: in review
+Status: done
 Branch: `slice/06b-help`
 Issue: #35
 PR: #47
