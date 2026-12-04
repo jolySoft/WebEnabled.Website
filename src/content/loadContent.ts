@@ -1,4 +1,5 @@
 import { marked, type Token, type TokensList } from 'marked';
+import { builtins, helpRows } from '../commands/help.ts';
 import { parseCommand } from '../commands/parseCommand.ts';
 import { parseFrontMatter, type Parsed } from './frontMatter.ts';
 import type {
@@ -6,6 +7,7 @@ import type {
   Client,
   Contact,
   Content,
+  Help,
   Home,
   Page,
   Project,
@@ -91,6 +93,21 @@ class Fields {
     }
     this.missing(key, 'a list');
     return [];
+  }
+
+  /** A mapping of names to text, such as help.md's command descriptions. */
+  textMap(key: string): Record<string, string> {
+    const value = this.data[key];
+    if (
+      typeof value === 'object' &&
+      value !== null &&
+      !Array.isArray(value) &&
+      Object.values(value).every((v) => typeof v === 'string')
+    ) {
+      return value as Record<string, string>;
+    }
+    this.missing(key, 'a list of `command: description` lines');
+    return {};
   }
 
   /** A list of names that may be missing or empty. */
@@ -264,6 +281,22 @@ export function loadContent(files: ContentFiles): Content {
     })),
   };
 
+  // help.md describes exactly the commands the help table lists, so neither drifts.
+  const helpEntry = read('help.md');
+  let help: Help | undefined;
+  if (helpEntry) {
+    const { fields } = helpEntry;
+    const shows = fields.textMap('commands');
+    const commands = [...helpRows.map((row) => row.command), ...builtins];
+    for (const command of commands) {
+      if (!(command in shows)) fields.problem(`no description for "${command}"`);
+    }
+    for (const command of Object.keys(shows)) {
+      if (!commands.includes(command)) fields.problem(`"${command}" is not a command`);
+    }
+    help = { shows, keys: fields.text('keys'), html: helpEntry.html };
+  }
+
   const contactEntry = read('contact.md');
   const contact: Contact | undefined = contactEntry && {
     links: contactEntry.fields.list('links').map((link) => ({
@@ -348,7 +381,7 @@ export function loadContent(files: ContentFiles): Content {
   if (problems.length > 0) throw new ContentError(problems);
 
   return {
-    help: undefined,
+    help,
     home,
     about,
     cv,
