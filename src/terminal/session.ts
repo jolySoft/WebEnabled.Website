@@ -62,13 +62,17 @@ export function revisit(session: Session, path: string, known: Known, entry?: nu
   const canonical = canonicalPath(path, known);
   const printed = forPath(path, known);
   // `entry` is whatever was on screen at this URL in this visit (useUrl drops
-  // ids from earlier page loads), help or an error included. Without it, the
-  // latest entry showing the URL itself.
+  // ids from earlier page loads), help or an error included; if it was cleared,
+  // the screen is printed again rather than another copy jumped to. With no
+  // entry recorded, the latest entry showing the URL itself.
   const shows = ({ command, input }: Entry) =>
     command.kind === 'show'
       ? routeToPath(command.route) === canonical
       : command.kind === 'unknown' && input === printed.input;
-  const earlier = session.entries.find((e) => e.id === entry) ?? session.entries.findLast(shows);
+  const earlier =
+    entry === undefined
+      ? session.entries.findLast(shows)
+      : session.entries.find((e) => e.id === entry);
   if (earlier) return { ...session, revisit: { id: earlier.id }, current: earlier.id };
   return apply(session, printed.input, printed.command);
 }
