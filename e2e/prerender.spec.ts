@@ -6,6 +6,7 @@ import { allRoutes, knownSlugs, routeToPath, titleFor } from '../src/commands/ro
 import type { Route } from '../src/commands/types.ts';
 import { loadContent } from '../src/content/loadContent.ts';
 import { outputFile } from '../src/prerender.ts';
+import { fillCount } from '../src/terminal/fillCount.ts';
 import { readContentFiles } from '../vite-plugins/content.ts';
 import { open } from './helpers.ts';
 
@@ -47,7 +48,7 @@ function expected(route: Route): string[] {
     case 'clients':
       return [content.clients[0]?.name ?? ''];
     case 'writing':
-      return [content.articles[0]?.title ?? content.lists?.writing.empty ?? ''];
+      return [content.articles[0]?.title ?? fillCount(content.lists?.writing.empty ?? '', 0)];
     case 'service': {
       const service = content.services.find((s) => s.slug === route.name);
       return [service?.name ?? '', firstWords(service?.html ?? '')];
@@ -91,7 +92,10 @@ test.describe('with JavaScript disabled', () => {
     test(`${path} shows its screen`, async ({ page }) => {
       await page.goto(path);
 
-      for (const text of texts) await expect(page.locator('#root')).toContainText(text);
+      // Rendered text, as a visitor sees it: separate blocks read as separate words.
+      for (const text of texts) {
+        await expect(page.locator('#root')).toContainText(text, { useInnerText: true });
+      }
     });
   }
 });
@@ -108,7 +112,9 @@ test.describe('without JavaScript, from a page that is not there', () => {
       .click();
 
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.locator('#root')).toContainText(firstWords(content.about?.html ?? ''));
+    await expect(page.locator('#root')).toContainText(firstWords(content.about?.html ?? ''), {
+      useInnerText: true,
+    });
   });
 });
 

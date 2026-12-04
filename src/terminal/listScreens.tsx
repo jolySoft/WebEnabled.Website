@@ -1,16 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { Content, ListCopy } from '../content/types.ts';
 import { Empty } from './screens.tsx';
+import { fillCount } from './fillCount.ts';
 import { Rows, type Row } from './tabScreens.tsx';
-
-/**
- * Fills in `{count}` as the number, and `{count client|clients}` as the number
- * with the singular or plural word (content/README.md).
- */
-export const fillCount = (text: string, count: number) =>
-  text.replace(/\{count(?: ([^|}]+)\|([^}]+))?\}/g, (_, one?: string, many?: string) =>
-    one === undefined ? String(count) : `${count} ${count === 1 ? one : many}`,
-  );
 
 /**
  * A list screen (reference/html/services-list.html, clients-list.html): the
