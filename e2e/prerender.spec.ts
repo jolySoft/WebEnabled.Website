@@ -13,49 +13,69 @@ const content = loadContent(
 );
 const dist = (file: string) => new URL(`../dist/${file}`, import.meta.url);
 
-/** The first words of some rendered Markdown, as a visitor reads them. */
+const entities: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+};
+
+/**
+ * The first words of some rendered Markdown, as a visitor reads them: block
+ * tags separate words, inline tags don't, and entities are decoded.
+ */
 function firstWords(html: string, count = 5): string {
   const text = html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&#x27;|&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
+    .replace(/<\/(p|h[1-6]|li|ul|ol|div|blockquote|pre|table|tr|td|th)>|<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, decimal: string) => String.fromCodePoint(Number(decimal)))
+    .replace(/&([a-z]+);/gi, (entity, name: string) => entities[name] ?? entity);
   return text.split(/\s+/).filter(Boolean).slice(0, count).join(' ');
 }
 
 /** What each route's screen must show, taken from the content it renders. */
-function shows(route: Route): string {
+function shows(route: Route): string[] {
+  return expected(route).filter((text) => text !== '');
+}
+
+function expected(route: Route): string[] {
   switch (route.screen) {
     case 'home':
-      return content.home?.tagline ?? '';
+      return [content.home?.tagline ?? ''];
     case 'about':
-      return firstWords(content.about?.html ?? '');
+      return [firstWords(content.about?.html ?? '')];
     case 'cv':
-      return firstWords(content.cv?.html ?? '');
+      return [firstWords(content.cv?.html ?? '')];
     case 'contact':
-      return content.contact?.links[0]?.text ?? '';
+      return [content.contact?.links[0]?.text ?? ''];
     case 'services':
-      return content.services[0]?.summary ?? '';
+      return [content.services[0]?.summary ?? ''];
     case 'clients':
-      return content.clients[0]?.name ?? '';
+      return [content.clients[0]?.name ?? ''];
     case 'writing':
-      return content.articles[0]?.title ?? content.lists?.writing.empty ?? '';
+      return [content.articles[0]?.title ?? content.lists?.writing.empty ?? ''];
     case 'service': {
       const service = content.services.find((s) => s.slug === route.name);
-      return service?.html ? firstWords(service.html) : (service?.name ?? '');
+      return [service?.name ?? '', firstWords(service?.html ?? '')];
     }
-    case 'client':
-      return content.clients.find((c) => c.slug === route.client)?.name ?? '';
-    case 'project':
-      return (
-        content.clients
-          .find((c) => c.slug === route.client)
-          ?.projects.find((p) => p.slug === route.project)?.title ?? ''
-      );
-    case 'article':
-      return content.articles.find((a) => a.slug === route.slug)?.title ?? '';
+    case 'client': {
+      const client = content.clients.find((c) => c.slug === route.client);
+      return [client?.name ?? '', firstWords(client?.html ?? '')];
+    }
+    case 'project': {
+      const project = content.clients
+        .find((c) => c.slug === route.client)
+        ?.projects.find((p) => p.slug === route.project);
+      const { problem, whatIDid, outcome } = project?.sections ?? {};
+      return [project?.title ?? '', firstWords(problem ?? whatIDid ?? outcome ?? '')];
+    }
+    case 'article': {
+      const article = content.articles.find((a) => a.slug === route.slug);
+      return [article?.title ?? '', firstWords(article?.html ?? '')];
+    }
   }
 }
 
@@ -69,19 +89,20 @@ const routes = allRoutes(knownSlugs(content)).map((route) => ({
 const oneOfEachKind = [...new Map(routes.map((r) => [r.route.screen, r])).values()];
 
 test('every route has something from its content to look for', () => {
-  expect(routes.filter((r) => r.shows === '').map((r) => r.path)).toEqual([]);
+  expect(routes.filter((r) => r.shows.length === 0).map((r) => r.path)).toEqual([]);
 });
 
 test.describe('with JavaScript disabled', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('every route shows its screen', async ({ page }) => {
-    for (const { path, shows: text } of routes) {
+  // One test per route, so one broken page doesn't hide the rest.
+  for (const { path, shows: texts } of routes) {
+    test(`${path} shows its screen`, async ({ page }) => {
       await page.goto(path);
 
-      await expect(page.locator('#root'), path).toContainText(text);
-    }
-  });
+      for (const text of texts) await expect(page.locator('#root')).toContainText(text);
+    });
+  }
 });
 
 test.describe('without JavaScript, from a page that is not there', () => {
@@ -96,11 +117,13 @@ test.describe('without JavaScript, from a page that is not there', () => {
       .click();
 
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.locator('#root')).toContainText(/how I work/);
+    await expect(page.locator('#root')).toContainText(firstWords(content.about?.html ?? ''));
   });
 });
 
 test('the build writes a page per route with its canonical title, and 404.html', () => {
+  // The files on disk are the local build's, not a deployed site's.
+  test.skip(!!process.env.E2E_BASE_URL, 'Checks the local build in dist/');
   for (const { route, path } of routes) {
     const file = dist(outputFile(path));
     expect(existsSync(file), path).toBe(true);
@@ -108,7 +131,7 @@ test('the build writes a page per route with its canonical title, and 404.html',
   }
   // The 404 page shows the home screen, so a visitor without JavaScript can go on.
   const missing = readFileSync(dist('404.html'), 'utf8');
-  expect(missing).toMatch(/Independent software engineer/);
+  expect(missing).toContain(content.home?.tagline ?? 'no home tagline');
   expect(missing).not.toMatch(/Unknown command: 404/);
 });
 
@@ -123,9 +146,11 @@ test('prerendered pages hydrate without errors and still work', async ({ page })
     await open(page, path);
     expect(errors, path).toEqual([]);
   }
-  await page.getByRole('textbox', { name: 'Command' }).fill('cv');
+  // A command that leads elsewhere, so the URL changing proves it ran.
+  const next = new URL(page.url()).pathname === '/about' ? 'contact' : 'about';
+  await page.getByRole('textbox', { name: 'Command' }).fill(next);
   await page.getByRole('textbox', { name: 'Command' }).press('Enter');
-  await expect(page).toHaveURL(/\/cv$/);
+  await expect(page).toHaveURL(`/${next}`);
 
   expect(errors).toEqual([]);
 });

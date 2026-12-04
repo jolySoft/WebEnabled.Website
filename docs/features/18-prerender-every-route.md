@@ -27,9 +27,20 @@ Security headers and the custom domain (their own slices).
 - **What is checked for every route:**
   - its file in `dist/`, at `outputFile(path)`, with `<title>` equal to `titleFor(route)`;
   - its screen, shown with JavaScript disabled.
-- **Hydration.** Checked for one route of each kind (11), where the old sample had 7 fixed paths: hydration is per screen type, and loading all 41 with JavaScript would slow the suite for no extra cover.
+- **Hydration.** Checked for one route of each kind: 10 today, since there are no articles yet, so article hydration is checked once one exists. The old sample had 7 fixed paths. Hydration is per screen type, and loading all 41 with JavaScript would slow the suite for no extra cover. Afterwards a command that leads elsewhere must change the URL, so the check proves the prompt still works.
 - **No production change.** Nothing failed: every route already prerenders. To prove the tests would catch a fault, I deleted one project's built page and emptied a client's prerendered markup in `dist/`. The file check and the no-JavaScript check each failed, then passed after a rebuild.
-- **The fixed sample is gone,** along with its hand-written expectations (such as "twenty years" for cv) that would break when the copy changes.
+- **The fixed sample is gone,** along with its hand-written expectations (such as "twenty years" for cv) that would break when the copy changes. The 404 checks use the content too.
+- **One test per route** with JavaScript off, so a broken page doesn't hide the others, and the suite has no single long test that a slow deployed host could time out.
+- **Expected text** is taken as a visitor reads it: block tags separate words, inline tags don't, and every entity is decoded. Clients, projects, services and articles are checked for their body text as well as their title.
+- **Deployed runs.** The build-output check reads `dist/`, so it is skipped when `E2E_BASE_URL` points the tests at a deployed site.
+- **Self-review.** `/code-review` found these, all fixed:
+  - the closing command check passing without the prompt working;
+  - every route in one test;
+  - crude text extraction;
+  - titles-only checks for clients and projects;
+  - the `dist/` check against deployed sites;
+  - leftover hand-written expectations;
+  - the kind count.
 
 ## How to verify locally
 
