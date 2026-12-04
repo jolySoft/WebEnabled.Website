@@ -599,10 +599,27 @@ describe('loadContent trust boundary', () => {
     },
   );
 
-  it.each(['javascript:alert(1)', 'http://example.com', 'data:text/html,hi', '//evil.example'])(
-    'rejects the contact link %s, naming the file and link',
-    (href) => {
-      expect(fails({ 'contact.md': contact(href) })).toEqual([
+  it.each([
+    'javascript:alert(1)',
+    'http://example.com',
+    'data:text/html,hi',
+    '//evil.example',
+    'https:evil.example',
+    'about',
+  ])('rejects the contact link %s, naming the file and link', (href) => {
+    expect(fails({ 'contact.md': contact(href) })).toEqual([
+      `contact.md links[0]: link "${href}" must start https:, mailto: or tel:, or be a path on this site`,
+    ]);
+  });
+
+  // Written as YAML double-quoted strings, where \\ is a backslash and \t a tab.
+  it.each([
+    ['/\\\\evil.example', '/\\evil.example'],
+    ['/\\t/evil.example', '/\t/evil.example'],
+  ])(
+    'rejects the contact link written %j, which browsers read as another site',
+    (written, href) => {
+      expect(fails({ 'contact.md': contact(written) })).toEqual([
         `contact.md links[0]: link "${href}" must start https:, mailto: or tel:, or be a path on this site`,
       ]);
     },
@@ -615,6 +632,33 @@ describe('loadContent trust boundary', () => {
     expect(fails({ 'about.md': page(body) })).toEqual([
       'about.md: link "javascript:alert(1)" must start https:, mailto: or tel:, or be a path on this site',
       'about.md: link "http://example.com/a.png" must start https:, mailto: or tel:, or be a path on this site',
+    ]);
+  });
+
+  it('refuses character references in a link, which the browser would decode', () => {
+    expect(fails({ 'about.md': page('[x](/&#47;evil.example) [y](/&#x5C;evil.example)') })).toEqual(
+      [
+        'about.md: link "/&#47;evil.example" must start https:, mailto: or tel:, or be a path on this site',
+        'about.md: link "/&#x5C;evil.example" must start https:, mailto: or tel:, or be a path on this site',
+      ],
+    );
+  });
+
+  it('quotes a bare www. address as written, with how to fix it', () => {
+    expect(fails({ 'about.md': page('See www.example.com for more.') })).toEqual([
+      'about.md: link "www.example.com" must start https:, mailto: or tel:, or be a path on this site (write https://www.example.com)',
+    ]);
+  });
+
+  it('does not check bodies the site never shows', () => {
+    const notes = '---\ntagline: Hi.\n---\n\n<!-- a note to self -->\n';
+
+    expect(fails({ 'home.md': notes })).toEqual([]);
+  });
+
+  it('says how to write a placeholder that reads as a tag', () => {
+    expect(fails({ 'about.md': page('Type clients <client> to see one.') })).toEqual([
+      'about.md: raw HTML is not allowed in content: "<client>" (put a placeholder like <name> in backticks)',
     ]);
   });
 
