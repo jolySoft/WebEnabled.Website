@@ -52,17 +52,23 @@ export function startSession(path: string, known: Known): Session {
 }
 
 /**
- * Browser history landed on `path` in the main terminal: bring back the latest
- * entry already showing it, or print it if it is no longer in the scrollback.
+ * Browser history landed on `path` in the main terminal: bring back `entry`, the
+ * one its history entry was pushed for, or else the latest entry showing the
+ * URL. Print it only if it is no longer in the scrollback.
  */
-export function revisit(session: Session, path: string, known: Known): Session {
+export function revisit(session: Session, path: string, known: Known, entry?: number): Session {
   const canonical = canonicalPath(path, known);
-  const earlier = session.entries.findLast(
-    ({ command }) => command.kind === 'show' && routeToPath(command.route) === canonical,
-  );
+  const printed = forPath(path, known);
+  // An id from an earlier visit (before a reload) may now be another screen's.
+  const shows = ({ command, input }: Entry) =>
+    command.kind === 'show'
+      ? routeToPath(command.route) === canonical
+      : command.kind === 'unknown' && input === printed.input;
+  const earlier =
+    session.entries.find((e) => e.id === entry && shows(e)) ??
+    session.entries.findLast((e) => e.command.kind === 'show' && shows(e));
   if (earlier) return { ...session, revisit: { id: earlier.id } };
-  const { input, command } = forPath(path, known);
-  return apply(session, input, command);
+  return apply(session, printed.input, printed.command);
 }
 
 /** Adds what a command printed to the session. */

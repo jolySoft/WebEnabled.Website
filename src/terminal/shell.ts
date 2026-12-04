@@ -27,7 +27,11 @@ export interface Shell {
 
 /** What the URL should do after a step (SPEC §4): commands push, switching tabs replaces. */
 export type UrlChange =
-  { kind: 'push'; path: string } | { kind: 'replace'; path: string } | { kind: 'back' } | undefined;
+  /** `entry` is the scrollback entry the URL shows, for coming back to it. */
+  | { kind: 'push'; path: string; entry?: number }
+  | { kind: 'replace'; path: string }
+  | { kind: 'back' }
+  | undefined;
 
 export interface Step {
   shell: Shell;
@@ -49,12 +53,12 @@ export function startShell(path: string, known: Known): Shell {
  * Browser back or forward landed on `path`: open its tab, or show it in tab 1,
  * bringing back its earlier entry rather than printing it again.
  */
-export function land(shell: Shell, path: string, known: Known): Shell {
+export function land(shell: Shell, path: string, known: Known, entry?: number): Shell {
   const route = pathToRoute(path, known);
   if (route && placement(route) === 'tab') {
     return { ...shell, view: openTab(shell.view, tabFor(route, routeToCommand(route))) };
   }
-  return { session: revisit(shell.session, path, known), view: showMain(shell.view, path) };
+  return { session: revisit(shell.session, path, known, entry), view: showMain(shell.view, path) };
 }
 
 /** Runs typed input. `canGoBack` says whether this visit has history behind it. */
@@ -112,8 +116,12 @@ function switchTo(shell: Shell, view: TabState): Step {
 /** Prints in the main terminal, switching to tab 1 first (SPEC §3). */
 function print(shell: Shell, input: string, printed: Command | Printed, path?: string): Step {
   const view = showMain(shell.view, path ?? shell.view.mainPath);
+  const session = apply(shell.session, input, printed);
+  const entry = session.entries.at(-1)?.id;
   return {
-    shell: { session: apply(shell.session, input, printed), view },
-    url: path ? { kind: 'push', path } : { kind: 'replace', path: view.mainPath },
+    shell: { session, view },
+    url: path
+      ? { kind: 'push', path, ...(entry !== undefined && { entry }) }
+      : { kind: 'replace', path: view.mainPath },
   };
 }

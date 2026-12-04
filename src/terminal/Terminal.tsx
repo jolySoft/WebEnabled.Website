@@ -99,14 +99,15 @@ export function Terminal({ content, path }: { content: Content; path: string }) 
   // Browser back and forward land on a URL: a tab URL opens or focuses its tab,
   // anything else prints in the main terminal.
   const onLand = useCallback(
-    (path: string) => setShell((current) => land(current, path, known)),
+    (path: string, entry: number | undefined) =>
+      setShell((current) => land(current, path, known, entry)),
     [known],
   );
   const { navigate, replace, canGoBack } = useUrl(known, path, onLand);
 
   function take({ shell: next, url }: Step) {
     setShell(next);
-    if (url?.kind === 'push') navigate(url.path);
+    if (url?.kind === 'push') navigate(url.path, url.entry);
     else if (url?.kind === 'replace') replace(url.path);
     else if (url?.kind === 'back') window.history.back();
   }
