@@ -16,8 +16,22 @@ export default defineConfig({
     baseURL: deployedUrl ?? `http://localhost:${port}`,
     trace: 'retain-on-failure',
   },
-  // Chromium only for now; slice 13 adds WebKit and a phone viewport.
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /phone\.spec\.ts/ },
+    // A 390 × 844 touch phone (SPEC §8), in Chromium. WebKit is a follow-up: it
+    // needs system libraries the developer machine and CI runners lack.
+    {
+      name: 'phone',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 3,
+        isMobile: true,
+        hasTouch: true,
+      },
+      testMatch: /(phone|accessibility)\.spec\.ts/,
+    },
+  ],
   // A deployed site needs no local server.
   ...(deployedUrl
     ? {}
