@@ -343,6 +343,21 @@ describe('Terminal and the URL', () => {
     await waitFor(() => expect(echoes().at(-1)).toBe('> contact'));
   });
 
+  it('prints a cleared screen again only once, however often history returns to it', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'about{Enter}contact{Enter}clear{Enter}');
+
+    window.history.back();
+    await waitFor(() => expect(echoes()).toEqual(['> about']));
+    window.history.forward();
+    await waitFor(() => expect(echoes()).toEqual(['> about', '> contact']));
+    window.history.back();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/about'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(echoes()).toEqual(['> about', '> contact']);
+  });
+
   it('does not print an unknown URL again when coming back to it', async () => {
     window.history.replaceState(null, '', '/nope');
     const { user, prompt, echoes } = setup();
