@@ -133,9 +133,9 @@ describe('Terminal running commands', () => {
   it('says when a command is not available yet', async () => {
     const { user, prompt, lastOutput } = setup();
 
-    await user.type(prompt, 'Help{Enter}');
+    await user.type(prompt, 'Services{Enter}');
 
-    expect(lastOutput()).toBe('> Helphelp: not available yet.');
+    expect(lastOutput()).toBe('> Servicesservices: not available yet.');
   });
 
   it('clears the scrollback', async () => {
@@ -441,9 +441,9 @@ describe('Terminal tabs, history and focus', () => {
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent('');
 
-    await user.type(prompt, 'clients acme{Enter}help{Enter}');
+    await user.type(prompt, 'clients acme{Enter}services{Enter}');
 
-    expect(status).toHaveTextContent('help help: not available yet.');
+    expect(status).toHaveTextContent('services services: not available yet.');
   });
 
   it('announces a labelled image by its name, not its characters', async () => {
@@ -1120,5 +1120,80 @@ describe('Terminal readiness', () => {
     setup();
 
     expect(document.querySelector('.terminal')).toHaveAttribute('data-ready');
+  });
+});
+
+describe('Terminal help', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+  const shows = Object.fromEntries(
+    [
+      'home',
+      'about',
+      'services',
+      'services <name>',
+      'clients',
+      'clients <client>',
+      'clients <client>/<project>',
+      'writing',
+      'writing <slug>',
+      'contact',
+      'cv',
+      'cv --download',
+      'help',
+      'back',
+      'close',
+      'clear',
+      'tab <n>',
+    ].map((command) => [command, `Shows ${command}`]),
+  );
+  const withHelp = contentWith({
+    help: { shows, keys: 'Fixture keys', html: '<p>Fixture footnote.</p>\n' },
+  });
+
+  it('prints the command table, the built-ins, the keys and the footnote', async () => {
+    const { user, prompt, log } = setup(withHelp);
+
+    await user.type(prompt, 'help{Enter}');
+
+    const entry = log.lastElementChild as HTMLElement;
+    const [commands, builtIns] = within(entry).getAllByRole('table');
+    if (!commands || !builtIns) throw new Error('expected two tables');
+    expect(
+      within(commands)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['command', 'shows', 'url', 'where']);
+    const row = within(commands).getByRole('row', { name: /services <name>/ });
+    expect(
+      within(row)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    ).toEqual(['services <name>', 'Shows services <name>', '/services/:name', 'tab']);
+    expect(within(builtIns).getByRole('row', { name: /back/ })).toHaveTextContent('Shows back');
+    expect(entry).toHaveTextContent('Tab ↑ ↓Fixture keys');
+    expect(within(entry).getByText('Fixture footnote.')).toBeInTheDocument();
+  });
+
+  it('makes commands without placeholders tappable', async () => {
+    const { user, prompt, log } = setup(withHelp);
+    await user.type(prompt, 'help{Enter}');
+    const entry = log.lastElementChild as HTMLElement;
+
+    expect(
+      within(entry).queryByRole('button', { name: 'services <name>' }),
+    ).not.toBeInTheDocument();
+    await user.click(within(entry).getByRole('button', { name: 'about' }));
+
+    expect(window.location.pathname).toBe('/about');
+  });
+
+  it('says help has nothing yet without help.md', async () => {
+    const { user, prompt, lastOutput } = setup(contentWith());
+
+    await user.type(prompt, 'help{Enter}');
+
+    expect(lastOutput()).toBe('> helphelp: nothing here yet.');
   });
 });
