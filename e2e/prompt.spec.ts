@@ -47,13 +47,31 @@ test('the focused prompt has no focus box: its caret shows focus instead', async
   const prompt = page.getByRole('textbox', { name: 'Command' });
   await expect(prompt).toBeFocused();
 
-  await expect(prompt).toHaveCSS('outline-style', 'none');
+  // A transparent outline: invisible, but forced-colors modes still paint it.
+  await expect(prompt).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('.prompt .caret')).toBeVisible();
-  // Focused from the keyboard too: Shift+Tab away and Tab back.
+  // Focused from the keyboard too: Shift+Tab to a real control, which keeps the ring, and back.
   await page.keyboard.press('Shift+Tab');
+  await expect(prompt).not.toBeFocused();
+  await expect(page.locator(':focus')).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Tab');
   await expect(prompt).toBeFocused();
-  await expect(prompt).toHaveCSS('outline-style', 'none');
+  await expect(prompt).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('selected text in the focused prompt is in inverse video, so focus stays visible', async ({
+  page,
+}) => {
+  await open(page);
+  const prompt = page.getByRole('textbox', { name: 'Command' });
+  await prompt.fill('about');
+  await prompt.selectText();
+
+  const selection = await prompt.evaluate((input) => {
+    const style = getComputedStyle(input, '::selection');
+    return { background: style.backgroundColor, color: style.color };
+  });
+  expect(selection).toEqual({ background: accent, color: 'rgb(22, 24, 27)' });
 });
 
 test('the underscore shows only while the prompt has focus', async ({ page }) => {

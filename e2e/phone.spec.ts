@@ -168,6 +168,6 @@ test('the tapped prompt has no focus box', async ({ page }) => {
   await prompt.tap();
 
   await expect(prompt).toBeFocused();
-  await expect(prompt).toHaveCSS('outline-style', 'none');
+  await expect(prompt).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('.prompt .caret')).toBeVisible();
 });
