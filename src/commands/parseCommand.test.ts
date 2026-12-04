@@ -141,6 +141,12 @@ describe('parseCommand, forgiving natural forms', () => {
     expect(parseCommand('agile', shared)).toEqual(unknown('agile'));
   });
 
+  it('does not fall back to a typo suggestion for a shared name near a built-in', () => {
+    const shared = { ...known, services: ['cloud'], clients: { cloud: [] } };
+
+    expect(parseCommand('cloud', shared)).toEqual(unknown('cloud'));
+  });
+
   it('still rejects a singular form naming nothing known', () => {
     expect(parse('service dancing')).toEqual(unknown('service dancing'));
   });
