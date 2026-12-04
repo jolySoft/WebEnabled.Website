@@ -28,7 +28,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 15 | Done-means audit | done | #18 | #54 |
 | 21 | New home banner (design pack v2) | done | #55 | #56 |
 | 16 | Prompt without the focus box | done | #49 | #57 |
-| 18 | Prerender check for every route | in review | #51 | |
+| 18 | Prerender check for every route | in review | #51 | #58 |
 
 Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a reason). The board's Ready column is the work queue: Claude takes the top Ready ticket. Each slice also has an issue on the [project board](https://github.com/users/jolySoft/projects/3); see "Project board" in `docs/WORKFLOW.md`.
 
