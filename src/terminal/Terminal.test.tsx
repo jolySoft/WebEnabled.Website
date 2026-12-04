@@ -1190,7 +1190,15 @@ describe('Terminal list screens', () => {
     footnote: `Fixture ${name} footnote.`,
     empty: `No ${name} yet.`,
   });
-  const lists = { services: copy('services'), clients: copy('clients'), writing: copy('writing') };
+  const lists = {
+    services: copy('services'),
+    clients: {
+      ...copy('clients'),
+      intro: '{count client|clients}. Tap one.',
+      projects: '{count project|projects}',
+    },
+    writing: copy('writing'),
+  };
   const service = (slug: string, order: number) => ({
     slug,
     name: slug,
@@ -1263,6 +1271,16 @@ describe('Terminal list screens', () => {
     );
   });
 
+  it('picks the singular or plural word for the count', async () => {
+    const { entry } = await run('clients', {
+      ...listed,
+      clients: [{ ...acme, projects: [job('one')] }],
+    });
+
+    expect(within(entry).getByRole('list', { name: '1 client. Tap one.' })).toBeInTheDocument();
+    expect(within(entry).getByRole('button').textContent).toBe('1, Acme, Media, 1 project, 2024');
+  });
+
   it("prints a list's empty line when it has nothing in it", async () => {
     const { entry } = await run('writing', contentWith({ lists }));
 
@@ -1273,7 +1291,12 @@ describe('Terminal list screens', () => {
     const { entry } = await run('clients', { ...listed, lists: undefined });
 
     expect(within(entry).getByRole('list', { name: 'clients' })).toBeInTheDocument();
-    expect(within(entry).getAllByRole('button')).toHaveLength(2);
+    // Without lists.md the project count is the number alone.
+    expect(
+      within(entry)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['1, Acme, Media, 2, 2023 to 2024', '2, Globex, Retail, 1, 2024']);
     expect(entry.querySelectorAll('p:not(.echo)')).toHaveLength(0);
   });
 });

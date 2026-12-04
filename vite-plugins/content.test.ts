@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { describe, expect, it } from 'vitest';
@@ -98,6 +101,38 @@ describe('contentPlugin', () => {
 
     expect(headers['Content-Type']).toBe('application/pdf');
     expect(body?.toString('latin1')).toMatch(/^%PDF/);
+  });
+
+  it('passes /cv.pdf on in development when there is no cv.pdf, or the method is not GET', async () => {
+    const serve = (dir: string, method: string) => {
+      let middleware:
+        ((req: unknown, res: unknown, next: (error?: unknown) => void) => unknown) | undefined;
+      (contentPlugin(dir).configureServer as Hook).call(context, {
+        middlewares: { use: (_path: string, fn: typeof middleware) => (middleware = fn) },
+      });
+      return new Promise<unknown[]>((resolve) => {
+        void middleware?.(
+          { method },
+          { setHeader: () => {}, end: () => resolve(['served']) },
+          (...args) => resolve(['next', ...args]),
+        );
+      });
+    };
+
+    expect(await serve(fixture('invalid'), 'GET')).toEqual(['next']);
+    expect(await serve(fixture('valid'), 'POST')).toEqual(['next']);
+    expect(await serve(fixture('valid'), 'HEAD')).toEqual(['served']);
+  });
+
+  it('watches for a cv.pdf that is added later', async () => {
+    watched.length = 0;
+    const dir = await mkdtemp(join(tmpdir(), 'content-'));
+    await writeFile(join(dir, 'home.md'), '---\ntagline: Hi.\n---\n');
+    const plugin = contentPlugin(dir);
+
+    await call(plugin, 'load', call(plugin, 'resolveId', 'virtual:content'));
+
+    expect(watched).toContain(join(dir, 'cv.pdf'));
   });
 
   it('fails the build on invalid content, before anything imports it', async () => {

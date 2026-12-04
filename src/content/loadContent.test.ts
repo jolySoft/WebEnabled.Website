@@ -535,7 +535,8 @@ describe('loadContent help', () => {
 describe('loadContent lists', () => {
   const list = (name: string) =>
     `${name}:\n  intro: "{count} ${name}. Tap one."\n  footnote: ${name} footnote\n  empty: No ${name} yet.\n`;
-  const listsFile = (body: string) => `---\n${body}---\n`;
+  const listsFile = (body: string) =>
+    `---\n${body.replace(/^clients:\n/m, 'clients:\n  projects: "{count project|projects}"\n')}---\n`;
 
   it('reads an intro, a footnote and an empty line for each list', () => {
     const lists = loadContent({
@@ -546,16 +547,19 @@ describe('loadContent lists', () => {
       intro: '{count} clients. Tap one.',
       footnote: 'clients footnote',
       empty: 'No clients yet.',
+      projects: '{count project|projects}',
     });
     expect(lists?.services.empty).toBe('No services yet.');
     expect(lists?.writing.footnote).toBe('writing footnote');
   });
 
   it('reports a missing list or field by name', () => {
-    const file = listsFile(list('services') + list('clients').replace(/ {2}empty: .*\n/, ''));
+    const file = listsFile(list('services') + list('clients'))
+      .replace(/ {2}empty: No clients.*\n/, '')
+      .replace(/ {2}projects: .*\n/, '');
 
     expect(() => loadContent({ 'lists.md': file })).toThrow(
-      /lists\.md clients: missing "empty"[\s\S]*lists\.md: missing "writing"/,
+      /lists\.md clients: missing "empty"[\s\S]*lists\.md clients: missing "projects"[\s\S]*lists\.md: missing "writing"/,
     );
   });
 });
