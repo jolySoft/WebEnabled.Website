@@ -61,13 +61,14 @@ export function startSession(path: string, known: Known): Session {
 export function revisit(session: Session, path: string, known: Known, entry?: number): Session {
   const canonical = canonicalPath(path, known);
   const printed = forPath(path, known);
-  // An id from an earlier visit (before a reload) may now be another screen's.
+  // `entry` is whatever was on screen at this URL in this visit (useUrl drops
+  // ids from earlier page loads), help or an error included. Without it, the
+  // latest entry showing the URL itself.
   const shows = ({ command, input }: Entry) =>
     command.kind === 'show'
       ? routeToPath(command.route) === canonical
       : command.kind === 'unknown' && input === printed.input;
-  const earlier =
-    session.entries.find((e) => e.id === entry && shows(e)) ?? session.entries.findLast(shows);
+  const earlier = session.entries.find((e) => e.id === entry) ?? session.entries.findLast(shows);
   if (earlier) return { ...session, revisit: { id: earlier.id }, current: earlier.id };
   return apply(session, printed.input, printed.command);
 }

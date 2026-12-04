@@ -15,12 +15,20 @@ interface Recorded {
   depth?: number;
   /** The scrollback entry the URL showed, to come back to it. */
   entry?: number;
+  /** This page load: an entry id from another load names another scrollback. */
+  visit?: string;
 }
 
-const recorded = (key: keyof Recorded): number | undefined => {
+const visit = `${Date.now()}-${Math.random()}`;
+
+const recorded = (key: 'depth' | 'entry'): number | undefined => {
   const value = (window.history.state as Recorded | null)?.[key];
   return typeof value === 'number' ? value : undefined;
 };
+
+/** The recorded entry, if it was recorded by this page load. */
+const recordedEntry = () =>
+  (window.history.state as Recorded | null)?.visit === visit ? recorded('entry') : undefined;
 const recordedDepth = () => recorded('depth');
 
 function historyDepth(): number {
@@ -55,7 +63,7 @@ export function useUrl(
     lastDepth = recordedDepth() ?? 0;
     // The visit's first entry (id 0) shows the starting URL.
     window.history.replaceState(
-      { depth: lastDepth, entry: 0 },
+      { depth: lastDepth, entry: 0, visit },
       '',
       current.current + search + hash,
     );
@@ -70,7 +78,7 @@ export function useUrl(
       const moved = landed !== current.current || (depth !== undefined && depth !== here.current);
       if (!moved) return;
       settle(landed);
-      onLand(landed, recorded('entry'));
+      onLand(landed, recordedEntry());
     }
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -82,8 +90,8 @@ export function useUrl(
    */
   const replace = useCallback(
     (path: string, entry?: number) => {
-      if (path === current.current && entry === recorded('entry')) return;
-      window.history.replaceState({ depth: historyDepth(), entry }, '', path);
+      if (path === current.current && entry === recordedEntry()) return;
+      window.history.replaceState({ depth: historyDepth(), entry, visit }, '', path);
       settle(path);
     },
     [settle],
@@ -97,7 +105,7 @@ export function useUrl(
     (path: string, entry?: number) => {
       if (path === current.current) return replace(path, entry);
       lastDepth = historyDepth() + 1;
-      window.history.pushState({ depth: lastDepth, entry }, '', path);
+      window.history.pushState({ depth: lastDepth, entry, visit }, '', path);
       settle(path);
     },
     [replace, settle],
