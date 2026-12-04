@@ -318,6 +318,31 @@ describe('Terminal and the URL', () => {
     expect(echoes()).toEqual(['> nope', '> about']);
   });
 
+  it('goes back to whatever was on screen at that URL, such as help', async () => {
+    const scrolled = scrollSpy();
+    const { user, prompt, log } = setup();
+    await user.type(prompt, 'about{Enter}help{Enter}contact{Enter}');
+
+    window.history.back();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/about'));
+    await waitFor(() => expect(scrolled.at(-1)).toBe(log.children[2]));
+  });
+
+  it('ignores an entry recorded before a reload, finding the screen by its URL', async () => {
+    window.history.replaceState({ depth: 0, entry: 7, visit: 'an earlier visit' }, '', '/');
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'about{Enter}');
+    window.history.pushState({ depth: 1, entry: 0, visit: 'an earlier visit' }, '', '/contact');
+    window.history.pushState(null, '', '/about');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.history.back();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/contact'));
+    // Entry 0 is home in this visit, not contact: contact is printed, not home revisited.
+    await waitFor(() => expect(echoes().at(-1)).toBe('> contact'));
+  });
+
   it('does not print an unknown URL again when coming back to it', async () => {
     window.history.replaceState(null, '', '/nope');
     const { user, prompt, echoes } = setup();

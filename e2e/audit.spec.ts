@@ -89,3 +89,27 @@ test('the page itself never scrolls: only the terminal does, and the prompt stay
   const prompt = await page.locator('form.prompt').boundingBox();
   expect(Math.round((prompt?.y ?? 0) + (prompt?.height ?? 0))).toBe(inner);
 });
+
+test('on the phone, the page does not scroll with the tab list open or after closing it', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'phone', 'The tab list is the phone layout');
+  await open(page);
+  for (const command of ['clients', 'help', 'services agile']) await type(page, command);
+  const flat = async () => {
+    const { height, inner, scrollY } = await page.evaluate(() => ({
+      height: document.documentElement.scrollHeight,
+      inner: window.innerHeight,
+      scrollY: window.scrollY,
+    }));
+    expect(height).toBeLessThanOrEqual(inner);
+    expect(scrollY).toBe(0);
+  };
+
+  await page.getByRole('button', { name: /^Tabs, / }).tap();
+  await expect(page.getByRole('dialog', { name: 'Tab list' })).toBeVisible();
+  await flat();
+  await page.getByRole('button', { name: 'Close the tab list' }).tap();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await flat();
+});
