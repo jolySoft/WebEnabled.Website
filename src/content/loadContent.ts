@@ -279,6 +279,8 @@ export function loadContent(files: ContentFiles): Content {
         html: entry.html,
         // Only about has a "next" row (reference/html/about.html).
         next: path === 'about.md' ? entry.fields.optionalTextList('next') : [],
+        // Only cv has a download row (reference/html/contact-cv-error.html).
+        download: path === 'cv.md' ? entry.fields.optionalText('download') : undefined,
       }
     );
   };

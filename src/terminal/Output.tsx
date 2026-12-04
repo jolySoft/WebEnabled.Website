@@ -24,7 +24,19 @@ export function Output({ command, content }: { command: Printed; content: Conten
           <Empty command="contact" />
         );
       case 'cv':
-        return content.cv ? <PageBody page={content.cv} /> : <Empty command="cv" />;
+        return content.cv ? (
+          <div className="blocks spaced">
+            <PageBody page={content.cv} />
+            {content.cvPdf && content.cv.download && (
+              <p className="next">
+                <CommandButton command="cv --download" />{' '}
+                <span className="muted">{content.cv.download}</span>
+              </p>
+            )}
+          </div>
+        ) : (
+          <Empty command="cv" />
+        );
       case 'services':
         return <ServicesList content={content} />;
       case 'clients':

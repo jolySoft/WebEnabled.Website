@@ -1325,12 +1325,13 @@ describe('Terminal CV download', () => {
 
   it("offers the download on the cv screen, with cv.md's line, only when there is a cv.pdf", async () => {
     const cv = { title: 'cv', html: '<p>Summary.</p>\n', next: [], download: 'Get the PDF' };
-    const { user, prompt, log } = setup(contentWith({ cv, cvPdf: true }));
+    const { user, prompt, log, view } = setup(contentWith({ cv, cvPdf: true }));
     await user.type(prompt, 'cv{Enter}');
     const entry = log.lastElementChild as HTMLElement;
 
     expect(within(entry).getByRole('button', { name: 'cv --download' })).toBeInTheDocument();
     expect(entry).toHaveTextContent(/cv --download Get the PDF$/);
+    view.unmount();
 
     const without = setup(contentWith({ cv }));
     await without.user.type(without.prompt, 'cv{Enter}');
