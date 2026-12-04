@@ -43,3 +43,10 @@ test('a tab URL opens its tab over the home screen', async ({ page }) => {
   ).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('region', { name: 'tab 2, services/agile' })).toBeVisible();
 });
+
+test("above 860 px the phone's top bar is hidden", async ({ page }) => {
+  await open(page);
+
+  await expect(page.locator('nav.topbar')).toBeHidden();
+  await expect(page.locator('nav.tabbar')).toBeVisible();
+});

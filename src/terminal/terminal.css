@@ -39,13 +39,14 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* Inverse video marks the active tab (SPEC §9). */
-.tab-group.current {
+/* Inverse video marks the active tab, in the bar and the phone's list (SPEC §9). */
+.tab-group.current,
+.tab-list li.current {
   background: var(--color-accent);
 }
 
-.tab-group.current .tab,
-.tab-group.current .tab-close {
+.tab-group.current :is(.tab, .tab-close),
+.tab-list li.current :is(.tab-list-row, .number, .tab-close) {
   color: var(--color-on-accent);
 }
 
@@ -314,7 +315,9 @@
 /* Commands in output are buttons that look like text (reference .tap). Only
    the font's family, size and line reset, so .command keeps its bold. */
 .command,
-.row {
+.row,
+.counter,
+.tab-list-row {
   margin: 0;
   padding: 0;
   border: 0;
@@ -361,5 +364,192 @@
 @media (prefers-reduced-motion: reduce) {
   .caret {
     animation: none;
+  }
+}
+
+/* The phone's top bar and tab list (SPEC §8, reference/html/*-phone.html). */
+.topbar,
+.tab-list-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--topbar-height-narrow);
+  padding-left: var(--page-padding-narrow);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The phone's bar and list show only at 860 px and below. */
+.topbar,
+.tab-list {
+  display: none;
+}
+
+.wordmark {
+  flex: 1;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.wordmark-name {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.wordmark-prompt {
+  margin-left: 0.4ch;
+  color: var(--color-accent);
+}
+
+.counter {
+  min-width: var(--row-height-tap);
+  min-height: var(--topbar-height-narrow);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+  text-align: center;
+}
+
+.topbar-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-list {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  flex-direction: column;
+  background: var(--color-ground);
+}
+
+.tab-list-head p {
+  flex: 1;
+  margin: 0;
+}
+
+.tab-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.tab-list li {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--row-height-two-line);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab-list-row {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--page-padding-narrow);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.tab-list-row .number {
+  color: var(--color-accent);
+}
+
+/* The single breakpoint (tokens.css): the phone layout at 860 px and below. */
+@media (max-width: 860px) {
+  .tabbar,
+  .banner {
+    display: none;
+  }
+
+  .topbar,
+  .tab-list {
+    display: flex;
+  }
+
+  .tab-close {
+    min-height: var(--row-height-tap);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--row-height-tap);
+  }
+
+  /* No logo slot on the phone (SPEC §7, reference/html/client-phone.html). */
+  .client-head .logo {
+    display: none;
+  }
+
+  .screen {
+    padding: var(--space-4) var(--page-padding-narrow);
+  }
+
+  .prompt {
+    padding: 0 var(--page-padding-narrow);
+  }
+
+  .scrollback,
+  .blocks,
+  .case {
+    gap: var(--space-4);
+  }
+
+  .spaced {
+    margin-top: var(--space-2);
+  }
+
+  .command-list .command {
+    width: 10ch;
+  }
+
+  .title {
+    font-size: var(--font-size-title-phone);
+    line-height: var(--line-height-title-phone);
+  }
+
+  /* Every tappable row at least 44 px tall. */
+  .command-list li,
+  .command-list .command,
+  .links div,
+  .next .command,
+  .details .command {
+    min-height: var(--row-height-tap);
+  }
+
+  .command-list span:not(.command),
+  .row-detail,
+  .row-year {
+    font-size: var(--font-size-small);
+  }
+
+  /* Project rows on two lines: the title, then its details and year. */
+  .rows .row {
+    grid-template-columns: 2ch minmax(0, 1fr) auto;
+    grid-template-areas:
+      'number title title'
+      'number detail year';
+    row-gap: 0;
+    min-height: var(--row-height-two-line);
+  }
+
+  .row-number {
+    grid-area: number;
+    align-self: start;
+  }
+
+  .row-title {
+    grid-area: title;
+  }
+
+  .row-detail {
+    grid-area: detail;
+  }
+
+  .row-year {
+    grid-area: year;
   }
 }

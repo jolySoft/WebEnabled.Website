@@ -18,6 +18,7 @@ import {
   startShell,
   type Step,
 } from './shell.ts';
+import { TabList, TopBar } from './PhoneBar.tsx';
 import { TabBar } from './TabBar.tsx';
 import { activeTab } from './tabs.ts';
 import './terminal.css';
@@ -30,6 +31,42 @@ export function Terminal({ content }: { content: Content }) {
   const prompt = useRef<HTMLInputElement>(null);
   const promptHandle = useRef<PromptHandle>(null);
   const listedFor = useRef<string | undefined>(undefined);
+  // The phone's tab list (SPEC §8), and the counter that opened it.
+  const [listOpen, setListOpen] = useState(false);
+  const counter = useRef<HTMLButtonElement>(null);
+  // Where focus goes once the next render is on screen: a button that was
+  // pressed may be gone, and the page behind the list is inert until it closes.
+  const focusNext = useRef<'counter' | 'prompt' | undefined>(undefined);
+  useEffect(() => {
+    const target = focusNext.current === 'counter' ? counter : focusNext.current && prompt;
+    focusNext.current = undefined;
+    target?.current?.focus();
+  });
+  function dismissList() {
+    setListOpen(false);
+    focusNext.current = 'counter';
+  }
+  // The list exists only on a phone: widening past the breakpoint closes it, so
+  // the page behind it is never left inert and unreachable.
+  useEffect(() => {
+    if (!listOpen || typeof window.matchMedia !== 'function') return;
+    const phone = window.matchMedia('(max-width: 860px)');
+    const onChange = () => {
+      if (phone.matches) return;
+      setListOpen(false);
+      focusNext.current = 'prompt';
+    };
+    phone.addEventListener('change', onChange);
+    return () => phone.removeEventListener('change', onChange);
+  }, [listOpen]);
+  function focusTab(n: number) {
+    const step = focusTabNumber(shell, n);
+    if (step) take(step);
+  }
+  function closeTab(n: number, then: 'counter' | 'prompt' | undefined) {
+    take(closeTabNumber(shell, n));
+    focusNext.current = then;
+  }
   // Focus (SPEC §5): on desktop the prompt keeps it, from load and after a mouse
   // tap. A keyboard tap carries on at the prompt only if its button was replaced.
   // Touch leaves focus alone, so a phone's keyboard stays closed, and touch taps
@@ -94,20 +131,23 @@ export function Terminal({ content }: { content: Content }) {
 
   return (
     <div className="terminal">
+      {/* Behind the open tab list, everything is inert: a real modal's focus trap. */}
       <TabBar
         state={view}
-        onFocus={(n) => {
-          const step = focusTabNumber(shell, n);
-          if (step) take(step);
-        }}
-        onClose={(n) => {
-          take(closeTabNumber(shell, n));
-          // The button just pressed is gone; carry on at the prompt.
-          prompt.current?.focus();
-        }}
+        inert={listOpen}
+        onFocus={focusTab}
+        // The button just pressed is gone; carry on at the prompt.
+        onClose={(n) => closeTab(n, 'prompt')}
+      />
+      <TopBar
+        state={view}
+        inert={listOpen}
+        counterRef={counter}
+        onOpenList={() => setListOpen(true)}
+        onClose={(n) => closeTab(n, 'counter')}
       />
       <TapContext value={tap}>
-        <main className="main">
+        <main className="main" inert={listOpen}>
           <h1 className="visually-hidden">Web3nabled</h1>
           <div className="visually-hidden" role="status" ref={status} />
           {/* Focusable, so the keyboard can scroll it when nothing inside takes focus
@@ -156,6 +196,17 @@ export function Terminal({ content }: { content: Content }) {
           />
         </main>
       </TapContext>
+      {listOpen && (
+        <TabList
+          state={view}
+          onFocus={(n) => {
+            focusTab(n);
+            dismissList();
+          }}
+          onClose={(n) => closeTab(n, undefined)}
+          onDismiss={dismissList}
+        />
+      )}
     </div>
   );
 }

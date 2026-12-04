@@ -22,8 +22,8 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 09b | List screens and the CV download | todo | #39 | |
 | 10 | Tab screens | done | #13 | #41 |
 | 11 | Tappable commands | done | #14 | #42 |
-| 12 | Prompt keyboard: history, completion, focus | in review | #15 | #43 |
-| 13 | Phone layout | todo | #16 | |
+| 12 | Prompt keyboard: history, completion, focus | done | #15 | #43 |
+| 13 | Phone layout | in review | #16 | #45 |
 | 14 | Prerendering and 404 | todo | #17 | |
 | 15 | Done-means audit | todo | #18 | |
 
@@ -142,7 +142,7 @@ Up and down history, Tab completion of command names then slugs (common prefix p
 
 ### 13. Phone layout (§8)
 
-Breakpoint at 860 px: 48 px top bar with wordmark and `[n]` counter, full-screen tab list in inverse video, no banner, 16 px padding, 44 px tap targets, two-line project rows. Add WebKit and a 390 px viewport to the e2e matrix.
+Breakpoint at 860 px: 48 px top bar with wordmark and `[n]` counter, full-screen tab list in inverse video, no banner, 16 px padding, 44 px tap targets, two-line project rows. Add a 390 px touch-phone viewport to the e2e matrix (Chromium). WebKit moves to a follow-up: it needs system libraries that the developer machine lacks without `sudo`, and that CI would install from the unreliable apt mirror.
 
 ### 14. Prerendering and 404 (§2, §4)
 
