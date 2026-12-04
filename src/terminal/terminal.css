@@ -558,7 +558,8 @@
   .command-list .command,
   .links div,
   .next .command,
-  .details .command {
+  .details .command,
+  .help-table .command {
     min-height: var(--row-height-tap);
   }
 
