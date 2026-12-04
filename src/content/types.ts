@@ -18,6 +18,8 @@ export interface Page {
   html: string;
   /** Commands suggested after the page, such as about's "next" row. */
   next: string[];
+  /** cv.md's line beside `cv --download`, shown when there is a cv.pdf. */
+  download?: string | undefined;
 }
 
 export interface ContactLink {

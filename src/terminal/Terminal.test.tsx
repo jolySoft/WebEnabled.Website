@@ -1323,6 +1323,21 @@ describe('Terminal CV download', () => {
     expect(click).toHaveBeenCalledTimes(1);
   });
 
+  it("offers the download on the cv screen, with cv.md's line, only when there is a cv.pdf", async () => {
+    const cv = { title: 'cv', html: '<p>Summary.</p>\n', next: [], download: 'Get the PDF' };
+    const { user, prompt, log } = setup(contentWith({ cv, cvPdf: true }));
+    await user.type(prompt, 'cv{Enter}');
+    const entry = log.lastElementChild as HTMLElement;
+
+    expect(within(entry).getByRole('button', { name: 'cv --download' })).toBeInTheDocument();
+    expect(entry).toHaveTextContent(/cv --download Get the PDF$/);
+
+    const without = setup(contentWith({ cv }));
+    await without.user.type(without.prompt, 'cv{Enter}');
+    const plain = without.log.lastElementChild as HTMLElement;
+    expect(within(plain).queryByRole('button', { name: 'cv --download' })).not.toBeInTheDocument();
+  });
+
   it('prints an empty state when there is no cv.pdf', async () => {
     const { user, prompt, lastOutput } = setup(contentWith());
 

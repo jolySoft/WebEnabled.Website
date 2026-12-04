@@ -40,11 +40,13 @@ describe('loadContent', () => {
       title: 'about',
       html: '<p>Bio.</p>\n<h3>how I work</h3>\n<p>Like this.</p>\n',
       next: [],
+      download: undefined,
     });
     expect(content.cv).toEqual({
       title: 'cv',
       html: '<p>Summary.</p>\n',
       next: [],
+      download: undefined,
     });
     expect(content.contact).toEqual({
       links: [{ label: 'email', text: 'me@example.com', href: 'mailto:me@example.com' }],
@@ -384,6 +386,12 @@ describe('loadContent pages', () => {
     });
 
     expect(content.about?.next).toEqual(['services', 'contact']);
+  });
+
+  it("reads cv.md's download line", () => {
+    const content = loadContent({ 'cv.md': '---\ntitle: cv\ndownload: Get the PDF\n---\n' });
+
+    expect(content.cv?.download).toBe('Get the PDF');
   });
 
   it('rejects next when it is not a list of commands', () => {
