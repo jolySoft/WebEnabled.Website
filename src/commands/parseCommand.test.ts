@@ -107,6 +107,39 @@ describe('parseCommand suggestions', () => {
   });
 });
 
+describe('parseCommand, forgiving natural forms', () => {
+  it.each([
+    ['service agile', { screen: 'service', name: 'agile' }],
+    ['Service Engineering', { screen: 'service', name: 'engineering' }],
+    ['service', { screen: 'services' }],
+    ['client acme', { screen: 'client', client: 'acme' }],
+    [
+      'client acme/billing-rebuild',
+      { screen: 'project', client: 'acme', project: 'billing-rebuild' },
+    ],
+    [
+      'client acme billing-rebuild',
+      { screen: 'project', client: 'acme', project: 'billing-rebuild' },
+    ],
+    ['client', { screen: 'clients' }],
+  ])('runs the singular "%s" as its plural command', (input, route) => {
+    expect(parse(input)).toEqual({ kind: 'show', route });
+  });
+
+  it.each([
+    ['agile', 'services agile'],
+    ['Globex', 'clients globex'],
+    ['on-teams', 'writing on-teams'],
+    ['acme/billing-rebuild', 'clients acme/billing-rebuild'],
+  ])('suggests the full command for a bare name, "%s"', (input, suggestion) => {
+    expect(parse(input)).toEqual(unknown(input, suggestion));
+  });
+
+  it('still rejects a singular form naming nothing known', () => {
+    expect(parse('service dancing')).toEqual(unknown('service dancing'));
+  });
+});
+
 describe('commandText', () => {
   it.each([
     ['clients acme billing-rebuild', 'clients acme/billing-rebuild'],
