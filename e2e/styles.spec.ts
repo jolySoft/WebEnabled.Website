@@ -101,7 +101,7 @@ test('fonts load unmodified from the site itself, and nothing else is requested'
 
   expect.soft(loaded.sort()).toEqual(['JetBrains Mono NL 400', 'JetBrains Mono NL 700']);
 
-  // Byte-identical files keep the block elements (U+2580 to U+259F) the banner needs.
+  // The fonts are served byte-identical to design_assets/fonts/, not re-encoded.
   const fonts = responses.filter((r) => r.request().resourceType() === 'font');
   const served = await Promise.all(fonts.map(async (r) => sha256(await r.body())));
   const originals = await Promise.all(
