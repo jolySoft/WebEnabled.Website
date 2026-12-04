@@ -91,6 +91,20 @@ export interface Help {
   html: string;
 }
 
+/** lists.md: the lines around one list; `{count}` stands for the number of items. */
+export interface ListCopy {
+  intro: string;
+  footnote: string;
+  /** Shown instead of the list when it has nothing in it. */
+  empty: string;
+}
+
+export interface Lists {
+  services: ListCopy;
+  clients: ListCopy;
+  writing: ListCopy;
+}
+
 /** Missing single-file screens are undefined, so screens can show an empty state. */
 export interface Content {
   home: Home | undefined;
@@ -98,6 +112,9 @@ export interface Content {
   cv: Page | undefined;
   contact: Contact | undefined;
   help: Help | undefined;
+  lists: Lists | undefined;
+  /** Whether cv.pdf is in the content folder, for `cv --download`. */
+  cvPdf: boolean;
   services: Service[];
   clients: Client[];
   articles: Article[];

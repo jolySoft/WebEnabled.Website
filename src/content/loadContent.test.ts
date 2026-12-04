@@ -58,6 +58,8 @@ describe('loadContent', () => {
       cv: undefined,
       contact: undefined,
       help: undefined,
+      lists: undefined,
+      cvPdf: false,
       services: [],
       clients: [],
       articles: [],
@@ -527,5 +529,40 @@ describe('loadContent help', () => {
     expect(() =>
       loadContent({ 'help.md': helpFile([...all.filter((c) => c !== 'back'), 'dance']) }),
     ).toThrow(/help\.md: no description for "back"[\s\S]*help\.md: "dance" is not a command/);
+  });
+});
+
+describe('loadContent lists', () => {
+  const list = (name: string) =>
+    `${name}:\n  intro: "{count} ${name}. Tap one."\n  footnote: ${name} footnote\n  empty: No ${name} yet.\n`;
+  const listsFile = (body: string) => `---\n${body}---\n`;
+
+  it('reads an intro, a footnote and an empty line for each list', () => {
+    const lists = loadContent({
+      'lists.md': listsFile(list('services') + list('clients') + list('writing')),
+    }).lists;
+
+    expect(lists?.clients).toEqual({
+      intro: '{count} clients. Tap one.',
+      footnote: 'clients footnote',
+      empty: 'No clients yet.',
+    });
+    expect(lists?.services.empty).toBe('No services yet.');
+    expect(lists?.writing.footnote).toBe('writing footnote');
+  });
+
+  it('reports a missing list or field by name', () => {
+    const file = listsFile(list('services') + list('clients').replace(/  empty: .*\n/, ''));
+
+    expect(() => loadContent({ 'lists.md': file })).toThrow(
+      /lists\.md clients: missing "empty"[\s\S]*lists\.md: missing "writing"/,
+    );
+  });
+});
+
+describe('loadContent cv.pdf', () => {
+  it('notes whether the CV PDF is in the content folder', () => {
+    expect(loadContent({ 'cv.pdf': '' }).cvPdf).toBe(true);
+    expect(loadContent({}).cvPdf).toBe(false);
   });
 });
