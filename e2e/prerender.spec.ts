@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+import { JSDOM } from 'jsdom';
 import { allRoutes, knownSlugs, routeToPath, titleFor } from '../src/commands/routes.ts';
 import type { Route } from '../src/commands/types.ts';
 import { loadContent } from '../src/content/loadContent.ts';
@@ -13,27 +14,17 @@ const content = loadContent(
 );
 const dist = (file: string) => new URL(`../dist/${file}`, import.meta.url);
 
-const entities: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-};
+/** Text as a visitor reads it, from a real HTML parser: entities decoded, tags gone. */
+const textOf = (html: string) => JSDOM.fragment(html).textContent ?? '';
 
-/**
- * The first words of some rendered Markdown, as a visitor reads them: block
- * tags separate words, inline tags don't, and entities are decoded.
- */
+/** The first words of some rendered Markdown, as a visitor reads them. */
 function firstWords(html: string, count = 5): string {
-  const text = html
-    .replace(/<\/(p|h[1-6]|li|ul|ol|div|blockquote|pre|table|tr|td|th)>|<br\s*\/?>/gi, ' ')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, decimal: string) => String.fromCodePoint(Number(decimal)))
-    .replace(/&([a-z]+);/gi, (entity, name: string) => entities[name] ?? entity);
-  return text.split(/\s+/).filter(Boolean).slice(0, count).join(' ');
+  // Block tags separate words; inline tags don't.
+  const spaced = html.replace(
+    /<\/(p|h[1-6]|li|ul|ol|div|blockquote|pre|table|tr|td|th)>|<br\s*\/?>/gi,
+    '$& ',
+  );
+  return textOf(spaced).split(/\s+/).filter(Boolean).slice(0, count).join(' ');
 }
 
 /** What each route's screen must show, taken from the content it renders. */
@@ -127,12 +118,14 @@ test('the build writes a page per route with its canonical title, and 404.html',
   for (const { route, path } of routes) {
     const file = dist(outputFile(path));
     expect(existsSync(file), path).toBe(true);
-    expect(readFileSync(file, 'utf8'), path).toContain(`<title>${titleFor(route)}</title>`);
+    // Parsed, so the title compares as text, entities and all.
+    expect(new JSDOM(readFileSync(file, 'utf8')).window.document.title, path).toBe(titleFor(route));
   }
   // The 404 page shows the home screen, so a visitor without JavaScript can go on.
-  const missing = readFileSync(dist('404.html'), 'utf8');
-  expect(missing).toContain(content.home?.tagline ?? 'no home tagline');
-  expect(missing).not.toMatch(/Unknown command: 404/);
+  const missing = new JSDOM(readFileSync(dist('404.html'), 'utf8')).window.document;
+  const root = missing.querySelector('#root')?.textContent ?? '';
+  expect(root).toContain(content.home?.tagline ?? 'no home tagline');
+  expect(root).not.toContain('Unknown command: 404');
 });
 
 test('prerendered pages hydrate without errors and still work', async ({ page }) => {
