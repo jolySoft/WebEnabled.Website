@@ -160,3 +160,14 @@ test('list rows are 44 px tap targets, and clients drop the project count', asyn
   }
   await expect(page.locator('.row-count').first()).toBeHidden();
 });
+
+test('the tapped prompt has no focus box', async ({ page }) => {
+  await open(page);
+  const prompt = page.getByRole('textbox', { name: 'Command' });
+
+  await prompt.tap();
+
+  await expect(prompt).toBeFocused();
+  await expect(prompt).toHaveCSS('outline-style', 'none');
+  await expect(page.locator('.prompt .caret')).toBeVisible();
+});

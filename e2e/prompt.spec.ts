@@ -42,6 +42,20 @@ test('the underscore stops blinking under reduced motion', async ({ page }) => {
   await expect(page.locator('.prompt .caret')).toHaveCSS('animation-name', 'none');
 });
 
+test('the focused prompt has no focus box: its caret shows focus instead', async ({ page }) => {
+  await open(page);
+  const prompt = page.getByRole('textbox', { name: 'Command' });
+  await expect(prompt).toBeFocused();
+
+  await expect(prompt).toHaveCSS('outline-style', 'none');
+  await expect(page.locator('.prompt .caret')).toBeVisible();
+  // Focused from the keyboard too: Shift+Tab away and Tab back.
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(prompt).toBeFocused();
+  await expect(prompt).toHaveCSS('outline-style', 'none');
+});
+
 test('the underscore shows only while the prompt has focus', async ({ page }) => {
   await open(page);
   const caret = page.locator('.prompt .caret');
