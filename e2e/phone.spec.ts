@@ -150,3 +150,13 @@ test('help drops the url and where columns on the phone', async ({ page }) => {
     expect(await height(button)).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('list rows are 44 px tap targets, and clients drop the project count', async ({ page }) => {
+  for (const path of ['/services', '/clients']) {
+    await open(page, path);
+    for (const row of await page.locator('.rows .row').all()) {
+      expect(await height(row)).toBeGreaterThanOrEqual(44);
+    }
+  }
+  await expect(page.locator('.row-count').first()).toBeHidden();
+});
