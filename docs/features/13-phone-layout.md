@@ -1,6 +1,6 @@
 # Slice 13: Phone layout
 
-Status: in review
+Status: done
 Branch: `slice/13-phone-layout`
 Issue: #16
 PR: #45
