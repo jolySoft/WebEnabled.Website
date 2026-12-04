@@ -1,6 +1,6 @@
 # Slice 12: Prompt keyboard
 
-Status: in review
+Status: done
 Branch: `slice/12-prompt-keyboard`
 Issue: #15
 PR: #43
