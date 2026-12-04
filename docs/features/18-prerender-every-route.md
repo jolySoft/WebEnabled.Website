@@ -1,6 +1,6 @@
 # Slice 18: Prerender check for every route
 
-Status: in review
+Status: done
 Branch: `slice/18-prerender-every-route`
 Issue: #51
 PR: #58
