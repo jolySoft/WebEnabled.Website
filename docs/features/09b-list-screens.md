@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/09b-list-screens`
 Issue: #39
-PR: #
+PR: #48
 Spec sections: §4 (commands), §7 (`reference/html/services-list.html`, `clients-list.html`), §11 (content, empty states)
 
 ## Goal
