@@ -19,6 +19,7 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx}', 'vite-plugins/**/*.ts'],
       exclude: [
         'src/main.tsx',
+        'src/entry-server.ts',
         'src/test/**',
         '**/*.test.{ts,tsx}',
         '**/*.d.ts',

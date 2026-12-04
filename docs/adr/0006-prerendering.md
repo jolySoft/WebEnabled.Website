@@ -16,8 +16,8 @@ Options considered:
 
 ## Decision
 
-- `src/entry-server.tsx` exports the path list (from `allRoutes`), each path's title, and `render(path)`. `vite build --ssr` bundles it with the same content plugin as the client build.
-- `scripts/prerender.ts` runs after both builds. Into the client's `index.html` it writes each route's rendered markup and title, marking the root with the path it was rendered for (`data-path`). It writes `/about` as `about.html`, `/clients/acme` as `clients/acme.html` and so on, the names Cloudflare Pages serves without the extension. It also writes `404.html` for an unknown path.
+- `src/render.tsx` (`createRenderer`) renders any path with React's `renderToString` and lists the paths (from `allRoutes`). `src/entry-server.ts` applies it to the site's content and exports `paths` and `page(path)`; `vite build --ssr` bundles it with the same content plugin as the client build. The browser and the server render the same `Root` element, so hydration matches.
+- `scripts/prerender.ts` runs after both builds. Into the client's `index.html` it writes each route's rendered markup and title, marking the root with the path it was rendered for (`data-path`). It writes `/about` as `about.html`, `/clients/acme` as `clients/acme.html` and so on, the names Cloudflare Pages serves without the extension. It also writes `404.html`, which shows the home screen: a visitor without JavaScript can go on from there, and with JavaScript the app clears it and shows the unknown-command message for the real path.
 - `src/main.tsx` hydrates only when the page was prerendered for the current path. Otherwise, as on the 404 page or in the dev server, it renders fresh.
 - Nothing the app renders depends on the browser at render time: the starting path is a prop, and every `window` or `document` use is in an effect or an event handler.
 
@@ -27,3 +27,5 @@ Options considered:
 - The build gains two steps: the SSR build into `dist-server/` (not deployed) and the prerender script. `npm run build` runs all of them.
 - `vite preview` serves the files the same way locally, so the end-to-end tests check the prerendered HTML with JavaScript off. The 404 status itself is Cloudflare's behaviour, checked against the deployed preview.
 - Both layouts (desktop and phone) are in every page, with CSS choosing one, so prerendered pages work at any width.
+- Cloudflare stops falling back to `index.html` once `404.html` exists. A path spelled differently from its file, such as `/About`, therefore gets a 404 status. With JavaScript, the app still shows about and rewrites the URL to `/about`; only clients without JavaScript, such as crawlers, see the 404. Cloudflare's `_redirects` can't match case-insensitively, so this is accepted; links the site itself writes are always canonical.
+- The terminal marks itself `data-ready` once live, which the end-to-end tests wait for, since prerendered content is already on the page before hydration.

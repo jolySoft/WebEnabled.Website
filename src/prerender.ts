@@ -21,7 +21,8 @@ export function prerenderPage(template: string, page: Page): string {
   if (!template.includes(root) || !title.test(template)) {
     throw new Error('index.html has no <div id="root"></div> or <title>');
   }
+  // Replacer functions, so `$&` or `$$` in content is written as it is.
   return template
-    .replace(title, `<title>${escape(page.title)}</title>`)
-    .replace(root, `<div id="root" data-path="${escape(page.path)}">${page.html}</div>`);
+    .replace(title, () => `<title>${escape(page.title)}</title>`)
+    .replace(root, () => `<div id="root" data-path="${escape(page.path)}">${page.html}</div>`);
 }

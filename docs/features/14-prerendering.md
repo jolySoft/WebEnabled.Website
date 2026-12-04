@@ -13,10 +13,10 @@ Every URL returns its real content as HTML, readable with JavaScript off and by 
 ## Acceptance criteria
 
 1. [ ] `prerenderPage` puts a route's rendered markup, path and title into the page template, and names each output file (`/` is `index.html`, `/about` is `about.html`, `/clients/acme/x` is `clients/acme/x.html`). (unit: `src/prerender.test.ts`)
-2. [ ] The app renders without a browser: the terminal's starting path comes from a prop, not `window`. (unit: `src/entry-server.test.tsx`)
-3. [ ] `npm run build` writes one HTML file per route the content defines, plus `404.html`, each with its content and its title. (e2e: `e2e/prerender.spec.ts`)
+2. [ ] The app renders without a browser: the terminal's starting path comes from a prop, not `window`. (unit: `src/render.test.tsx`)
+3. [ ] `npm run build` writes one HTML file per route the content defines, each with its content and title, plus `404.html` showing the home screen. (e2e: `e2e/prerender.spec.ts`)
 4. [ ] With JavaScript disabled, each route's page shows its content: home, about, contact, cv, a service, a client and a project. (e2e: `e2e/prerender.spec.ts`)
-5. [ ] With JavaScript on, a prerendered page hydrates without errors and works. A path that wasn't prerendered (the 404 page) renders fresh for the actual path. (e2e: `e2e/prerender.spec.ts`)
+5. [ ] With JavaScript on, a prerendered page hydrates without errors and works. A path that wasn't prerendered (the 404 page) is cleared and rendered fresh for the actual path. (e2e: `e2e/prerender.spec.ts`)
 6. [ ] The deployed site serves `404.html` with a 404 status for an unknown path. (CI: the deploy job's smoke check; manual: Cloudflare behaviour)
 
 ## Out of scope

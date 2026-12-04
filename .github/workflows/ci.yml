@@ -177,7 +177,7 @@ jobs:
             --write-out '%{http_code}' --output missing.html "$missing")
           [ "$status" = "404" ] \
             || { echo "::error::$missing returned HTTP $status, expected 404"; exit 1; }
-          grep -q 'Unknown command' missing.html \
+          grep -q 'data-path="/"' missing.html \
             || { echo "::error::$missing did not serve the prerendered 404 page"; exit 1; }
           echo "Smoke check passed for $URL" >> "$GITHUB_STEP_SUMMARY"
 

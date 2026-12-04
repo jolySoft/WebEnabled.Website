@@ -26,6 +26,9 @@ import './terminal.css';
 /** The shell: tab bar, the main terminal's scrollback or a tab, and the prompt (SPEC §3, §5, §12). */
 export function Terminal({ content, path }: { content: Content; path: string }) {
   const known = useMemo(() => knownSlugs(content), [content]);
+  // Marked once the app is live (after hydrating a prerendered page), for tests to wait on.
+  const terminal = useRef<HTMLDivElement>(null);
+  useEffect(() => terminal.current?.setAttribute('data-ready', ''), []);
   const [shell, setShell] = useState(() => startShell(path, known));
   const log = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
@@ -130,7 +133,7 @@ export function Terminal({ content, path }: { content: Content; path: string }) 
   }, [session, view.active]);
 
   return (
-    <div className="terminal">
+    <div className="terminal" ref={terminal}>
       {/* Behind the open tab list, everything is inert: a real modal's focus trap. */}
       <TabBar
         state={view}

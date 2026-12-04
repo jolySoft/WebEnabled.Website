@@ -1,6 +1,5 @@
-import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
-import { App } from './App.tsx';
+import { Root } from './App.tsx';
 import { allRoutes, knownSlugs, pathToRoute, routeToPath, titleFor } from './commands/routes.ts';
 import type { Content } from './content/types.ts';
 import type { Page } from './prerender.ts';
@@ -16,11 +15,7 @@ export function createRenderer(content: Content): {
     page: (path) => ({
       path,
       title: titleFor(pathToRoute(path, known)),
-      html: renderToString(
-        <StrictMode>
-          <App content={content} path={path} />
-        </StrictMode>,
-      ),
+      html: renderToString(<Root content={content} path={path} />),
     }),
   };
 }
