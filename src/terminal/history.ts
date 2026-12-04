@@ -76,25 +76,31 @@ export function useUrl(
     return () => window.removeEventListener('popstate', onPopState);
   }, [known, onLand, settle]);
 
-  /** Pushes `path`, showing scrollback `entry`, unless it is already the current one. */
-  const navigate = useCallback(
+  /**
+   * Swaps the current entry's URL for `path`, as switching tabs does, recording
+   * the scrollback `entry` it shows.
+   */
+  const replace = useCallback(
     (path: string, entry?: number) => {
-      if (path === current.current) return;
-      lastDepth = historyDepth() + 1;
-      window.history.pushState({ depth: lastDepth, entry }, '', path);
+      if (path === current.current && entry === recorded('entry')) return;
+      window.history.replaceState({ depth: historyDepth(), entry }, '', path);
       settle(path);
     },
     [settle],
   );
 
-  /** Swaps the current entry's URL for `path`, as switching tabs does. */
-  const replace = useCallback(
-    (path: string) => {
-      if (path === current.current) return;
-      window.history.replaceState({ depth: historyDepth() }, '', path);
+  /**
+   * Pushes `path`, showing scrollback `entry`. At the current path it only
+   * records the new entry: the screen printed again is the one to come back to.
+   */
+  const navigate = useCallback(
+    (path: string, entry?: number) => {
+      if (path === current.current) return replace(path, entry);
+      lastDepth = historyDepth() + 1;
+      window.history.pushState({ depth: lastDepth, entry }, '', path);
       settle(path);
     },
-    [settle],
+    [replace, settle],
   );
 
   const canGoBack = useCallback(() => historyDepth() > 0, []);

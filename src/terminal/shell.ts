@@ -29,7 +29,7 @@ export interface Shell {
 export type UrlChange =
   /** `entry` is the scrollback entry the URL shows, for coming back to it. */
   | { kind: 'push'; path: string; entry?: number }
-  | { kind: 'replace'; path: string }
+  | { kind: 'replace'; path: string; entry?: number }
   | { kind: 'back' }
   | undefined;
 
@@ -110,18 +110,26 @@ export function listCandidates(shell: Shell, input: string, list: string[]): Ste
 
 /** Switching tabs replaces the URL with the new active tab's (SPEC §4). */
 function switchTo(shell: Shell, view: TabState): Step {
-  return { shell: { ...shell, view }, url: { kind: 'replace', path: activePath(view) } };
+  return { shell: { ...shell, view }, url: replaceUrl(shell.session, view) };
+}
+
+/** The URL of the active tab, recording the main terminal's entry on screen on tab 1. */
+function replaceUrl(session: Session, view: TabState): UrlChange {
+  const path = activePath(view);
+  return view.active === 1 && session.current !== undefined
+    ? { kind: 'replace', path, entry: session.current }
+    : { kind: 'replace', path };
 }
 
 /** Prints in the main terminal, switching to tab 1 first (SPEC §3). */
 function print(shell: Shell, input: string, printed: Command | Printed, path?: string): Step {
   const view = showMain(shell.view, path ?? shell.view.mainPath);
   const session = apply(shell.session, input, printed);
-  const entry = session.entries.at(-1)?.id;
+  const entry = session.current;
   return {
     shell: { session, view },
     url: path
       ? { kind: 'push', path, ...(entry !== undefined && { entry }) }
-      : { kind: 'replace', path: view.mainPath },
+      : replaceUrl(session, view),
   };
 }

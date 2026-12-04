@@ -27,6 +27,8 @@ export interface Session {
   nextId: number;
   /** The entry browser history last came back to; a new object each time. */
   revisit?: { id: number };
+  /** The entry the main terminal is showing: the last printed or revisited. */
+  current?: number;
 }
 
 /** The command a URL stands for, as if it had been typed (SPEC §4). */
@@ -48,7 +50,7 @@ export function forPath(path: string, known: Known): { input: string; command: P
 
 /** A fresh session at `path` behaves as if its command had just been typed. */
 export function startSession(path: string, known: Known): Session {
-  return { entries: [{ id: 0, ...forPath(path, known) }], nextId: 1 };
+  return { entries: [{ id: 0, ...forPath(path, known) }], nextId: 1, current: 0 };
 }
 
 /**
@@ -65,16 +67,15 @@ export function revisit(session: Session, path: string, known: Known, entry?: nu
       ? routeToPath(command.route) === canonical
       : command.kind === 'unknown' && input === printed.input;
   const earlier =
-    session.entries.find((e) => e.id === entry && shows(e)) ??
-    session.entries.findLast((e) => e.command.kind === 'show' && shows(e));
-  if (earlier) return { ...session, revisit: { id: earlier.id } };
+    session.entries.find((e) => e.id === entry && shows(e)) ?? session.entries.findLast(shows);
+  if (earlier) return { ...session, revisit: { id: earlier.id }, current: earlier.id };
   return apply(session, printed.input, printed.command);
 }
 
 /** Adds what a command printed to the session. */
 export function apply(session: Session, input: string, command: Command | Printed): Session {
   if (command.kind === 'empty') return session;
-  if (command.kind === 'clear') return { ...session, entries: [] };
+  if (command.kind === 'clear') return { entries: [], nextId: session.nextId };
   const entry: Entry = { id: session.nextId, input: input.trim(), command };
-  return { entries: [...session.entries, entry], nextId: session.nextId + 1 };
+  return { entries: [...session.entries, entry], nextId: session.nextId + 1, current: entry.id };
 }

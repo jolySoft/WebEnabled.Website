@@ -270,7 +270,7 @@ describe('Terminal and the URL', () => {
     const { user, prompt, log } = setup();
     await user.type(prompt, 'about{Enter}contact{Enter}back{Enter}');
     await waitFor(() => expect(window.location.pathname).toBe('/about'));
-    await user.type(prompt, 'services agile{Enter}');
+    await user.type(prompt, 'clients acme{Enter}');
 
     await user.click(screen.getByRole('button', { name: '1 home' }));
 
@@ -292,7 +292,7 @@ describe('Terminal and the URL', () => {
   it('keeps the entry on screen through a tab switch, for going back to it later', async () => {
     const scrolled = scrollSpy();
     const { user, prompt, log } = setup();
-    await user.type(prompt, 'about{Enter}services agile{Enter}');
+    await user.type(prompt, 'about{Enter}clients acme{Enter}');
     await user.click(screen.getByRole('button', { name: '1 home' }));
     await user.type(prompt, 'contact{Enter}about{Enter}');
 
