@@ -530,11 +530,12 @@ describe('Terminal tabs, history and focus', () => {
     expect(prompt).toHaveFocus();
   });
 
-  it('does not echo back into the hidden main terminal', async () => {
+  it('goes back from a tab to the home screen already printed, echoing nothing', async () => {
     const { user, prompt, echoes } = setup();
     await user.type(prompt, 'clients acme{Enter}back{Enter}');
 
-    await waitFor(() => expect(echoes()).toEqual(['> home', '> home']));
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    expect(echoes()).toEqual(['> home']);
   });
 });
 

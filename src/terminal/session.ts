@@ -1,5 +1,11 @@
 import { parseCommand } from '../commands/parseCommand.ts';
-import { canonicalPath, pathToCommand, pathToRoute, routeToCommand } from '../commands/routes.ts';
+import {
+  canonicalPath,
+  pathToCommand,
+  pathToRoute,
+  routeToCommand,
+  routeToPath,
+} from '../commands/routes.ts';
 import type { Command, Known } from '../commands/types.ts';
 
 /** A command that prints something; Output decides what. */
@@ -19,6 +25,8 @@ export interface Entry {
 export interface Session {
   entries: Entry[];
   nextId: number;
+  /** The entry browser history last came back to; a new object each time. */
+  revisit?: { id: number };
 }
 
 /** The command a URL stands for, as if it had been typed (SPEC §4). */
@@ -41,6 +49,20 @@ export function forPath(path: string, known: Known): { input: string; command: P
 /** A fresh session at `path` behaves as if its command had just been typed. */
 export function startSession(path: string, known: Known): Session {
   return { entries: [{ id: 0, ...forPath(path, known) }], nextId: 1 };
+}
+
+/**
+ * Browser history landed on `path` in the main terminal: bring back the latest
+ * entry already showing it, or print it if it is no longer in the scrollback.
+ */
+export function revisit(session: Session, path: string, known: Known): Session {
+  const canonical = canonicalPath(path, known);
+  const earlier = session.entries.findLast(
+    ({ command }) => command.kind === 'show' && routeToPath(command.route) === canonical,
+  );
+  if (earlier) return { ...session, revisit: { id: earlier.id } };
+  const { input, command } = forPath(path, known);
+  return apply(session, input, command);
 }
 
 /** Adds what a command printed to the session. */

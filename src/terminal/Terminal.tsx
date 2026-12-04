@@ -114,22 +114,31 @@ export function Terminal({ content, path }: { content: Content; path: string }) 
   const { session, view } = shell;
   const tab = activeTab(view);
 
-  // Bring a new entry into view from its echo, and the latest output back into
-  // view when tab 1 is focused again. Not on first load, which starts at the top.
-  const shown = useRef({ last: session.entries.at(-1)?.id, active: view.active });
+  // Bring a new entry into view from its echo, an entry browser history came back
+  // to, and the latest output when tab 1 is focused again. Not on first load,
+  // which starts at the top.
+  const shown = useRef({
+    last: session.entries.at(-1)?.id,
+    active: view.active,
+    revisit: session.revisit,
+  });
   useEffect(() => {
     const last = session.entries.at(-1)?.id;
+    const revisited = session.revisit !== shown.current.revisit ? session.revisit : undefined;
     const changed = last !== shown.current.last || view.active !== shown.current.active;
-    if (view.active === 1 && last !== undefined && changed) {
-      const entry = log.current?.lastElementChild;
+    if (view.active === 1 && (revisited || (last !== undefined && changed))) {
+      const entry = revisited
+        ? log.current?.querySelector(`[data-entry="${revisited.id}"]`)
+        : log.current?.lastElementChild;
       entry?.scrollIntoView?.({ block: 'start' });
-      // The log was hidden until this render, so its own live region may not be
-      // heard: say the new entry in the status region instead.
-      if (status.current && shown.current.active !== 1 && last !== shown.current.last) {
+      // Nothing new was printed, or the log was hidden until this render, so its
+      // own live region may not be heard: say the entry in the status region.
+      const unheard = shown.current.active !== 1 && last !== shown.current.last;
+      if (status.current && (revisited || unheard)) {
         status.current.textContent = accessibleText(entry);
       }
     }
-    shown.current = { last, active: view.active };
+    shown.current = { last, active: view.active, revisit: session.revisit };
   }, [session, view.active]);
 
   return (
@@ -159,7 +168,7 @@ export function Terminal({ content, path }: { content: Content; path: string }) 
           <div className="screen" tabIndex={0}>
             <div className="scrollback" role="log" aria-live="polite" ref={log} hidden={!!tab}>
               {session.entries.map((entry) => (
-                <div className="entry" key={entry.id}>
+                <div className="entry" key={entry.id} data-entry={entry.id}>
                   <Echo input={entry.input} />
                   <Output command={entry.command} content={content} />
                 </div>

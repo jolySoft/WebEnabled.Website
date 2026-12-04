@@ -7,7 +7,7 @@ import {
   routeToPath,
 } from '../commands/routes.ts';
 import type { Command, Known } from '../commands/types.ts';
-import { apply, forPath, startSession, type Printed, type Session } from './session.ts';
+import { apply, revisit, startSession, type Printed, type Session } from './session.ts';
 import {
   activePath,
   closeTab,
@@ -45,14 +45,16 @@ export function startShell(path: string, known: Known): Shell {
   return { session: startSession(canonical, known), view: startTabs(canonical) };
 }
 
-/** Browser back or forward landed on `path`: open its tab, or print it in tab 1. */
+/**
+ * Browser back or forward landed on `path`: open its tab, or show it in tab 1,
+ * bringing back its earlier entry rather than printing it again.
+ */
 export function land(shell: Shell, path: string, known: Known): Shell {
   const route = pathToRoute(path, known);
   if (route && placement(route) === 'tab') {
     return { ...shell, view: openTab(shell.view, tabFor(route, routeToCommand(route))) };
   }
-  const { input, command } = forPath(path, known);
-  return { session: apply(shell.session, input, command), view: showMain(shell.view, path) };
+  return { session: revisit(shell.session, path, known), view: showMain(shell.view, path) };
 }
 
 /** Runs typed input. `canGoBack` says whether this visit has history behind it. */
@@ -77,10 +79,8 @@ export function runCommand(shell: Shell, input: string, known: Known, canGoBack:
       return closeTabNumber(shell, shell.view.active);
     case 'back': {
       if (!canGoBack) return print(shell, input, { kind: 'no-history' });
-      // Echo only where it can be seen; the screen it lands on follows on popstate.
-      const session =
-        shell.view.active === 1 ? apply(shell.session, input, command) : shell.session;
-      return { shell: { ...shell, session }, url: { kind: 'back' } };
+      // Exactly the browser's back (SPEC §14): not echoed, the landing follows on popstate.
+      return { shell, url: { kind: 'back' } };
     }
     default:
       return print(shell, input, command);
