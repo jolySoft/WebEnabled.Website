@@ -15,7 +15,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 04 | Content loading | done | #7 | #32 |
 | 05 | Command parser | done | #8 | #34 |
 | 06 | Terminal shell: scrollback, prompt, `home`, `clear` | done | #9 | #36 |
-| 06b | Help | todo | #35 | |
+| 06b | Help | in progress | #35 | |
 | 07 | URLs and history | done | #10 | #37 |
 | 08 | Tabs | done | #11 | #38 |
 | 09 | Prose screens: `about`, `contact`, `cv` | done | #12 | #40 |
@@ -24,7 +24,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 11 | Tappable commands | done | #14 | #42 |
 | 12 | Prompt keyboard: history, completion, focus | done | #15 | #43 |
 | 13 | Phone layout | done | #16 | #45 |
-| 14 | Prerendering and 404 | in review | #17 | #46 |
+| 14 | Prerendering and 404 | done | #17 | #46 |
 | 15 | Done-means audit | todo | #18 | |
 
 Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a reason). The board's Ready column is the work queue: Claude takes the top Ready ticket. Each slice also has an issue on the [project board](https://github.com/users/jolySoft/projects/3); see "Project board" in `docs/WORKFLOW.md`.
