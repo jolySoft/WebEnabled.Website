@@ -10,7 +10,9 @@ interface Server {
 }
 
 const dist = new URL('../dist/', import.meta.url);
-const server = (await import(new URL('../dist-server/entry-server.js', import.meta.url).href)) as Server;
+const server = (await import(
+  new URL('../dist-server/entry-server.js', import.meta.url).href
+)) as Server;
 const template = await readFile(new URL('index.html', dist), 'utf8');
 
 // Cloudflare Pages serves 404.html, with a 404 status, for any path with no file.
