@@ -26,7 +26,8 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 13 | Phone layout | done | #16 | #45 |
 | 14 | Prerendering and 404 | done | #17 | #46 |
 | 15 | Done-means audit | done | #18 | #54 |
-| 21 | New home banner (design pack v2) | in review | #55 | #56 |
+| 21 | New home banner (design pack v2) | done | #55 | #56 |
+| 16 | Prompt without the focus box | in progress | #49 | |
 
 Statuses: `todo`, `ready`, `in progress`, `in review`, `done`, `blocked` (with a reason). The board's Ready column is the work queue: Claude takes the top Ready ticket. Each slice also has an issue on the [project board](https://github.com/users/jolySoft/projects/3); see "Project board" in `docs/WORKFLOW.md`.
 
@@ -153,6 +154,10 @@ An ADR (0006; 0003 records hands-off merging, 0004 the URL layer and 0005 Markdo
 
 Walk the §14 list: every route by typing, tapping and URL; back, `back` and tabs agree; keyboard-only and touch-only; 390 px and 1440 px; prerendered content; content-only changes. Close gaps with tests.
 
+
+### 16. Prompt without the focus box (§5, §12)
+
+The prompt loses the orange focus outline; its accent caret (the blinking `_` when empty, the accent text caret when typing), shown only while it has focus, is its focus indicator. Every other control keeps the ring. Raised by the owner after review (#49).
 
 ### 21. New home banner (design pack v2) (§2, §8, §10)
 
