@@ -16,14 +16,16 @@ test("browser back and forward follow the commands' URLs", async ({ page }) => {
   await expect(page).toHaveURL(/\/about$/);
   await expect(page).toHaveTitle('about · Web3nabled');
 
+  // Going back and forward brings the earlier screens into view, without printing them again.
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expect(page).toHaveTitle('Web3nabled');
-  await expect(echoes(page)).toHaveText(['> home', '> about', '> home']);
+  await expect(page.locator('.banner')).toBeInViewport();
+  await expect(echoes(page)).toHaveText(['> home', '> about']);
 
   await page.goForward();
   await expect(page).toHaveURL(/\/about$/);
-  await expect(echoes(page)).toHaveText(['> home', '> about', '> home', '> about']);
+  await expect(echoes(page)).toHaveText(['> home', '> about']);
 });
 
 test('the back command goes back, and stays on the site on the first page', async ({ page }) => {
@@ -35,5 +37,6 @@ test('the back command goes back, and stays on the site on the first page', asyn
   await type(page, 'about');
   await type(page, 'back');
   await expect(page).toHaveURL(/\/$/);
-  await expect(echoes(page).last()).toHaveText('> home');
+  // Exactly the browser's back: not echoed, and home is not printed again.
+  await expect(echoes(page)).toHaveText(['> home', '> back', '> about']);
 });
