@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { helpCommands } from '../commands/help.ts';
 import type { Client, Project } from '../content/types.ts';
 import { contentWith } from '../test/content.ts';
@@ -46,6 +46,23 @@ const content = contentWith({
 });
 
 const desktopBar = () => document.querySelector('nav.tabbar') as HTMLElement;
+const tabs = () =>
+  [...desktopBar().querySelectorAll('.tab')].map(
+    (tab) => `${tab.textContent}${tab.getAttribute('aria-current') ? ' *' : ''}`,
+  );
+
+/** Records each element scrolled into view (jsdom has no scrollIntoView). */
+function scrollSpy() {
+  const scrolled: Element[] = [];
+  const original = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolled.push(this);
+  };
+  onTestFinished(() => {
+    Element.prototype.scrollIntoView = original;
+  });
+  return scrolled;
+}
 const phoneBar = () => document.querySelector('nav.topbar') as HTMLElement;
 
 function setup(withContent = content) {
@@ -213,25 +230,50 @@ describe('Terminal and the URL', () => {
     expect(window.history.length).toBe(start);
   });
 
-  it('runs the command for the URL when the browser goes back, without pushing', async () => {
-    const { user, prompt, echoes } = setup();
+  it('brings the earlier screen back into view when the browser goes back, without printing it again', async () => {
+    const scrolled = scrollSpy();
+    const { user, prompt, echoes, log } = setup();
     await user.type(prompt, 'about{Enter}');
     const length = window.history.length;
+    scrolled.length = 0;
 
     window.history.back();
 
-    await waitFor(() => expect(echoes()).toEqual(['> home', '> about', '> home']));
-    expect(window.location.pathname).toBe('/');
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    await waitFor(() => expect(scrolled.at(-1)).toBe(log.firstElementChild));
+    expect(echoes()).toEqual(['> home', '> about']);
     expect(window.history.length).toBe(length);
     expect(document.title).toBe('Web3nabled');
+    expect(screen.getByRole('status')).toHaveTextContent(/^home/);
   });
 
-  it('goes back with the back command, echoing it', async () => {
-    const { user, prompt, echoes } = setup();
+  it('goes back with the back command exactly as the browser does, without echoing it', async () => {
+    const scrolled = scrollSpy();
+    const { user, prompt, echoes, log } = setup();
     await user.type(prompt, 'about{Enter}back{Enter}');
 
-    await waitFor(() => expect(echoes()).toEqual(['> home', '> about', '> back', '> home']));
-    expect(window.location.pathname).toBe('/');
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    await waitFor(() => expect(scrolled.at(-1)).toBe(log.firstElementChild));
+    expect(echoes()).toEqual(['> home', '> about']);
+  });
+
+  it('prints the screen again when it was cleared from the scrollback', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'about{Enter}clear{Enter}');
+
+    window.history.back();
+
+    await waitFor(() => expect(echoes()).toEqual(['> home']));
+  });
+
+  it('does not repeat a list when coming back to it from a tab', async () => {
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'contact{Enter}clients acme{Enter}');
+
+    window.history.back();
+
+    await waitFor(() => expect(tabs()).toEqual(['1 home *', '2 acme']));
+    expect(echoes()).toEqual(['> home', '> contact']);
   });
 
   it('stays on the site when there is nothing to go back to', async () => {
@@ -278,7 +320,8 @@ describe('Terminal and unusual URLs', () => {
 
     await user.type(prompt, 'back{Enter}');
 
-    await waitFor(() => expect(echoes().at(-1)).toBe('> back'));
+    await waitFor(() => expect(window.location.hash).toBe(''));
+    expect(echoes()).toEqual(['> home', '> about']);
     expect(screen.queryByText('back: nothing to go back to.')).not.toBeInTheDocument();
   });
 });
@@ -387,7 +430,7 @@ describe('Terminal tabs', () => {
 
     window.history.back();
     await waitFor(() => expect(tabs()).toEqual(['1 home *', '2 acme']));
-    expect(echoes()).toEqual(['> home', '> about', '> home']);
+    expect(echoes()).toEqual(['> home', '> about']);
   });
 });
 
@@ -397,14 +440,16 @@ describe('Terminal tabs, history and focus', () => {
   });
 
   it('goes back even when switching tabs left two entries with the same URL', async () => {
-    const { user, prompt, echoes } = setup();
+    const { user, prompt, echoes, log } = setup();
     await user.type(prompt, 'clients acme{Enter}abuot{Enter}');
     expect(window.location.pathname).toBe('/');
 
+    const scrolled = scrollSpy();
+
     window.history.back();
 
-    await waitFor(() => expect(echoes().at(-1)).toBe('> home'));
-    expect(echoes()).toEqual(['> home', '> abuot', '> home']);
+    await waitFor(() => expect(scrolled.at(-1)).toBe(log.firstElementChild));
+    expect(echoes()).toEqual(['> home', '> abuot']);
   });
 
   it('gives tabs with the same label their own identity', async () => {
