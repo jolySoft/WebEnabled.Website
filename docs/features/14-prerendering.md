@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/14-prerendering`
 Issue: #17
-PR: #
+PR: #46
 Spec sections: §2 (prerendering), §4 (URL behaviour, 404); ADR 0006
 
 ## Goal
