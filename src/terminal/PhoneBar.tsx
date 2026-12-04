@@ -1,6 +1,15 @@
 import { useEffect, useRef, type Ref } from 'react';
 import { activeTab, type TabState } from './tabs.ts';
 
+/** The × control that closes a tab (SPEC §9: the character, with an accessible label). */
+export function CloseButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className="tab-close" aria-label={label} onClick={onClick}>
+      ×
+    </button>
+  );
+}
+
 /** The wordmark: the logo as one row of text (logo/README.md). */
 function Wordmark() {
   return (
@@ -18,11 +27,13 @@ function Wordmark() {
 /** The phone's 48 px top bar (SPEC §8): wordmark and counter, or counter, path and close. */
 export function TopBar({
   state,
+  inert,
   onOpenList,
   onClose,
   counterRef,
 }: {
   state: TabState;
+  inert?: boolean;
   onOpenList: () => void;
   onClose: (n: number) => void;
   counterRef: Ref<HTMLButtonElement>;
@@ -41,19 +52,12 @@ export function TopBar({
     </button>
   );
   return (
-    <nav className="topbar" aria-label="Open tabs">
+    <nav className="topbar" aria-label="Open tabs" inert={inert}>
       {tab ? (
         <>
           {counter}
           <span className="topbar-path">{tab.path.slice(1)}</span>
-          <button
-            type="button"
-            className="tab-close"
-            aria-label="Close tab"
-            onClick={() => onClose(state.active)}
-          >
-            ×
-          </button>
+          <CloseButton label="Close tab" onClick={() => onClose(state.active)} />
         </>
       ) : (
         <>
@@ -79,7 +83,8 @@ export function TabList({
 }) {
   const tabs = ['home', ...state.tabs.map((tab) => tab.path.slice(1))];
   const current = useRef<HTMLButtonElement>(null);
-  useEffect(() => current.current?.focus(), []);
+  // Focus the current tab on opening, and again after a tab here is closed.
+  useEffect(() => current.current?.focus(), [state]);
   // Escape closes the list, as it does any dialog.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -89,19 +94,12 @@ export function TabList({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [onDismiss]);
   return (
-    <div className="tab-list" role="dialog" aria-modal="true" aria-label="Open tabs">
+    <div className="tab-list" role="dialog" aria-modal="true" aria-label="Tab list">
       <div className="tab-list-head">
         <p className="strong">
           tabs <span className="muted">{tabs.length} open</span>
         </p>
-        <button
-          type="button"
-          className="tab-close"
-          aria-label="Close the tab list"
-          onClick={onDismiss}
-        >
-          ×
-        </button>
+        <CloseButton label="Close the tab list" onClick={onDismiss} />
       </div>
       <ul>
         {tabs.map((label, i) => {
@@ -118,16 +116,7 @@ export function TabList({
               >
                 <span className="number">{n}</span> <span className="strong">{label}</span>
               </button>
-              {n > 1 && (
-                <button
-                  type="button"
-                  className="tab-close"
-                  aria-label={`Close tab ${n}`}
-                  onClick={() => onClose(n)}
-                >
-                  ×
-                </button>
-              )}
+              {n > 1 && <CloseButton label={`Close tab ${n}`} onClick={() => onClose(n)} />}
             </li>
           );
         })}
