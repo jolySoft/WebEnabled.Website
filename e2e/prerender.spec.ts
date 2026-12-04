@@ -36,6 +36,22 @@ test.describe('with JavaScript disabled', () => {
   }
 });
 
+test.describe('without JavaScript, from a page that is not there', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('ordinary links lead on to every page', async ({ page }) => {
+    await page.goto('/no-such-page');
+
+    await page
+      .getByRole('navigation', { name: 'All pages' })
+      .getByRole('link', { name: 'about' })
+      .click();
+
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.locator('#root')).toContainText(/how I work/);
+  });
+});
+
 test('the build writes a page per route, and 404.html', () => {
   expect(readFileSync(dist('about.html'), 'utf8')).toContain('<title>about · Web3nabled</title>');
   expect(existsSync(dist(`clients/${client.slug}/${project.slug}.html`))).toBe(true);

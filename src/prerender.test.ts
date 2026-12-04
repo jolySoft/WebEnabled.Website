@@ -46,6 +46,17 @@ describe('prerenderPage', () => {
     expect(page).toContain("<p>$& and $' and $`</p>");
   });
 
+  it('adds ordinary links to every page, shown only without JavaScript', () => {
+    const page = prerenderPage(template, { path: '/', title: 'Web3nabled', html: '' }, [
+      { path: '/', label: 'home' },
+      { path: '/clients/acme', label: 'clients acme' },
+    ]);
+
+    expect(page).toContain(
+      '<noscript><nav class="all-pages" aria-label="All pages"><ul><li><a href="/">home</a></li><li><a href="/clients/acme">clients acme</a></li></ul></nav></noscript></body>',
+    );
+  });
+
   it('refuses a template without the root or title it fills', () => {
     expect(() => prerenderPage('<html></html>', { path: '/', title: '', html: '' })).toThrow(
       'index.html has no <div id="root"></div> or <title>',
