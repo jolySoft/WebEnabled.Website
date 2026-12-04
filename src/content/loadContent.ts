@@ -309,19 +309,17 @@ export function loadContent(files: ContentFiles): Content {
     help = { shows, keys: fields.text('keys'), html: helpEntry.html };
   }
 
-  const listsEntry = read('lists.md');
-  const listCopy = (key: string): ListCopy => {
-    const list = listsEntry?.fields.mapping(key);
-    return {
-      intro: list?.text('intro') ?? '',
-      footnote: list?.text('footnote') ?? '',
-      empty: list?.text('empty') ?? '',
-    };
-  };
-  const lists: Lists | undefined = listsEntry && {
-    services: listCopy('services'),
-    clients: listCopy('clients'),
-    writing: listCopy('writing'),
+  // lists.md: the lines around the services, clients and writing lists.
+  const listCopy = (list: Fields): ListCopy => ({
+    intro: list.text('intro'),
+    footnote: list.text('footnote'),
+    empty: list.text('empty'),
+  });
+  const listsFields = read('lists.md')?.fields;
+  const lists: Lists | undefined = listsFields && {
+    services: listCopy(listsFields.mapping('services')),
+    clients: listCopy(listsFields.mapping('clients')),
+    writing: listCopy(listsFields.mapping('writing')),
   };
 
   const contactEntry = read('contact.md');
