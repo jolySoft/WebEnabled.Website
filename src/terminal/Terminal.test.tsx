@@ -257,6 +257,31 @@ describe('Terminal and the URL', () => {
     expect(echoes()).toEqual(['> home', '> about']);
   });
 
+  it('goes back to the copy of a screen that was showing, not a later one', async () => {
+    const scrolled = scrollSpy();
+    const { user, prompt, log } = setup();
+    await user.type(prompt, 'about{Enter}contact{Enter}about{Enter}');
+
+    window.history.back();
+    await waitFor(() => expect(window.location.pathname).toBe('/contact'));
+    window.history.back();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/about'));
+    await waitFor(() => expect(scrolled.at(-1)).toBe(log.children[1]));
+  });
+
+  it('does not print an unknown URL again when coming back to it', async () => {
+    window.history.replaceState(null, '', '/nope');
+    const { user, prompt, echoes } = setup();
+    await user.type(prompt, 'about{Enter}');
+
+    window.history.back();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/nope'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(echoes()).toEqual(['> nope', '> about']);
+  });
+
   it('prints the screen again when it was cleared from the scrollback', async () => {
     const { user, prompt, echoes } = setup();
     await user.type(prompt, 'about{Enter}clear{Enter}');

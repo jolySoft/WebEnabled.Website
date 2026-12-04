@@ -91,6 +91,27 @@ describe('session revisited by browser history', () => {
     expect(back.revisit).toBeUndefined();
   });
 
+  it('brings back the very entry the history entry was pushed for, even with a later copy', () => {
+    const session = runAll('about', 'contact', 'about');
+
+    expect(revisit(session, '/about', known, 1).revisit?.id).toBe(1);
+  });
+
+  it('brings back an unknown URL by its entry, without printing it again', () => {
+    const session = run(startSession('/nope', known), 'about', known);
+
+    const back = revisit(session, '/nope', known, 0);
+
+    expect(back.entries).toBe(session.entries);
+    expect(back.revisit?.id).toBe(0);
+  });
+
+  it('falls back to the URL when the entry has been cleared', () => {
+    const session = runAll('about', 'clear', 'about');
+
+    expect(revisit(session, '/about', known, 1).revisit?.id).toBe(session.entries.at(-1)?.id);
+  });
+
   it('matches the canonical URL, so another spelling of it is found', () => {
     const session = runAll('About');
 
