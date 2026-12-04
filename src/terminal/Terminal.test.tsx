@@ -610,7 +610,8 @@ describe('Terminal tabs, history and focus', () => {
 
     const said = screen.getByRole('status').textContent ?? '';
     expect(said).toContain('Web3nabled');
-    expect(said).not.toContain('\\_');
+    // None of the art's rows is read out, only the name.
+    for (const row of bannerText.trimEnd().split('\n')) expect(said).not.toContain(row.trim());
   });
 
   it('shows the latest output again when tab 1 is focused', async () => {
