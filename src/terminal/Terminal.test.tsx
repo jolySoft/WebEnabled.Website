@@ -1113,3 +1113,12 @@ describe('Terminal on a phone: focus around the tab list', () => {
     expect(within(list).getByRole('button', { name: '2 clients/acme' })).toHaveFocus();
   });
 });
+
+describe('Terminal readiness', () => {
+  it('marks itself ready once it is live in the browser', () => {
+    window.history.replaceState(null, '', '/');
+    setup();
+
+    expect(document.querySelector('.terminal')).toHaveAttribute('data-ready');
+  });
+});

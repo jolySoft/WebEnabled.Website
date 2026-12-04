@@ -35,6 +35,17 @@ describe('prerenderPage', () => {
     expect(page).toContain('data-path="/a&quot;b"');
   });
 
+  it("writes $ patterns in content as they are, not as replace()'s special patterns", () => {
+    const page = prerenderPage(template, {
+      path: '/',
+      title: 'Costs $$',
+      html: "<p>$& and $' and $`</p>",
+    });
+
+    expect(page).toContain('<title>Costs $$</title>');
+    expect(page).toContain("<p>$& and $' and $`</p>");
+  });
+
   it('refuses a template without the root or title it fills', () => {
     expect(() => prerenderPage('<html></html>', { path: '/', title: '', html: '' })).toThrow(
       'index.html has no <div id="root"></div> or <title>',

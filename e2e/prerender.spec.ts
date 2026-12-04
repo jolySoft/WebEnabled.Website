@@ -1,11 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { loadContent } from '../src/content/loadContent.ts';
 import { readContentFiles } from '../vite-plugins/content.ts';
 import { open } from './helpers.ts';
 
 const content = loadContent(
-  await readContentFiles(new URL('../design_assets/content', import.meta.url).pathname),
+  await readContentFiles(fileURLToPath(new URL('../design_assets/content', import.meta.url))),
 );
 const client = content.clients.find((c) => c.projects.length > 0);
 const project = client?.projects[0];
@@ -38,7 +39,10 @@ test.describe('with JavaScript disabled', () => {
 test('the build writes a page per route, and 404.html', () => {
   expect(readFileSync(dist('about.html'), 'utf8')).toContain('<title>about · Web3nabled</title>');
   expect(existsSync(dist(`clients/${client.slug}/${project.slug}.html`))).toBe(true);
-  expect(readFileSync(dist('404.html'), 'utf8')).toMatch(/Unknown command/);
+  // The 404 page shows the home screen, so a visitor without JavaScript can go on.
+  const missing = readFileSync(dist('404.html'), 'utf8');
+  expect(missing).toMatch(/Independent software engineer/);
+  expect(missing).not.toMatch(/Unknown command: 404/);
 });
 
 test('prerendered pages hydrate without errors and still work', async ({ page }) => {
@@ -48,7 +52,10 @@ test('prerendered pages hydrate without errors and still work', async ({ page })
   });
   page.on('pageerror', (error) => errors.push(error.message));
 
-  for (const [path] of pages) await open(page, path);
+  for (const [path] of pages) {
+    await open(page, path);
+    expect(errors, path).toEqual([]);
+  }
   await page.getByRole('textbox', { name: 'Command' }).fill('cv');
   await page.getByRole('textbox', { name: 'Command' }).press('Enter');
   await expect(page).toHaveURL(/\/cv$/);
@@ -60,4 +67,6 @@ test('a path that was not prerendered renders fresh for that path', async ({ pag
   await open(page, '/nope');
 
   await expect(page.locator('.message').last()).toContainText('Unknown command: nope.');
+  // The markup served for the path was replaced, not added to.
+  await expect(page.locator('.echo')).toHaveText(['> nope']);
 });
