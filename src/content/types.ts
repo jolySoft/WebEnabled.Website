@@ -101,7 +101,8 @@ export interface ListCopy {
 
 export interface Lists {
   services: ListCopy;
-  clients: ListCopy;
+  /** `projects` words a client's project count, such as `{count project|projects}`. */
+  clients: ListCopy & { projects: string };
   writing: ListCopy;
 }
 

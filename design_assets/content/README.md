@@ -26,7 +26,7 @@ Two rules apply everywhere. A file or folder whose name starts with an underscor
 
 `help.md` takes `commands`, one `command: description` line for every command the help table lists (quote those with `<` or `--`, such as `"services <name>"`), and `keys`, the line describing Tab and the arrow keys. Its body is the footnote under the table. The build fails if a command is missing or isn't a command.
 
-`lists.md` takes `services`, `clients` and `writing`, each with an `intro` (shown above the list), a `footnote` (shown under it) and `empty` (shown instead when there is nothing to list). `{count}` in any of them becomes the number of items, as in `"{count} clients."`. Quote a line that contains `<` or starts with `{`.
+`lists.md` takes `services`, `clients` and `writing`, each with an `intro` (shown above the list), a `footnote` (shown under it) and `empty` (shown instead when there is nothing to list). `clients` also takes `projects`, the wording of each client's project count. In any of these lines, `{count}` becomes the number of items, and `{count client|clients}` the number followed by the singular or plural word. Quote a line that contains `<` or starts with `{`.
 
 `cv.pdf` is served at `/cv.pdf` for `cv --download` when it is in this folder; without it the command says there is nothing there yet.
 

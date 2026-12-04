@@ -316,11 +316,13 @@ export function loadContent(files: ContentFiles): Content {
     empty: list.text('empty'),
   });
   const listsFields = read('lists.md')?.fields;
-  const lists: Lists | undefined = listsFields && {
-    services: listCopy(listsFields.mapping('services')),
-    clients: listCopy(listsFields.mapping('clients')),
-    writing: listCopy(listsFields.mapping('writing')),
-  };
+  const clientsCopy = listsFields?.mapping('clients');
+  const lists: Lists | undefined = listsFields &&
+    clientsCopy && {
+      services: listCopy(listsFields.mapping('services')),
+      clients: { ...listCopy(clientsCopy), projects: clientsCopy.text('projects') },
+      writing: listCopy(listsFields.mapping('writing')),
+    };
 
   const contactEntry = read('contact.md');
   const contact: Contact | undefined = contactEntry && {

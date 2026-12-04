@@ -88,8 +88,11 @@ export function Output({ command, content }: { command: Printed; content: Conten
   if (command.kind === 'no-such-tab') {
     return <p className="muted">tab {command.n}: no such tab.</p>;
   }
-  // Parsed, but its screen arrives in a later slice.
-  return <p className="muted">{commandText(command)}: not available yet.</p>;
+  // close, clear and tab change the shell and never print (shell.ts); a new
+  // kind that prints fails to type-check here until it has a case above.
+  const silent: 'close' | 'clear' | 'tab' = command.kind;
+  void silent;
+  return null;
 }
 
 function Home({ content: { home } }: { content: Content }) {

@@ -34,13 +34,15 @@ const resolvedId = `\0${moduleId}`;
  * gives the app the loaded Content; invalid content fails the build at start.
  */
 export function contentPlugin(dir: string): Plugin {
+  const pdf = join(dir, cvPdf);
   // The folder is read and checked once per build, and again after a content file changes.
   let module: Promise<{ code: string; files: string[] }> | undefined;
   const build = async () => {
     const files = await readContentFiles(dir);
     return {
       code: `export default ${JSON.stringify(loadContent(files))};`,
-      files: Object.keys(files).map((path) => join(dir, path)),
+      // cv.pdf too, so adding it later is noticed.
+      files: [...new Set([...Object.keys(files).map((path) => join(dir, path)), pdf])],
     };
   };
 
@@ -55,18 +57,22 @@ export function contentPlugin(dir: string): Plugin {
     },
     // The browser build carries cv.pdf; the prerender's server build doesn't need it.
     async generateBundle() {
-      const pdf = join(dir, cvPdf);
-      if (this.environment.config.consumer === 'client' && (await exists(pdf))) {
-        this.emitFile({ type: 'asset', fileName: cvPdf, source: await readFile(pdf) });
-      }
+      if (this.environment.config.consumer !== 'client') return;
+      const source = await readFile(pdf).catch(() => undefined);
+      if (source) this.emitFile({ type: 'asset', fileName: cvPdf, source });
     },
+    // Without cv.pdf, or for another method, the request goes on to Vite's own 404.
     configureServer(server) {
-      server.middlewares.use(`/${cvPdf}`, (_req, res, next) => {
+      server.middlewares.use(`/${cvPdf}`, (req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
         // Returned, so a caller can wait for the response.
-        return readFile(join(dir, cvPdf)).then((pdf) => {
-          res.setHeader('Content-Type', 'application/pdf');
-          res.end(pdf);
-        }, next);
+        return readFile(pdf).then(
+          (source) => {
+            res.setHeader('Content-Type', 'application/pdf');
+            res.end(source);
+          },
+          () => next(),
+        );
       });
     },
     resolveId(source) {

@@ -265,6 +265,7 @@
 /* Only the screen's own parts: prose inside keeps its spacing. */
 .heading-group > :is(h3, p),
 .rows-block > p,
+.list-screen > p,
 .case > p,
 .logo {
   margin: 0;
@@ -310,19 +311,31 @@
   grid-template-columns: 12ch minmax(0, 1fr);
 }
 
+.services-list .row-title {
+  color: var(--color-accent);
+}
+
+.services-list .row-detail {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
 .rows.counted .row {
   grid-template-columns: 2ch minmax(0, 28ch) minmax(0, 20ch) minmax(0, 14ch) minmax(0, 12ch);
 }
 
-.list-screen > p {
-  margin: 0;
+/* An article's date is ten characters. */
+.rows.dated .row {
+  grid-template-columns: 2ch minmax(0, 1fr) minmax(0, 28ch) minmax(0, 10ch);
 }
 
 .list-screen .rows-block > p {
   max-width: 72ch;
 }
 
-.footnote {
+/* Footnotes under a list or table are small, as in the references. */
+.footnote,
+.help .prose {
   font-size: var(--font-size-small);
 }
 
@@ -502,7 +515,6 @@
 /* The footnote is muted and smaller, as in the reference. */
 .help .prose {
   color: var(--color-text-muted);
-  font-size: var(--font-size-small);
 }
 
 .help-table th {
@@ -618,7 +630,8 @@
   }
 
   /* Lists: a client's project count gives way; a service's line goes under its name. */
-  .rows.counted .row {
+  .rows.counted .row,
+  .rows.dated .row {
     grid-template-columns: 2ch minmax(0, 1fr) auto;
   }
 

@@ -1,96 +1,88 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Content, ListCopy } from '../content/types.ts';
-import { CommandButton } from './CommandButton.tsx';
 import { Empty } from './screens.tsx';
-import { Rows } from './tabScreens.tsx';
+import { Rows, type Row } from './tabScreens.tsx';
 
 /**
- * A list screen's frame (reference/html/services-list.html, clients-list.html):
- * the intro naming the list, the list, then the footnote, from lists.md with
- * `{count}` filled in. With nothing to list, its empty line instead.
+ * Fills in `{count}` as the number, and `{count client|clients}` as the number
+ * with the singular or plural word (content/README.md).
+ */
+export const fillCount = (text: string, count: number) =>
+  text.replace(/\{count(?: ([^|}]+)\|([^}]+))?\}/g, (_, one?: string, many?: string) =>
+    one === undefined ? String(count) : `${count} ${count === 1 ? one : many}`,
+  );
+
+/**
+ * A list screen (reference/html/services-list.html, clients-list.html): the
+ * intro naming the list, its rows, then the footnote, from lists.md. With
+ * nothing to list, its empty line instead.
  */
 function ListScreen({
   name,
   copy,
-  count,
-  list,
+  rows,
+  numbered = true,
+  className,
 }: {
   name: string;
   copy: ListCopy | undefined;
-  count: number;
-  /** The list, named by the intro (or by the command, without lists.md). */
-  list: (label: string, hideLabel: boolean) => ReactNode;
+  rows: Row[];
+  numbered?: boolean;
+  className: string;
 }) {
-  const fill = (text: string) => text.replaceAll('{count}', String(count));
-  if (count === 0)
+  const fill = (text: string) => fillCount(text, rows.length);
+  if (rows.length === 0) {
     return copy ? <p className="muted">{fill(copy.empty)}</p> : <Empty command={name} />;
+  }
   return (
     <div className="list-screen spaced">
-      {list(copy ? fill(copy.intro) : name, !copy)}
+      {/* The intro names the list; without lists.md, the command does. */}
+      <Rows
+        label={copy ? fill(copy.intro) : name}
+        hideLabel={!copy}
+        rows={rows}
+        numbered={numbered}
+        className={className}
+      />
       {copy && <p className="muted footnote">{fill(copy.footnote)}</p>}
     </div>
   );
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
 /** `services`: each service's name and one line. */
 export function ServicesList({ content }: { content: Content }) {
-  const id = useId();
   return (
     <ListScreen
       name="services"
       copy={content.lists?.services}
-      count={content.services.length}
-      list={(label, hideLabel) => (
-        <div className="rows-block">
-          {!hideLabel && (
-            <p className="muted" id={id}>
-              {label}
-            </p>
-          )}
-          <ul
-            className="rows services-list"
-            aria-labelledby={hideLabel ? undefined : id}
-            aria-label={hideLabel ? label : undefined}
-          >
-            {content.services.map((service) => (
-              <li key={service.slug}>
-                <CommandButton command={`services ${service.slug}`} className="row">
-                  <span className="row-title accent strong">{service.name}</span>
-                  <span className="visually-hidden">, </span>
-                  <span className="row-detail strong">{service.summary}</span>
-                </CommandButton>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      numbered={false}
+      className="services-list"
+      rows={content.services.map((service) => ({
+        key: service.slug,
+        command: `services ${service.slug}`,
+        title: service.name,
+        detail: service.summary,
+      }))}
     />
   );
 }
 
 /** `clients`: numbered rows of name, sector, project count and years. */
 export function ClientsList({ content }: { content: Content }) {
+  const copy = content.lists?.clients;
   return (
     <ListScreen
       name="clients"
-      copy={content.lists?.clients}
-      count={content.clients.length}
-      list={(label, hideLabel) => (
-        <Rows
-          label={label}
-          hideLabel={hideLabel}
-          rows={content.clients.map((client) => ({
-            key: client.slug,
-            command: `clients ${client.slug}`,
-            title: client.name,
-            detail: client.sector,
-            count: plural(client.projects.length, 'project'),
-            year: client.years,
-          }))}
-        />
-      )}
+      copy={copy}
+      className="counted"
+      rows={content.clients.map((client) => ({
+        key: client.slug,
+        command: `clients ${client.slug}`,
+        title: client.name,
+        detail: client.sector,
+        count: fillCount(copy?.projects ?? '{count}', client.projects.length),
+        year: client.years,
+      }))}
     />
   );
 }
@@ -101,20 +93,14 @@ export function WritingList({ content }: { content: Content }) {
     <ListScreen
       name="writing"
       copy={content.lists?.writing}
-      count={content.articles.length}
-      list={(label, hideLabel) => (
-        <Rows
-          label={label}
-          hideLabel={hideLabel}
-          rows={content.articles.map((article) => ({
-            key: article.slug,
-            command: `writing ${article.slug}`,
-            title: article.title,
-            detail: article.summary,
-            year: article.date,
-          }))}
-        />
-      )}
+      className="dated"
+      rows={content.articles.map((article) => ({
+        key: article.slug,
+        command: `writing ${article.slug}`,
+        title: article.title,
+        detail: article.summary,
+        year: article.date,
+      }))}
     />
   );
 }
@@ -129,12 +115,11 @@ export function Download({ path }: { path: string }) {
     started.current = true;
     link.current?.click();
   }, []);
-  const file = path.slice(1);
   return (
     <p>
       Downloading{' '}
       <a ref={link} href={path} download>
-        {file}
+        {path.slice(1)}
       </a>
       .
     </p>
