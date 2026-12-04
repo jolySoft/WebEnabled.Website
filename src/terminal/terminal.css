@@ -457,6 +457,33 @@
   color: var(--color-accent);
 }
 
+/* help (reference/html/command-set.html). */
+.help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.help-table {
+  border-collapse: collapse;
+}
+
+.help-table caption {
+  text-align: left;
+}
+
+.help-table :is(th, td) {
+  padding: 0 2ch 0 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.help-table th {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-regular);
+}
+
 /* The single breakpoint (tokens.css): the phone layout at 860 px and below. */
 @media (max-width: 860px) {
   .tabbar,
@@ -477,6 +504,15 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--row-height-tap);
+  }
+
+  /* help keeps the command and what it shows; url and where need the width. */
+  .help-table .wide-only {
+    display: none;
+  }
+
+  .help-table td {
+    white-space: normal;
   }
 
   /* No logo slot on the phone (SPEC §7, reference/html/client-phone.html). */
