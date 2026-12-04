@@ -24,9 +24,9 @@ import { activeTab } from './tabs.ts';
 import './terminal.css';
 
 /** The shell: tab bar, the main terminal's scrollback or a tab, and the prompt (SPEC §3, §5, §12). */
-export function Terminal({ content }: { content: Content }) {
+export function Terminal({ content, path }: { content: Content; path: string }) {
   const known = useMemo(() => knownSlugs(content), [content]);
-  const [shell, setShell] = useState(() => startShell(window.location.pathname, known));
+  const [shell, setShell] = useState(() => startShell(path, known));
   const log = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
   const promptHandle = useRef<PromptHandle>(null);
@@ -99,7 +99,7 @@ export function Terminal({ content }: { content: Content }) {
     (path: string) => setShell((current) => land(current, path, known)),
     [known],
   );
-  const { navigate, replace, canGoBack } = useUrl(known, onLand);
+  const { navigate, replace, canGoBack } = useUrl(known, path, onLand);
 
   function take({ shell: next, url }: Step) {
     setShell(next);

@@ -23,8 +23,8 @@ function historyDepth(): number {
  * Keeps the URL and the title in step with the terminal. `onLand` runs when
  * browser back or forward lands on a different path; pass a stable callback.
  */
-export function useUrl(known: Known, onLand: (path: string) => void) {
-  const current = useRef(canonicalPath(window.location.pathname, known));
+export function useUrl(known: Known, start: string, onLand: (path: string) => void) {
+  const current = useRef(canonicalPath(start, known));
   // The depth of the entry the terminal is showing.
   const here = useRef(0);
 

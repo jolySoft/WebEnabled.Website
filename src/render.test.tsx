@@ -27,6 +27,9 @@ const renderer = createRenderer(
   }),
 );
 
+// React's server output separates adjacent text with <!-- --> markers.
+const text = (html: string) => html.replaceAll('<!-- -->', '');
+
 describe('createRenderer', () => {
   it('lists every route the content defines', () => {
     expect(renderer.paths()).toEqual([
@@ -62,6 +65,6 @@ describe('createRenderer', () => {
     const page = renderer.page('/404');
 
     expect(page.title).toBe('Web3nabled');
-    expect(page.html).toContain('Unknown command: 404.');
+    expect(text(page.html)).toContain('Unknown command: 404.');
   });
 });
