@@ -106,10 +106,19 @@ describe('session revisited by browser history', () => {
     expect(back.revisit?.id).toBe(0);
   });
 
-  it('falls back to the URL when the entry has been cleared', () => {
+  it('prints the screen again when its recorded entry was cleared, rather than jump to another copy', () => {
     const session = runAll('about', 'clear', 'about');
 
-    expect(revisit(session, '/about', known, 1).revisit?.id).toBe(session.entries.at(-1)?.id);
+    const back = revisit(session, '/about', known, 1);
+
+    expect(back.revisit).toBeUndefined();
+    expect(back.entries.map((e) => e.input)).toEqual(['about', 'about']);
+  });
+
+  it('falls back to the URL when no entry was recorded', () => {
+    const session = runAll('about', 'contact');
+
+    expect(revisit(session, '/about', known).revisit?.id).toBe(1);
   });
 
   it('matches the canonical URL, so another spelling of it is found', () => {
