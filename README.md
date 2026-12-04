@@ -27,7 +27,7 @@ Live site: <https://web3nabled.pages.dev> (Cloudflare Pages, deployed from `main
 
 - **Node.js 26** (the version in `.nvmrc`). Use a version manager so it switches automatically, for example [fnm](https://github.com/Schniz/fnm): `fnm install` in the repo, with `eval "$(fnm env --use-on-cd)"` in your shell profile.
 - **GitHub CLI** (`gh`), authenticated, for the PR workflow.
-- **Playwright Chromium** for the end-to-end tests: `npx playwright install chromium` once after `npm ci` (Linux may need `--with-deps`).
+- **Playwright Chromium** for the end-to-end tests: `npx playwright install chromium` once after `npm ci` (Linux may need `--with-deps`). The tests run in two projects: a desktop and a 390 × 844 touch phone, both in Chromium.
 - **Signed commits**: `main` only accepts signed commits. Any Git signing method that GitHub verifies works (SSH, GPG, or the 1Password SSH agent).
 
 ## Setup
