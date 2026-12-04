@@ -135,6 +135,12 @@ describe('parseCommand, forgiving natural forms', () => {
     expect(parse(input)).toEqual(unknown(input, suggestion));
   });
 
+  it('suggests nothing for a bare name more than one list has', () => {
+    const shared = { ...known, articles: ['agile'] };
+
+    expect(parseCommand('agile', shared)).toEqual(unknown('agile'));
+  });
+
   it('still rejects a singular form naming nothing known', () => {
     expect(parse('service dancing')).toEqual(unknown('service dancing'));
   });
