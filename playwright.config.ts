@@ -29,7 +29,7 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
-      testMatch: /(phone|accessibility)\.spec\.ts/,
+      testMatch: /(phone|accessibility|audit)\.spec\.ts/,
     },
   ],
   // A deployed site needs no local server.
