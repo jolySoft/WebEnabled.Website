@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/19-content-trust`
 Issue: #52
-PR: #
+PR: #59
 Spec sections: §11 (content); ADR 0005 (Markdown rendered at build time); `docs/reviews/2026-12-04.md` P3
 
 ## Goal
