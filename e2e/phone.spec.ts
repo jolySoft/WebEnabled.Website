@@ -102,3 +102,38 @@ test('a client has no logo slot on the phone', async ({ page }) => {
 
   expect(display).toBe('none');
 });
+
+test('close controls and contact links are 44 px tap targets', async ({ page }) => {
+  await open(page, '/services/agile');
+  expect(
+    await height(page.locator('nav.topbar').getByRole('button', { name: 'Close tab' })),
+  ).toBeGreaterThanOrEqual(44);
+  await page
+    .locator('nav.topbar')
+    .getByRole('button', { name: /^Tabs, / })
+    .tap();
+  const list = page.getByRole('dialog', { name: 'Tab list' });
+  expect(
+    await height(list.getByRole('button', { name: 'Close the tab list' })),
+  ).toBeGreaterThanOrEqual(44);
+
+  await open(page, '/contact');
+  for (const link of await page.locator('.links a').all()) {
+    expect(await height(link)).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('widening past the breakpoint closes the tab list and frees the page', async ({ page }) => {
+  await open(page, '/services/agile');
+  await page
+    .locator('nav.topbar')
+    .getByRole('button', { name: /^Tabs, / })
+    .tap();
+  await expect(page.getByRole('dialog', { name: 'Tab list' })).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('main')).not.toHaveAttribute('inert');
+  await expect(page.locator('nav.tabbar')).not.toHaveAttribute('inert');
+});
