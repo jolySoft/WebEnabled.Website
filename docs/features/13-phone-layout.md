@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/13-phone-layout`
 Issue: #16
-PR: #
+PR: #45
 Spec sections: §8 (responsive rules), §10 (wordmark), §12; `reference/html/home-phone.html`, `tabs-phone.html`, `client-phone.html`
 
 ## Goal

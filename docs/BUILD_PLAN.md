@@ -23,7 +23,7 @@ The product spec is `design_assets/SPEC.md` (referenced below as §n). Slices ar
 | 10 | Tab screens | done | #13 | #41 |
 | 11 | Tappable commands | done | #14 | #42 |
 | 12 | Prompt keyboard: history, completion, focus | done | #15 | #43 |
-| 13 | Phone layout | in review | #16 | |
+| 13 | Phone layout | in review | #16 | #45 |
 | 14 | Prerendering and 404 | todo | #17 | |
 | 15 | Done-means audit | todo | #18 | |
 
