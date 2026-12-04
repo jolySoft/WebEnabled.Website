@@ -305,6 +305,27 @@
   min-height: var(--row-height-list);
 }
 
+/* List screens (reference/html/services-list.html, clients-list.html). */
+.rows.services-list .row {
+  grid-template-columns: 12ch minmax(0, 1fr);
+}
+
+.rows.counted .row {
+  grid-template-columns: 2ch minmax(0, 28ch) minmax(0, 20ch) minmax(0, 14ch) minmax(0, 12ch);
+}
+
+.list-screen > p {
+  margin: 0;
+}
+
+.list-screen .rows-block > p {
+  max-width: 72ch;
+}
+
+.footnote {
+  font-size: var(--font-size-small);
+}
+
 .rows .row > span:not(.visually-hidden) {
   min-width: 0;
   overflow: hidden;
@@ -594,5 +615,21 @@
 
   .row-year {
     grid-area: year;
+  }
+
+  /* Lists: a client's project count gives way; a service's line goes under its name. */
+  .rows.counted .row {
+    grid-template-columns: 2ch minmax(0, 1fr) auto;
+  }
+
+  .row-count {
+    display: none;
+  }
+
+  .rows.services-list .row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'title'
+      'detail';
   }
 }
