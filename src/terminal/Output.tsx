@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import banner from '../../design_assets/logo/banner.txt?raw';
 import type { Content } from '../content/types.ts';
 import { commandText } from '../commands/parseCommand.ts';
@@ -55,6 +56,18 @@ export function Output({ command, content }: { command: Printed; content: Conten
   }
   if (command.kind === 'back') return null;
   if (command.kind === 'no-history') return <p className="muted">back: nothing to go back to.</p>;
+  if (command.kind === 'candidates') {
+    return (
+      <p className="next">
+        {command.list.map((candidate) => (
+          <Fragment key={candidate}>
+            {' '}
+            <CommandButton command={candidate} />
+          </Fragment>
+        ))}
+      </p>
+    );
+  }
   if (command.kind === 'no-such-tab') {
     return <p className="muted">tab {command.n}: no such tab.</p>;
   }

@@ -1,6 +1,6 @@
 # Slice 11: Tappable commands
 
-Status: in review
+Status: done
 Branch: `slice/11-tappable-commands`
 Issue: #14
 PR: #42
@@ -29,7 +29,7 @@ The site works without a keyboard. Every command shown in output is a button. Ta
 
 - **`CommandButton`** reaches the prompt through `TapContext`. The prompt exposes `type(command)`, which writes the command in and runs it as if it had been typed.
 - **Animation.** `useTypewriter` (`src/terminal/typing.ts`) uses one re-armed timer, at most 30 ms per character, staying under 300 ms in total. It animates only when `(hover: hover) and (pointer: fine)` matches and reduced motion doesn't, so there's none on touch or where the media query can't tell. Typing cancels it and keeps what the visitor typed. Enter runs the whole command once. Slice 12's history and completion can call the same `cancel`.
-- **Focus.** A keyboard tap focuses its button. If that button is replaced by what it opens (a project row opening a tab), focus moves to the prompt. A touch tap doesn't focus the button, so focus is left alone and the phone keyboard stays closed.
+- **Focus and modality (after Copilot's review).** A command button reports how it was activated: keyboard (a click with no detail), touch (from `pointerdown`) or mouse. Only a keyboard tap whose button is replaced moves focus to the prompt, and touch taps never animate, even on touchscreen laptops. Typing reveals characters by elapsed time, so browsers' clamping of chained timers can't stretch a long command past 300 ms.
 - **Accessible names.** Project rows are one button each, with visually hidden `, ` separators, so they read "1, Title, Client, 2024". An `aria-label` was tried first, but it failed axe's `label-content-name-mismatch` (WCAG 2.5.3), because the visible row number wasn't in the label.
 - **Styling.** Buttons reset only font family, size and line height, not the `font` shorthand. The shorthand had cancelled the commands' bold, which only the browser test caught. Home's command buttons keep a 32 px minimum height as their tap target.
 - **Tests.** Unit and component tests went red first. The tappable browser tests went red on the lost bold before the CSS fix. The fake-timer test clicks with `fireEvent`, because `user-event`'s own delays stall under fake timers.

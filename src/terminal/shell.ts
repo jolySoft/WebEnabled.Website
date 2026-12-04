@@ -99,6 +99,11 @@ export function closeTabNumber(shell: Shell, n: number): Step {
   return view === shell.view ? { shell, url: undefined } : switchTo(shell, view);
 }
 
+/** Tab completion found several commands: list them in the main terminal (SPEC §5). */
+export function listCandidates(shell: Shell, input: string, list: string[]): Step {
+  return print(shell, input, { kind: 'candidates', list });
+}
+
 /** Switching tabs replaces the URL with the new active tab's (SPEC §4). */
 function switchTo(shell: Shell, view: TabState): Step {
   return { shell: { ...shell, view }, url: { kind: 'replace', path: activePath(view) } };

@@ -169,6 +169,13 @@
   border-top: 1px solid var(--color-border);
 }
 
+.prompt-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
 .prompt input {
   flex: 1;
   min-width: 0;
@@ -321,4 +328,38 @@
 
 .command-list .command {
   min-height: var(--row-height-command);
+}
+
+/* The empty prompt's caret is the logo's accent _, blinking unless motion is reduced. */
+.prompt input.empty {
+  caret-color: transparent;
+}
+
+.caret {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  color: var(--color-accent);
+  font-weight: var(--font-weight-bold);
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: blink 1s steps(1) infinite;
+}
+
+/* Only while the prompt has focus: otherwise it would claim focus it hasn't got. */
+.prompt-field:focus-within .caret {
+  display: block;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
 }

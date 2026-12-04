@@ -21,13 +21,17 @@ export function shownAt(text: string, elapsed: number, duration: number): number
   return Math.min(text.length, Math.ceil((text.length * elapsed) / duration));
 }
 
-/** Animate only on a desktop (a fine pointer that can hover) with motion allowed. */
-export function shouldAnimate(): boolean {
-  if (typeof window.matchMedia !== 'function') return false;
+/** A desktop: a fine pointer that can hover. Unknown counts as not. */
+export function isDesktop(): boolean {
   return (
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches
   );
+}
+
+/** Animate only on a desktop with motion allowed. */
+export function shouldAnimate(): boolean {
+  return isDesktop() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**

@@ -4,7 +4,10 @@ import type { Command, Known } from '../commands/types.ts';
 
 /** A command that prints something; Output decides what. */
 export type Printed =
-  Exclude<Command, { kind: 'empty' }> | { kind: 'no-history' } | { kind: 'no-such-tab'; n: number };
+  | Exclude<Command, { kind: 'empty' }>
+  | { kind: 'no-history' }
+  | { kind: 'no-such-tab'; n: number }
+  | { kind: 'candidates'; list: string[] };
 
 /** One command in the scrollback: what was typed and what it parsed to. */
 export interface Entry {

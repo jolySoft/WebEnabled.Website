@@ -5,13 +5,15 @@ import { accessibleText } from './accessibleText.ts';
 import { Echo } from './Echo.tsx';
 import { Output } from './Output.tsx';
 import { TapContext, type Via } from './CommandButton.tsx';
-import { shouldAnimate } from './typing.ts';
+import { complete } from './complete.ts';
+import { isDesktop, shouldAnimate } from './typing.ts';
 import { Prompt, type PromptHandle } from './Prompt.tsx';
 import { useUrl } from './history.ts';
 import {
   closeTabNumber,
   focusTabNumber,
   land,
+  listCandidates,
   runCommand,
   startShell,
   type Step,
@@ -27,19 +29,31 @@ export function Terminal({ content }: { content: Content }) {
   const log = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLInputElement>(null);
   const promptHandle = useRef<PromptHandle>(null);
-  // A keyboard tap whose button is replaced by what it opens carries on at the
-  // prompt. Mouse and touch taps leave focus alone, so a phone's keyboard stays
-  // closed. Touch taps also run at once, without the typing animation.
-  const refocus = useRef(false);
+  const listedFor = useRef<string | undefined>(undefined);
+  // Focus (SPEC §5): on desktop the prompt keeps it, from load and after a mouse
+  // tap. A keyboard tap carries on at the prompt only if its button was replaced.
+  // Touch leaves focus alone, so a phone's keyboard stays closed, and touch taps
+  // run at once, without the typing animation.
+  const refocus = useRef<'always' | 'if lost' | undefined>(undefined);
+  // Set when the tapped command runs, so nothing else can use it up.
+  const focusAfterRun = useRef<'always' | 'if lost' | undefined>(undefined);
+  // Counts runs, so focus is handled after every run, even one that changes nothing.
+  const [runs, setRuns] = useState(0);
   const tap = useCallback((command: string, via: Via) => {
-    refocus.current = via === 'keyboard';
+    refocus.current =
+      via === 'keyboard' ? 'if lost' : via === 'mouse' && isDesktop() ? 'always' : undefined;
     promptHandle.current?.type(command, via !== 'touch' && shouldAnimate());
   }, []);
   useEffect(() => {
-    if (!refocus.current) return;
-    refocus.current = false;
-    if (document.activeElement === document.body) prompt.current?.focus();
-  }, [shell]);
+    const when = focusAfterRun.current;
+    focusAfterRun.current = undefined;
+    if (when === 'always' || (when === 'if lost' && document.activeElement === document.body)) {
+      prompt.current?.focus();
+    }
+  }, [runs]);
+  useEffect(() => {
+    if (isDesktop()) prompt.current?.focus();
+  }, []);
   const status = useRef<HTMLDivElement>(null);
 
   // Browser back and forward land on a URL: a tab URL opens or focuses its tab,
@@ -119,7 +133,24 @@ export function Terminal({ content }: { content: Content }) {
             </div>
           </div>
           <Prompt
-            onRun={(input) => take(runCommand(shell, input, known, canGoBack()))}
+            onRun={(input) => {
+              listedFor.current = undefined;
+              focusAfterRun.current = refocus.current;
+              refocus.current = undefined;
+              setRuns((count) => count + 1);
+              take(runCommand(shell, input, known, canGoBack()));
+            }}
+            onComplete={(input) => {
+              const { text, candidates } = complete(input, known);
+              // List the candidates once for the text they complete; after that, a
+              // Tab that can't advance moves focus on (WCAG 2.1.2).
+              if (candidates.length > 0 && listedFor.current !== text) {
+                listedFor.current = text;
+                take(listCandidates(shell, input, candidates));
+                return text;
+              }
+              return text !== input ? text : undefined;
+            }}
             inputRef={prompt}
             handle={promptHandle}
           />
