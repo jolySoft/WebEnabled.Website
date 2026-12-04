@@ -68,7 +68,8 @@ jobs:
       - name: 'Gate 6: build'
         run: npm run build
       - name: Install Playwright Chromium
-        timeout-minutes: 9
+        # Up to four tries of 150 s plus kill grace, launch checks and apt cleanup.
+        timeout-minutes: 13
         run: scripts/install-playwright.sh
       - name: 'Gates 7 and 8: end to end and accessibility'
         run: npm run test:e2e
@@ -186,7 +187,8 @@ jobs:
       # token (Wrangler's Cloudflare token, the PR comment's GitHub token), so no
       # Playwright code runs while either is in reach.
       - name: Install Playwright Chromium
-        timeout-minutes: 9
+        # Up to four tries of 150 s plus kill grace, launch checks and apt cleanup.
+        timeout-minutes: 13
         run: scripts/install-playwright.sh
       - name: 'Gate 10: browser smoke test of the deployed site'
         env:

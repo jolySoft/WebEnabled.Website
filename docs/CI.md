@@ -32,7 +32,7 @@ Artifacts uploaded on failure: Playwright HTML report and traces. Coverage summa
 ## Environment
 
 - `ubuntu-latest`, Node version read from `.nvmrc`, npm cache enabled via `actions/setup-node`.
-- Playwright browsers installed with `npx playwright install --with-deps chromium` (Chromium only to start; add WebKit when the phone layout lands in slice 13).
+- Playwright's Chromium is installed by `scripts/install-playwright.sh`: just the browser, from Playwright's CDN, because GitHub's Ubuntu runners already have Chromium's system libraries. It falls back to `--with-deps` (apt), with three timed tries, only if the browser can't start. The apt mirror stalled three times on 3 December 2026, failing deploys. Add WebKit when the phone layout lands in slice 13.
 - Actions pinned to a major version; Dependabot keeps them and npm dependencies current (weekly, grouped).
 
 ## Deployment (Cloudflare Pages)
