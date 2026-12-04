@@ -27,6 +27,13 @@ The home screen shows the new banner: line art in plain keyboard characters, 69 
 - **The pack is brought in as it was made.** Commit 45962db from `design/v2-design-asset` is cherry-picked with its author, so the hand-off stays a separate, reviewable change from the code that uses it.
 - **Almost nothing changes in code.** The banner was already loaded raw (`banner.txt?raw`) and rendered as one `role="img"` element with `white-space: pre`, so the new art, with its backslashes, backticks and leading spaces, works as it is. The only code change is `font-weight: var(--banner-font-weight)` (700, the new token) and dropping the whole-pixel-cell comment.
 - **Tests.** The component test now pins the exact file text and row lengths (60, 61, 62, 68, 69), so a formatter or trim that touched the art would fail. The browser test checks bold, 15 px on 19 px, accent and 621 × 95 px. It went red on the missing bold before the CSS change. The font check's comment no longer mentions block characters; the check itself (fonts served byte-identical) stays.
+- **Self-review.** `/code-review` found only nits, all fixed except one:
+  - the README banner width (720 to 621);
+  - a `.gitattributes` rule keeping `design_assets/logo/*.txt` LF, since the art depends on every byte;
+  - the announcement test now checks that no row of the art is read out;
+  - a stale U+2580 note and the section order in the build plan.
+
+  Kept: the design pack commit's own message, as the owner wrote it; the squash title is conventional. The code change is one CSS property, so the cleanup pass was done by hand rather than with `/simplify`'s reviewers.
 - **Checked against the reference.** A 1440 px screenshot matches `reference/png/home.png`. The one other difference there, the "Type a command, or tap one." line, is the existing home-hint follow-up.
 
 ## How to verify locally
