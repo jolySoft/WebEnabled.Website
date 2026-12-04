@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/15-done-audit`
 Issue: #18
-PR: #
+PR: #54
 Spec sections: §4 (commands, `back`), §14 (definition of done)
 
 ## Goal
