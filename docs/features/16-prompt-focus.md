@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/16-prompt-focus`
 Issue: #49
-PR: #
+PR: #57
 Spec sections: §5 (the prompt), §12 (focus is always visible)
 
 ## Goal
