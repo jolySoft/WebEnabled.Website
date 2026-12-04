@@ -59,6 +59,17 @@ test('the focused prompt has no focus box: its caret shows focus instead', async
   await expect(prompt).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
 });
 
+test('in forced-colors mode the focused prompt keeps a painted 2 px ring', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await open(page);
+  const prompt = page.getByRole('textbox', { name: 'Command' });
+  await expect(prompt).toBeFocused();
+
+  await expect(prompt).toHaveCSS('outline-style', 'solid');
+  await expect(prompt).toHaveCSS('outline-width', '2px');
+  await expect(prompt).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+});
+
 test('selected text in the focused prompt is in inverse video, so focus stays visible', async ({
   page,
 }) => {
