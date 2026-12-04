@@ -38,9 +38,10 @@
   --font-weight-regular: 400;
   --font-weight-bold: 700;
 
-  /* Banner: must stay on a whole-pixel cell, see logo/README.md */
+  /* Banner: 69 columns x 5 rows of plain characters, set in bold, see logo/README.md */
   --banner-font-size: 15px;
   --banner-line-height: 19px;
+  --banner-font-weight: 700;
 
   /* Spacing */
   --space-1: 4px;
