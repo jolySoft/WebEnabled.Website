@@ -146,4 +146,7 @@ test('help drops the url and where columns on the phone', async ({ page }) => {
   const table = page.getByRole('table').first();
   await expect(table.getByRole('columnheader', { name: 'shows' })).toBeVisible();
   await expect(table.getByRole('columnheader', { name: 'url' })).toBeHidden();
+  for (const button of await page.locator('.help-table .command').all()) {
+    expect(await height(button)).toBeGreaterThanOrEqual(44);
+  }
 });
