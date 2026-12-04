@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { loadContent } from '../src/content/loadContent.ts';
 import {
   allRoutes,
@@ -8,7 +8,7 @@ import {
   routeToPath,
 } from '../src/commands/routes.ts';
 import { readContentFiles } from '../vite-plugins/content.ts';
-import { open, type } from './helpers.ts';
+import { echoes, expectScreen, open, type } from './helpers.ts';
 
 // SPEC §14, walked over every route the real content generates, on desktop and phone.
 const content = loadContent(
@@ -20,10 +20,6 @@ const routes = allRoutes(knownSlugs(content)).map((route) => ({
   tab: placement(route) === 'tab',
 }));
 
-/** What the terminal shows: the active tab's screen, or the main terminal. */
-const tabScreen = (page: Page) => page.locator('.tab-view > section');
-const echoes = (page: Page) => page.locator('[role=log] .echo');
-
 test('every route can be typed, and shows its screen at its URL', async ({ page }) => {
   test.slow();
   await open(page);
@@ -31,8 +27,7 @@ test('every route can be typed, and shows its screen at its URL', async ({ page 
     await type(page, command);
 
     await expect(page, command).toHaveURL(path);
-    if (tab) await expect(tabScreen(page), command).toBeVisible();
-    else await expect(echoes(page).last(), command).toHaveText(`> ${command}`);
+    await expectScreen(page, tab, command);
   }
 });
 
@@ -45,12 +40,11 @@ test('browser back through every route keeps URL and screen in agreement, withou
   for (const { command } of walked) await type(page, command);
   const printed = await echoes(page).count();
 
-  for (const { path, tab } of walked.toReversed().slice(1)) {
+  for (const { command, path, tab } of walked.toReversed().slice(1)) {
     await page.goBack();
 
     await expect(page).toHaveURL(path);
-    if (tab) await expect(tabScreen(page), path).toBeVisible();
-    else await expect(tabScreen(page), path).toHaveCount(0);
+    await expectScreen(page, tab, command);
   }
   await page.goBack();
   await expect(page).toHaveURL('/');
@@ -59,12 +53,11 @@ test('browser back through every route keeps URL and screen in agreement, withou
 
 test('every route loads from its URL', async ({ page }) => {
   test.slow();
-  for (const { path, tab } of routes) {
+  for (const { command, path, tab } of routes) {
     await open(page, path);
 
     await expect(page).toHaveURL(path);
-    if (tab) await expect(tabScreen(page), path).toBeVisible();
-    else await expect(tabScreen(page), path).toHaveCount(0);
+    await expectScreen(page, tab, command);
   }
 });
 
@@ -76,4 +69,21 @@ test('the natural ways to ask for a service work', async ({ page }) => {
   await type(page, 'engineering');
   await page.getByRole('button', { name: 'services engineering' }).click();
   await expect(page).toHaveURL('/services/engineering');
+});
+
+test('the page itself never scrolls: only the terminal does, and the prompt stays at the bottom', async ({
+  page,
+}) => {
+  await open(page);
+  for (const command of ['clients', 'help', 'services', 'clients']) await type(page, command);
+
+  const { height, inner, scrollY } = await page.evaluate(() => ({
+    height: document.documentElement.scrollHeight,
+    inner: window.innerHeight,
+    scrollY: window.scrollY,
+  }));
+  expect(height).toBeLessThanOrEqual(inner);
+  expect(scrollY).toBe(0);
+  const prompt = await page.locator('form.prompt').boundingBox();
+  expect(Math.round((prompt?.y ?? 0) + (prompt?.height ?? 0))).toBe(inner);
 });

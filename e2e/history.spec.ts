@@ -1,7 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { open, type } from './helpers.ts';
-
-const echoes = (page: Page) => page.locator('.echo');
+import { expect, test } from '@playwright/test';
+import { echoes, open, type } from './helpers.ts';
 
 test('a deep link loads its command directly, with its title', async ({ page }) => {
   await open(page, '/about');
