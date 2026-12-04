@@ -1,14 +1,16 @@
 # The Web3nabled logo in text
 
-The business card logo is the word Web3nabled knocked out of an orange bar, followed by a prompt, `>_`. In terminal terms that is inverse-video text followed by a prompt and cursor, which is how the site draws it. There are three versions.
+The business card logo is the word Web3nabled knocked out of an orange bar, followed by a prompt, `>_`. The site draws it in three ways.
 
 ## Banner: `banner.txt`
 
-Eighty columns by eight rows, drawn with Unicode block elements (U+2580 to U+259F). It is printed once, at the top of the `home` output, at viewport widths above 860 px. Render it as one element with `white-space: pre`, in the accent colour, with `role="img"` and `aria-label="Web3nabled"`.
+Line art in plain 7-bit keyboard characters, 69 columns by 5 rows: the name, then the prompt arrow, then the cursor drawn as a small box sitting on the same baseline as the letters. It is printed once, at the top of the `home` output, at viewport widths above 860 px.
 
-The block characters only join into solid shapes when each character cell is a whole number of pixels. In JetBrains Mono NL a cell is 0.6 em wide and the blocks are 1.32 em tall, so use a font size that is a multiple of 5 px and a line height that is a whole number of pixels just under 1.32 times the font size. The tested pairs are 15 px on 19 px (720 × 152 px, used on the home screen), 20 px on 26 px, and 10 px on 13 px. Other sizes show hairline seams.
+Render it as one element with `white-space: pre`, in bold, in the accent colour, at the body size of 15 px on a 19 px line (621 × 95 px), with `role="img"` and `aria-label="Web3nabled"`. Use the text exactly as it is in the file. Every space matters, including the leading spaces on rows two to five, so do not trim, re-indent or let a formatter touch it. In JavaScript, load it as a raw string or use `String.raw`, because the art contains backslashes and backticks.
 
-`banner.svg` is the same bitmap as vector rectangles. Use it wherever the font cannot be guaranteed: the favicon, the social share image, a README.
+Because it uses only keyboard characters, it holds together in any monospace font and at any size.
+
+`banner.svg` is the same drawing as vector outlines taken from the bold font. Use it wherever live text is not an option: the favicon, the social share image, a README.
 
 ## Inline wordmark
 
@@ -22,7 +24,7 @@ One row of ordinary text: ` Web3nabled ` in bold with an accent background and g
 
 ## Plain: `plain.txt`
 
-Three rows of 7-bit ASCII for places with no styling and no guarantee of Unicode: an HTML comment at the top of each page, a `console.log` greeting, a plain-text CV.
+Three rows of 7-bit ASCII for places with no styling: an HTML comment at the top of each page, a `console.log` greeting, a plain-text CV.
 
 ## Spelling
 
