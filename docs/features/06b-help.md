@@ -3,7 +3,7 @@
 Status: in review
 Branch: `slice/06b-help`
 Issue: #35
-PR: #
+PR: #47
 Spec sections: §4 (commands and routes), §7 (`reference/html/command-set.html`), §11
 
 ## Goal
