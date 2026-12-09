@@ -40,7 +40,7 @@ jobs:
         with:
           # This job runs Playwright; keep the GitHub token out of .git/config.
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -109,7 +109,7 @@ jobs:
         with:
           # Later steps run Playwright; keep the job's PR-write token out of .git/config.
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
